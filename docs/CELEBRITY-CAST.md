@@ -6,10 +6,18 @@ Open [Studio](https://harrisonfischberg.com/chimera/), choose a song, select 3D 
 
 Allow local network access when prompted. The workstation must have an active private tunnel. The cloud GPU is billed for uptime even while idle. There is no separate video API key. Visitors without the tunnel can still use the browser renderer.
 
-- Choose 2 or 5 seconds at 480p or 720p. Dimensions are rounded to Wan multiples of 32. The model uses 16 fps and 4n+1 frames. The 720p option needs more memory.
-- Select an image or soundtrack to upload directly to the pod. If you rendered the same song, the current mix can supply the opening seconds. Wan TI2V animates the prompt and optional first frame. CreateVideo muxes audio. It does not provide phoneme alignment.
+- Choose 2, 5, 15, 30 or 45 seconds, or Full song, at 480p or 720p. Dimensions are rounded to Wan multiples of 32. The model uses 16 fps and 4n+1 frames. The 720p option needs more memory.
+- Short clips send the image and optional audio to the pod. Longer videos send only reference frames and the prompt to the pod. Audio stays in the browser. If you rendered the same song, the current mix can supply the opening seconds. Wan TI2V animates the prompt and optional first frame. CreateVideo muxes audio. It does not provide phoneme alignment.
 - Wikipedia context sends the song title to [Wikipedia](https://en.wikipedia.org/api/rest_v1/). Disable it for private titles. Public sharing via [Litterbox](https://litterbox.catbox.moe/) is separate and optional. URL audio must permit browser CORS. Prefer a local file.
 - The pod stores inputs and outputs. Download the MP4 before stopping it. Closing the dialog stops polling but does not cancel GPU work. Recover outputs in ComfyUI history.
+
+## 45 seconds and full songs
+
+Choose **Length → Full song** for the exact soundtrack length. Attach audio, use the current mix or let Studio synthesize the selected song. For a fixed-length video, the audio must cover that length. An upload takes precedence over a URL, then the current mix or library. Fixed-length renders can be silent if you deselect the mix or library option.
+
+For videos longer than five seconds, [the sequence renderer](../scripts/film/sequence.ts) loads on demand. Each 45-second section contains nine five-second jobs. The spare 81st frame becomes the next reference while frames 1–80 go into the MP4 at 16 fps. With an uploaded photo, choose cuts back to it every 15 or 45 seconds or continue from the previous frame throughout. A shorter final shot is trimmed at the song end. The browser encodes one H.264 track and one continuous AAC soundtrack, avoiding audio restarts. This is not phoneme-level lip sync.
+
+Keep the tab, dialog and GPU tunnel open until download. On a connection error, **Resume video** reuses the shots and active job ID in memory. Editing fields, refreshing or closing discards this state. The pod may still finish an outstanding shot. RunPod charges for uptime, and long songs require more time and browser memory. The individual MP4s stay on the pod. Download the assembled file before closing the dialog.
 
 ## Private RunPod service
 
