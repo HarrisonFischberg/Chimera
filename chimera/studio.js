@@ -361,7 +361,7 @@ async function celebrityDetail(name){
 function voiceProviders(name){
  const s=celebrityCast[name];
  modal('Exact voice · '+name,
-  '<p>Hugging Face hosts community-trained checkpoints and RVC/XTTS spaces for many celebrities. Open one below, or paste an ElevenLabs key with a celebrity voice id to hear them speak instantly.</p>'+
+  '<p><b>Free:</b> the links below open Hugging Face\'s community RVC/XTTS voices for this celebrity — no keys needed. The ElevenLabs fields are an optional extra: paste a free-tier key and voice id to hear them speak inside the app.</p>'+
   '<div class="list">'+voiceSources(name).map(v=>'<a href="'+v.url+'" target="_blank" rel="noopener"><b>'+v.title+'</b><small>'+v.url.replace(/^https?:\/\//,'')+'</small></a>').join('')+'</div>'+
   '<form id="elForm"><label>ElevenLabs API key<input id="elKey" type="password" placeholder="Paste to enable instant playback" value="'+(castApi.elevenKey()||'')+'"></label>'+
   '<label>Voice id<input id="elId" placeholder="From the ElevenLabs Voice Library for this celebrity"></label>'+
