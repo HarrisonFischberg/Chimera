@@ -130,6 +130,15 @@ def http_json(url):
         return json.loads(r.read().decode("utf-8"))
 
 
+# Bundled real recorded audio (Wikipedia / Wikimedia Commons), mirrors casting.js REAL_VOICES.
+REAL_VOICES = {
+    "Donald Trump": "donald-trump", "Vladimir Putin": "vladimir-putin",
+    "David Attenborough": "david-attenborough", "Samuel L. Jackson": "samuel-l-jackson",
+    "Elvis Presley": "elvis-presley", "Frank Sinatra": "frank-sinatra",
+    "Aretha Franklin": "aretha-franklin",
+}
+
+
 def tool_list_cast(_args):
     rows = [{"name": n, "voice_profile": v["voice"]} for n, v in REGISTRY.items()]
     return {"characters": rows}
@@ -141,7 +150,9 @@ def tool_get_celebrity(args):
     if not entry:
         matches = [n for n in REGISTRY if name.lower() in n.lower()]
         return {"found": False, "did_you_mean": matches}
-    return {"found": True, "name": name, **entry}
+    slug = REAL_VOICES.get(name)
+    return {"found": True, "name": name, **entry,
+            "real_voice_clip": ("chimera/cast/voices/%s.m4a" % slug) if slug else None}
 
 
 def tool_find_voice_models(args):

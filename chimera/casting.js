@@ -30,6 +30,15 @@ export const celebrityCast={
  'Disco Dragon':{voice:['Bold baritone','male',20,.15,5.3],photo:null,wiki:null,hf:hfSearch('dragon roar voice'),model3d:{sketchfab:'dragon cartoon 3d',vroid:'dragon'},video:'a bright green dragon in sunglasses and a sequined jacket dancing on a mirror ball dance floor breathing confetti fire',phrase:'Groovy, tiny human. Dance with me.'}
 };
 
+// Real recorded audio bundled under cast/voices (Wikipedia / Wikimedia Commons, free licenses).
+// These are the actual voices: Elvis singing Hound Dog live, Sinatra, Aretha on Respect,
+// and speech clips for Trump, Putin, Attenborough and Samuel L. Jackson.
+const REAL_VOICES={'Donald Trump':'donald-trump','Vladimir Putin':'vladimir-putin','David Attenborough':'david-attenborough','Samuel L. Jackson':'samuel-l-jackson','Elvis Presley':'elvis-presley','Frank Sinatra':'frank-sinatra','Aretha Franklin':'aretha-franklin'};
+export function realVoiceUrl(name){
+ const s=REAL_VOICES[name];
+ return s?'cast/voices/'+s+'.m4a':null;
+}
+
 // Resolve any performer name — bundled cast or registry celebrity — to a voice profile.
 export function voiceProfile(name,cast){
  const star=celebrityCast[name];

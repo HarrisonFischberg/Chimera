@@ -1,5 +1,5 @@
 import {cast} from './performers.js?v=21';
-import {celebrityCast,voiceProfile,singingPrompt,voiceSources} from './casting.js?v=2';
+import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=3';
 import * as castApi from './cast-api.js?v=1';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
@@ -349,12 +349,21 @@ async function celebrityDetail(name){
   (portrait?'<img src="'+portrait+'" alt="" style="width:96px;border-radius:12px;float:right;margin-left:12px">':'')+
   '<p>'+s.video+'</p><div class="list">'+
   '<button id="hearStar">Hear the impression</button>'+
+  (realVoiceUrl(name)?'<button id="realVoice">Hear their REAL voice</button>':'')+
   '<button id="singSong" class="primary">Sing my song in this voice</button>'+
   '<button id="exactVoice">Their exact voice (Hugging Face / ElevenLabs)</button>'+
   (s.model3d?.sketchfab?'<a href="https://sketchfab.com/search?q='+encodeURIComponent(s.model3d.sketchfab)+'&downloadable=true" target="_blank" rel="noopener"><b>Find a free 3D model</b><small>Sketchfab · '+(s.model3d.sketchfab)+'</small></a>':'')+
   '<button id="makeVid">Make a singing video (HappyWan)</button>'+
   '</div>');
  $('#hearStar').onclick=()=>{auditionOverride=name;if(sampleWorker||sampleNode)stopSample();$('#audition').click()};
+ const realBtn=$('#realVoice');
+ if(realBtn)realBtn.onclick=()=>{
+  stopSample();
+  if(realBtn.dataset.playing){realBtn._audio?.pause();delete realBtn.dataset.playing;realBtn.textContent='Hear their REAL voice';return}
+  const a=new Audio(realVoiceUrl(name));a.play();
+  realBtn.dataset.playing='1';realBtn.textContent='Stop the real voice';realBtn._audio=a;
+  a.onended=()=>{delete realBtn.dataset.playing;realBtn.textContent='Hear their REAL voice'};
+ };
  $('#singSong').onclick=()=>{celebrityVoice=name;dismiss();toast(name+' will sing your next render. Press Create.');$('#create').focus()};
  $('#exactVoice').onclick=()=>voiceProviders(name);
  $('#makeVid').onclick=()=>movieWorkshop(name);
