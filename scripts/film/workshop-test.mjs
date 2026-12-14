@@ -6,13 +6,18 @@ export async function workshop(browser){
  const base=process.env.BASE_URL||'http://127.0.0.1:8743'
  const graph=JSON.parse(await readFile('../../mcp/comfyui-workflow.json'))
  let polls=0,submitted,uploads=0
+ const shots=[]
+ const fixture=await readFile('wan-test.mp4')
  await page.route('https://en.wikipedia.org/**',r=>r.fulfill({json:{extract:'An upbeat song.'}}))
  await page.route('http://127.0.0.1:8188/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname
   let json={}
   if(path==='/prompt'){
    submitted=req.postDataJSON().prompt
+   shots.push(submitted)
    json={prompt_id:'test'}
+  }else if(path==='/view'){
+   return route.fulfill({body:fixture,contentType:'video/mp4',headers:{'Access-Control-Allow-Origin':base}})
   }else if(path==='/upload/image')json={name:'upload-'+(++uploads)}
   else if(path==='/history/test'&&++polls>1)json={test:{outputs:{11:{images:[{filename:'test file.mp4',subfolder:'video',type:'output'}]}}}}
   else if(path==='/history/error')json={error:{status:{status_str:'error'}}}
@@ -38,6 +43,39 @@ export async function workshop(browser){
   const api=await import('./cast-api.js')
   try{await api.pollVideo('error')}catch(e){return e.message.includes('Wan failed')}
  }))
+ // Exercise the 45-second UI with a tiny 81-frame local MP4. Linux CI may lack an AVC encoder.
+ await page.selectOption('#vdur','45')
+ await page.setInputFiles('#vimg',[])
+ await page.setInputFiles('#vfile',[])
+ await page.uncheck('#useLibrary')
+ assert(await page.evaluate(()=>document.querySelector('#content').scrollWidth<=document.querySelector('#content').clientWidth+1))
+ const supported=await page.evaluate(async()=>{
+  const {plan,checkEncoder}=await import('./wan-sequence.js?v=1')
+  const original=window.setTimeout
+  window.setTimeout=(fn,ms,...args)=>original(fn,ms===2200?0:ms,...args)
+  if((await plan(null,'',45)).shots!==9)throw Error('Expected nine shots')
+  try{await checkEncoder(832,480);return true}catch{return false}
+ })
+ if(supported){
+  await page.click('#vidForm button.primary')
+  await page.waitForSelector('#vidStatus a[download]',{timeout:60000})
+  assert.equal(shots.length,10)
+  assert.equal(uploads,10)
+  for(const shot of shots.slice(1)){
+   assert.equal(shot[6].inputs.length,81)
+   assert(!shot[13])
+  }
+  assert(!shots[1][12])
+  assert(shots.slice(2).every(s=>s[12]))
+  const duration=await page.evaluate(async()=>{
+   const v=document.createElement('video')
+   const done=new Promise((resolve,reject)=>{v.onloadedmetadata=()=>resolve(v.duration);v.onerror=reject})
+   v.src=document.querySelector('#vidStatus a').href
+   return done
+  })
+  assert(Math.abs(duration-45)<.07)
+  console.log('45-second MP4 passed with nine five-second shots.')
+ }else console.log('AVC encoder unavailable, checked shot planning only.')
  await page.close()
  console.log('Wan prompt, uploads, polling, completion, failure and mobile layout passed.')
 }

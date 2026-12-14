@@ -129,16 +129,19 @@ async function upload(file){
  form.append('image',file,crypto.randomUUID()+'.'+ext);
  return (await json(local+'/upload/image',{method:'POST',body:form})).name;
 }
+function wanSize(resolution,aspectRatio){
+ const [w,h]=resolution==='720p'?[1280,704]:[832,480];
+ return [aspectRatio==='16:9'?w:h,aspectRatio==='9:16'?w:h];
+}
 export async function submitVideo({prompt,image,file,audioUrl,duration,aspectRatio,resolution}){
  try{await json(local+'/system_stats',{signal:AbortSignal.timeout(8000)})}
  catch{throw Error('Cannot reach ComfyUI. Check the private tunnel on this Mac and allow local network access.')}
  const graph=await json(new URL('./comfyui-workflow.json',import.meta.url));
  graph[4].inputs.text=prompt;
  const latent=graph[6].inputs;
- const [w,h]=resolution==='720p'?[1280,704]:[832,480];
- latent.width=aspectRatio==='16:9'?w:h;
- latent.height=aspectRatio==='9:16'?w:h;
- latent.length=16*Math.min(5,duration)+1;
+ if(!Number.isInteger(duration)||duration<1||duration>5)throw Error('Invalid shot length.');
+ [latent.width,latent.height]=wanSize(resolution,aspectRatio);
+ latent.length=16*duration+1;
  graph[8].inputs.seed=crypto.getRandomValues(new Uint32Array(1))[0];
  if(image){
   graph[12]={class_type:'LoadImage',inputs:{image:await upload(image)}};
@@ -162,7 +165,7 @@ export async function pollVideo(id){
 
  const job=(await json(local+'/history/'+encodeURIComponent(id)))[id];
  if(!job)return result(id,'rendering');
- if(job.status?.status_str==='error')throw Error('Wan failed. Check ComfyUI history for details.');
+ if(job.status?.status_str==='error')throw Object.assign(Error('Wan failed. Check ComfyUI history for details.'),{failed:true});
  const file=Object.values(job.outputs?.[11]||{}).flat().find(f=>f?.filename?.endsWith('.mp4'));
  if(!file){
   if(job.status?.completed)throw Error('ComfyUI returned no MP4.');
@@ -208,4 +211,43 @@ export function validateModel(bytes){
  if(bytes.byteLength<20||bytes.byteLength>33554432||new DataView(bytes).getUint32(0)!==0x676c5446)
   throw Error('Choose a self-contained GLB up to 32 MiB.');
  return bytes;
+}
+
+// Keep completed shots and the active job ID while the workshop stays open.
+// A retry after a network dropout can pick up the same render.
+export async function sequence(args,state,report){
+ const engine=await import('./wan-sequence.js?v=1');
+ const [width,height]=wanSize(args.resolution,args.aspectRatio);
+ await engine.checkEncoder(width,height);
+ state.plan??=await engine.plan(args.file,args.audioUrl,args.duration);
+ const {duration,audio,shots}=state.plan;
+ const clips=state.clips;
+ while(clips.length<shots){
+  const i=clips.length;
+  const section=Math.floor(i/9)+1;
+  const label=(shots>9?'Section '+section+' of '+Math.ceil(shots/9)+' · ':'')+'Shot '+(i+1)+' of '+shots+' · ';
+  report(label+'preparing');
+  if(!state.job){
+   const cut=args.image&&args.cutEvery&&i%args.cutEvery===0;
+   const image=i===0||cut?args.image:await engine.boundary(clips[i-1]);
+   report(label+'submitting');
+   const seconds=Math.min(5,Math.ceil(duration-i*5));
+   state.job=await submitVideo({...args,image,duration:seconds,file:null,audioUrl:''});
+  }
+  const deadline=Date.now()+3600000;
+  while(!state.job.videoUrl){
+   report(label+state.job.status);
+   if(Date.now()>deadline)throw Error('Check the ComfyUI queue for '+state.job.requestId);
+   await new Promise(r=>setTimeout(r,2200));
+   try{state.job=await pollVideo(state.job.requestId)}
+   catch(error){if(error.failed)state.job=null;throw error}
+  }
+  report(label+'downloading');
+  const response=await fetch(state.job.videoUrl);
+  if(!response.ok)throw Error('Cannot retrieve shot '+(i+1));
+  clips.push(await response.blob());
+  state.job=null;
+ }
+ report('Stitching '+shots+' shots…');
+ return engine.assemble(clips,duration,audio,f=>report('Stitching · '+Math.floor(f*100)+'%'));
 }

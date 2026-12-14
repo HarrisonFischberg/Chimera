@@ -1,6 +1,6 @@
 import {cast} from './performers.js?v=21';
 import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=4';
-import * as castApi from './cast-api.js?v=4';
+import * as castApi from './cast-api.js?v=5';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
@@ -60,12 +60,14 @@ const examples=[
 ];
 const scores=new Map(examples.map(s=>[s.id,s]));
 function summary({id,title,artist,credit,backingOnly}){return {id,title,artist,credit,backingOnly}}
-async function job(type,params,title){
+async function job(type,params,title,status){
+ if(!status){
  modal(title,'<div class="progress"><div class="spinner"></div><p role="status">Preparing your session…</p><progress max="1" value=".01" aria-label="Progress"></progress></div><p>Keep this tab open. Video generation can take several minutes.</p><button class="outline" id="cancel">Cancel</button>');
  $('#cancel').onclick=abort;
+ }
  const levels=type==='film'?volumes():null;
  const step=busy?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
- $('progress').value=step[0];
+ if(!status)$('progress').value=step[0];
  const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=22':'fast-film.js?v=20'):'film.js?v=20'):'render.js?v=21',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
@@ -84,6 +86,7 @@ async function job(type,params,title){
    }
    if(d.error)return finish(reject,Object.assign(Error(d.error),{code:d.code}));
    if(d.result)return finish(resolve,d.result);
+   if(status){status.textContent=d.message;return}
    $('.progress p').textContent=d.message;
    $('progress').value=step[0]+step[1]*d.progress;
   };
@@ -438,13 +441,34 @@ function movieWorkshop(name){
   '<label>Or use a Litterbox audio URL<input type="url" id="vaudio" placeholder="https://litter.catbox.moe/…"></label>'+
   (canMix?'<label><input type="checkbox" id="vmix" checked> Use current mix if no audio selected</label>':'')+
   '<label><input id="vwiki" type="checkbox" checked> Look up song context on Wikipedia</label>'+
-  '<label>Length<select id="vdur"><option value="2">2 seconds</option><option value="5">5 seconds</option></select></label>'+
+  '<label>Length<select id="vdur"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="0">Full song</option></select></label>'+
+  '<p id="shotNote" hidden></p>'+
+  '<label id="referenceCuts" hidden>Return to reference photo<select id="vcut"><option value="3">Every 15 seconds</option><option value="9" selected>Every 45 seconds</option><option value="0">Continuous shot</option></select></label>'+
+  '<label id="libraryChoice" hidden><input type="checkbox" id="useLibrary" checked> Render the selected Studio song if no audio is attached</label>'+
   '<label>Resolution<select id="vres"><option>480p</option><option>720p</option></select></label>'+
   '<label>Frame<select id="var"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>'+
   '<button class="primary" type="submit">Generate clip</button></form><p role="status" id="vidStatus"></p>');
  $('#vprompt').value=needsPhoto?'The subject in my uploaded photo singing on a warmly lit stage.':
   singingPrompt(name,{background:s?'':'sunlit forest'});
- const form=$('#vidForm'),box=$('#vidStatus');
+ const form=$('#vidForm'),box=$('#vidStatus'),length=$('#vdur'),button=form.querySelector('button.primary');
+ let state=null,output=null;
+ function reset(){
+  state=null;
+  const seconds=Number(length.value);
+  const long=!seconds||seconds>5;
+  button.textContent=long?'Generate music video':'Generate clip';
+  $('#shotNote').hidden=!long;
+  $('#referenceCuts').hidden=!long||!$('#vimg').files.length;
+  $('#libraryChoice').hidden=!long||!!canMix||!selection;
+  $('#shotNote').textContent=(seconds?seconds/5+' shots':'Up to 9 shots per 45-second section')+' · Keep this tab and dialog open. Closing stops future shots. Each shot continues from the previous frame unless you set a cut to the reference photo.';
+  box.replaceChildren();
+  if(output)URL.revokeObjectURL(output);
+  output=null;
+ }
+ form.oninput=reset;
+ $('#vimg').onchange=reset;
+ length.onchange=reset;
+ panel.addEventListener('close',()=>{if(output)URL.revokeObjectURL(output)},{once:true});
  $('#vshare').onclick=async()=>{
   const file=$('#vfile').files[0],target=$('#sharedLink');
   if(!file){target.textContent='Choose a soundtrack first.';return}
@@ -453,37 +477,76 @@ function movieWorkshop(name){
  };
  form.onsubmit=async e=>{
   e.preventDefault();
-  const button=form.querySelector('button.primary');
-  button.disabled=true;
+  const controls=form.querySelectorAll('button,input,select,textarea');
+  controls.forEach(el=>el.disabled=true);
   try{
    const title=$('#vtitle').value.trim(),artist=$('#vertist').value.trim();
    const duration=Number($('#vdur').value);
-   const args={duration,aspectRatio:$('#var').value,resolution:$('#vres').value,
+   const args={duration,cutEvery:Number($('#vcut').value),aspectRatio:$('#var').value,resolution:$('#vres').value,
     prompt:$('#vprompt').value.trim(),file:$('#vfile').files[0],image:$('#vimg').files[0],audioUrl:$('#vaudio').value.trim()};
-   if(!args.file&&!args.audioUrl&&$('#vmix')?.checked)args.file=new File([wave(...volumes(),duration)],'mix.wav');
+   if(!state&&!args.file&&!args.audioUrl){
+    if($('#vmix')?.checked)args.file=new File([wave(...volumes(),duration||Infinity)],'mix.wav');
+    else if(!$('#libraryChoice').hidden&&$('#useLibrary').checked){
+     const {a,b,speed}=selection;
+     const lead=await prepare(a.id,box);
+     if(!lead||!form.isConnected)return;
+     const band=a.id===b.id?lead:await prepare(b.id,box);
+     if(!band||!form.isConnected)return;
+     const mix=await job('render',{a:lead,b:band,whole:true,speed,performer:s?null:name,profile:s?.voice},'',box);
+     if(!mix||!form.isConnected)return;
+     const stems=mix.audio.map(channels=>({
+      length:channels[0].length,sampleRate:mix.hz,getChannelData:c=>channels[c]
+     }));
+     args.file=new File([wave(...volumes(),duration||Infinity,stems)],'mix.wav');
+    }
+   }
    if(title)args.prompt+=' Music: '+title+' '+artist+'.';
-   if(title&&$('#vwiki').checked){
+   if(!state&&title&&$('#vwiki').checked){
     box.textContent='Looking up song context…';
     const wiki=await castApi.wikiSummary(title).catch(()=>null);
     if(wiki?.extract)args.prompt+=' '+wiki.extract.slice(0,200);
    }
    if(!form.isConnected)return;
    box.textContent='Sending to ComfyUI…';
-   let job=await castApi.submitVideo(args);
+   if(duration===0||duration>5){
+    state??={args,clips:[]};
+    box.scrollIntoView({block:'nearest'});
+    const report=message=>{
+     if(!form.isConnected)throw Error('Workshop closed.');
+     box.textContent=message;
+    };
+    const bytes=await castApi.sequence(state.args,state,report);
+    if(!form.isConnected)return;
+    if(output)URL.revokeObjectURL(output);
+    output=URL.createObjectURL(bytes);
+    const link=document.createElement('a');
+    link.href=output;
+    link.download=(title||'Chimera')+' - music video.mp4';
+    link.textContent='Download MP4';
+    box.replaceChildren('Video ready · ',link);
+    link.focus();
+    state=null;
+    button.textContent='Generate again';
+    return;
+   }
+   let clip=await castApi.submitVideo(args);
    const deadline=Date.now()+3600000;
-   while(!job.videoUrl){
-    if(Date.now()>deadline)throw Error('Check the ComfyUI queue for job '+job.requestId);
-    box.textContent='Wan · '+job.status+' · '+job.requestId;
+   while(!clip.videoUrl){
+    if(Date.now()>deadline)throw Error('Check the ComfyUI queue for clip '+clip.requestId);
+    box.textContent='Wan · '+clip.status+' · '+clip.requestId;
     await new Promise(r=>setTimeout(r,2500));
     if(!form.isConnected)return;
-    job=await castApi.pollVideo(job.requestId);
+    clip=await castApi.pollVideo(clip.requestId);
    }
    const link=document.createElement('a');
-   link.href=job.videoUrl;link.target='_blank';link.rel='noopener';link.textContent='Open MP4';
+   link.href=clip.videoUrl;link.target='_blank';link.rel='noopener';link.textContent='Open MP4';
    box.replaceChildren('Clip ready · ',link);
    link.focus();
-  }catch(err){box.textContent=err.message}
-  finally{button.disabled=false}
+  }catch(err){
+   box.textContent=err.message;
+   if(state?.job||state?.clips.length)button.textContent='Resume video';
+   else state=null;
+  }finally{controls.forEach(el=>el.disabled=false)}
  };
  panel.scrollTop=0;
 }
@@ -699,11 +762,11 @@ function stage(entry,role){
  }
  return id;
 }
-async function prepare(id){
+async function prepare(id,status){
  const song=scores.get(id);
  if(!song.staged)return song;
  const {title,artist,vocalRefs,bandRefs,backingOnly}=song;
- const loaded=await job('lookup',{title,artist,refs:backingOnly?bandRefs:vocalRefs,bandRefs,backing:backingOnly},'Generating your music video');
+ const loaded=await job('lookup',{title,artist,refs:backingOnly?bandRefs:vocalRefs,bandRefs,backing:backingOnly},'Generating your music video',status);
  if(!loaded)return null;
  Object.assign(loaded,{id,vocalRefs,bandRefs});
  scores.set(id,loaded);
@@ -854,15 +917,15 @@ function selectSong(side,title='',artist='',error=''){
 $('#pickA').onclick=()=>picker('A');
 $('#pickB').onclick=()=>picker('B');
 // Chunked PCM export keeps the temporary encoder buffer small on phones.
-function wave(v,b,seconds=Infinity){
- const hz=buffers[0].sampleRate,frames=Math.min(buffers[0].length,seconds*hz);
+function wave(v,b,seconds=Infinity,stems=buffers){
+ const hz=stems[0].sampleRate,frames=Math.min(stems[0].length,seconds*hz);
  const head=new DataView(new ArrayBuffer(44)),size=frames*6;
  const str=(at,t)=>{for(let i=0;i<t.length;i++)head.setUint8(at+i,t.charCodeAt(i))};
  str(0,'RIFF');head.setUint32(4,size+36,true);str(8,'WAVEfmt ');
  head.setUint32(16,16,true);head.setUint16(20,1,true);head.setUint16(22,2,true);
  head.setUint32(24,hz,true);head.setUint32(28,hz*6,true);head.setUint16(32,6,true);
  head.setUint16(34,24,true);str(36,'data');head.setUint32(40,size,true);
- const parts=[head],a=[0,1].map(i=>buffers[0].getChannelData(i)),z=[0,1].map(i=>buffers[1].getChannelData(i));
+ const parts=[head],a=[0,1].map(i=>stems[0].getChannelData(i)),z=[0,1].map(i=>stems[1].getChannelData(i));
  for(let lo=0;lo<frames;lo+=262144){
   const count=Math.min(262144,frames-lo),chunk=new Uint8Array(count*6);
   let p=0;
