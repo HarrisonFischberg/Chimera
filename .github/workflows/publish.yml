@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -29,7 +29,8 @@ jobs:
       - name: Exercise voices, poses, synthesis and video export
         working-directory: scripts/film
         run: |
-          npx playwright install --with-deps chromium --only-shell
+          export CHROME_PATH="$(command -v google-chrome)"
+          "$CHROME_PATH" --version
           python3 -m http.server 8743 --bind 127.0.0.1 --directory ../.. >/tmp/studio.log 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
@@ -40,7 +41,7 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     needs: check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
