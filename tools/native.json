@@ -1,0 +1,10 @@
+{
+  "voice": {
+    "inputs": "f7fa14555688a962e131ad732af722c971b8f47830db9c15dad76a0aaf89a724",
+    "wasm": "a33a41b111ca4be9f2a20f6d69360bc6027edfa94383751839c3c8881b45144d"
+  },
+  "band": {
+    "inputs": "1ca7b2df91226ff0a19863c54fddd2a15f72576aff2b1e5bbdedae07766e573b",
+    "wasm": "4fc3c3b1ee1211977cc55c0a31920bd3c77e408fabec7f8960fd5f780e7bea65"
+  }
+}

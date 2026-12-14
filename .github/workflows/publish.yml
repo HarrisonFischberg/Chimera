@@ -1,0 +1,73 @@
+name: Verify and publish Chimera
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-chimera
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: python3 tools/native.py
+      - name: Rebuild the three video workers
+        working-directory: scripts/film
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --exit-code --stat -- ../../chimera
+      - name: Exercise voices, poses, synthesis and video export
+        working-directory: scripts/film
+        run: |
+          npx playwright install --with-deps chromium --only-shell
+          python3 -m http.server 8743 --bind 127.0.0.1 --directory ../.. >/tmp/studio.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 6 --retry-connrefused -fsS http://127.0.0.1:8743/chimera/ >/dev/null
+          node voices-test.mjs
+          node cast-test.mjs
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: HarrisonFischberg/harrison-site
+          ref: main
+          path: site
+          ssh-key: ${{ secrets.HARRISON_SITE_DEPLOY_KEY }}
+          sparse-checkout: |
+            chimera
+            chimera-videos
+            assets/vendor
+            scripts
+      - name: Stage only the Chimera release paths
+        run: python3 source/tools/publish.py site
+      - name: Publish the verified release
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish Chimera from HarrisonFischberg/Chimera@$GITHUB_SHA"
+          git push origin HEAD:refs/heads/main
