@@ -1,6 +1,6 @@
 import {cast} from './performers.js?v=21';
 import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=3';
-import * as castApi from './cast-api.js?v=2';
+import * as castApi from './cast-api.js?v=3';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
@@ -422,7 +422,8 @@ async function movieWorkshop(name){
   '<label>Artist<input id="vertist" value="'+safe(song.artist||'')+'" placeholder="Original artist"></label>'+
   '<label>Background (optional)<input id="vbg" placeholder="e.g. a mosh pit made of marshmallows"></label>'+
   '<label>Song audio URL (any .wav/.mp3 link)<input id="vaudio" placeholder="https://…/song.wav — optional"></label>'+
-  '<label>…or pick a local audio file<input id="vfile" type="file" accept=".wav,.mp3,audio/*"><small>WAV or MP3 up to any size; it uploads automatically and the link lives 72 hours.</small></label>'+
+  '<label>…or pick a local audio file from your desktop<input id="vfile" type="file" accept=".wav,.mp3,audio/*"><small>WAV or MP3; uploads automatically, link lives 72 hours.</small></label>'+
+  '<label>Your own reference photo (optional)<input id="vimg" type="file" accept="image/*"><small>Overrides the Wikipedia likeness when present.</small></label>'+
   '<label><select id="vdur"><option>5</option><option selected>10</option><option>20</option><option>45</option></select> seconds · '+
   '<select id="vres"><option selected>720p</option><option>480p</option><option>1080p</option></select> · '+
   '<select id="var"><option selected>16:9</option><option>9:16</option><option>1:1</option></select></label>'+
@@ -435,13 +436,15 @@ async function movieWorkshop(name){
    const facts=await referenceContext(name,title,artist);
    if(facts.length)box.innerHTML='<p>Reference context attached ('+facts.length+' sources). Submitting to the HappyWan bridge…</p>';
    else box.innerHTML='<p>Submitting to the HappyWan bridge…</p>';
-   const portrait=s.wiki?await castApi.wikiPortrait(s.wiki).catch(()=>null):null;
-   const images=[portrait].filter(Boolean);
+   const ownImg=$('#vimg').files[0];
+   let images=[];
+   if(ownImg){box.innerHTML='<p>Uploading your reference photo…</p>';images=[await castApi.hostFile(ownImg)]}
+   else{const portrait=s.wiki?await castApi.wikiPortrait(s.wiki).catch(()=>null):null;images=[portrait].filter(Boolean)}
    let audio=[$('#vaudio').value.trim()].filter(Boolean);
    const file=$('#vfile').files[0];
    if(file&&!audio.length){
     box.innerHTML='<p>Uploading '+safe(file.name)+' to the temporary host…</p>';
-    audio=[await castApi.hostAudio(file)];
+    audio=[await castApi.hostFile(file)];
     box.innerHTML='<p>Uploaded. Submitting to the HappyWan bridge…</p>';
    }
    const songLine=title?' The song is “'+title+'”'+(artist?' by '+artist:'')+'. Stage the performance to match that song\'s genre, era and energy — the character performs it as their own cover.':'';

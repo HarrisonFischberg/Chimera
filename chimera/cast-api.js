@@ -121,9 +121,9 @@ export async function happywanResult(requestId){
  if(!r.ok)throw Error('Could not read the prediction status.');
  return r.json();
 }
-// Host any local audio (.wav/.mp3/…) so HappyWan can fetch it: MuAPI inputs must be public URLs.
+// Host any local file (.wav/.mp3/images/…) so HappyWan can fetch it: MuAPI inputs must be public URLs.
 // Litterbox keeps files 72 hours; permanent Catbox is the fallback. Both allow browser CORS uploads.
-export async function hostAudio(file){
+export async function hostFile(file){
  const form=new FormData();
  form.append('reqtype','fileupload');form.append('time','72h');form.append('fileToUpload',file);
  try{
