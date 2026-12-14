@@ -1,0 +1,12 @@
+{
+  "//": "Example MCP client configuration for the Chimera celebrity music-video engine.",
+  "//cast": "Character discovery: local cast registry, Sketchfab 3D model search, Wikipedia reference info, Hugging Face voice models. No keys needed.",
+  "mcpServers": {
+    "chimera-cast": {
+      "command": "python3",
+      "args": [
+        "/absolute/path/to/Chimera/tools/cast_mcp.py"
+      ]
+    }
+  }
+}

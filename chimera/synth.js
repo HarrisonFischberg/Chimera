@@ -14,7 +14,7 @@ let voice,wordsLoaded=false;
 export async function loadVoice(words=false){
  voice??=await wasm('voice.wasm');
  if(voice.chimera_layout_version()!==1||voice.chimera_gesture_record_size()!==272)throw Error('Voice engine version mismatch.');
- if(words&&!wordsLoaded){call('g2pLoad',{text:await unzip('cmu.gzdata')});wordsLoaded=true}
+ if(words&&!wordsLoaded){const {SLANG_Dictionary}=await import('./slang.js?v=1');call('g2pLoad',{text:(await unzip('cmu.gzdata'))+'\n'+SLANG_Dictionary});wordsLoaded=true}
 }
 export function call(fn,data){
  const x=voice,b=encoder.encode(JSON.stringify({fn,...data})),ptr=x.chimera_alloc(b.length);

@@ -1,3 +1,4 @@
+import {workshop} from './workshop-test.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {gzipSync,gunzipSync} from 'node:zlib'
@@ -5,6 +6,7 @@ import {readFile} from 'node:fs/promises'
 const base=process.env.BASE_URL||'http://127.0.0.1:8743'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--disable-audio-output',...(process.env.SWIFT?['--enable-unsafe-swiftshader','--use-angle=swiftshader']:[])]})
 try{
+ await workshop(browser)
  const page=await browser.newPage({viewport:{width:390,height:844}})
  const errors=[]
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))})
@@ -19,19 +21,24 @@ try{
  await page.goto(base+'/chimera/?song=mahna')
  await page.click('#models')
  await page.click('#chooseCast')
- assert.equal(await page.locator('.castGrid button').count(),40)
+ // 20 animal rigs plus the celebrity cast; original singers were retired.
+ assert.equal(await page.locator('.castGrid button').count(),39)
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
- await page.click('[data-name="Ada"]')
+ await page.click('[data-name="Deer"]')
  await page.click('#audition')
  await page.waitForFunction(()=>document.querySelector('#audition').textContent==='Hear voice',null,{timeout:15000})
  assert.equal(await page.locator('#notice').textContent(),'')
- await page.click('#chooseCast')
- await page.click('[data-name="Deer"]')
  await page.setViewportSize({width:1380,height:900})
  if(process.env.SHOT)await page.screenshot({path:process.env.SHOT})
  for(const mode of process.env.LONG?['fast']:process.env.FULL?['fast','full','classic']:['fast','classic']){
   if(mode==='classic')await page.click('#classic')
-  else await page.selectOption('#quality',mode)
+  else if(mode==='full'&&process.env.GLB){
+   await page.click('#chooseCast')
+   await page.click('#discoverBox summary')
+   await page.click('#deerGlb')
+   await page.waitForSelector('#panel',{state:'hidden'})
+   assert.equal(await page.inputValue('#quality'),'full')
+  }else await page.selectOption('#quality',mode)
   const start=Date.now()
   await page.click('#create')
   await page.waitForFunction(()=>document.querySelector('#cinema').hidden===false&&document.querySelector('#film').src.startsWith('blob:')&&document.querySelector('#film').readyState>=1||document.querySelector('#panel[open] #panelTitle')?.textContent.includes('ready'),null,{timeout:300000})

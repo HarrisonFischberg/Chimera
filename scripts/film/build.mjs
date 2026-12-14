@@ -28,3 +28,4 @@ for(const name of ['film','cast-film','fast-film']){
   outfile:out+name+'.js',plugins})
 }
 await copyFile(bundle+'.worker.js',out+'aac.js')
+await copyFile('../../mcp/comfyui-workflow.json',out+'comfyui-workflow.json')

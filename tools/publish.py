@@ -31,7 +31,7 @@ def trees(site, ref):
 def stage(site):
     if site == ROOT or Path(git(site, "rev-parse", "--show-toplevel")) != site:
         raise SystemExit("Expected a separate site checkout.")
-    if git(site, "status", "--porcelain", "--ignored", "--", *INITIAL, MARKER):
+    if git(site, "status", "--porcelain", "--ignored", "--", *INITIAL, MARKER, "_headers"):
         raise SystemExit("Site checkout contains uncommitted or ignored files in managed paths.")
     marker = site / MARKER
     expected = json.loads(marker.read_text())["trees"] if marker.is_file() else INITIAL
@@ -64,6 +64,37 @@ def stage(site):
         shutil.copy2(ROOT / path, dest)
     (site / "chimera/build.json").write_text(json.dumps({"revision": commit}) + "\n")
     git(site, "add", "-A", "--", *INITIAL)
+    # Scope new origins to the studio only. Preserve unrelated site policies.
+    headers = site / "_headers"
+    lines = headers.read_text().splitlines(keepends=True)
+    start = lines.index("/chimera/*\n") + 1
+    for i in range(start, len(lines)):
+        if not lines[i].startswith(" "):
+            break
+        if lines[i].strip().startswith("Content-Security-Policy:"):
+            policy = lines[i].rstrip()
+            rules = policy.split("; ")
+            origins = {
+                "img-src": ["blob:", "https://upload.wikimedia.org"],
+                "connect-src": ["http://127.0.0.1:8188", "https://en.wikipedia.org",
+                                "https://huggingface.co", "https://api.sketchfab.com",
+                                "https://media.sketchfab.com", "https://sketchfab-prod-media.s3.amazonaws.com",
+                                "https://api.elevenlabs.io", "https://litterbox.catbox.moe",
+                                "https://litter.catbox.moe", "blob:"],
+            }
+            for name, values in origins.items():
+                j = next(j for j, rule in enumerate(rules) if rule.startswith(name+" "))
+                for value in values:
+                    if value not in rules[j].split():
+                        rules[j] += " " + value
+            lines[i] = "; ".join(rules) + "\n"
+            break
+    else:
+        raise SystemExit("Missing studio policy")
+    if not any("http://127.0.0.1:8188" in line for line in lines[start:i+1]):
+        raise SystemExit("Check studio CSP before publishing")
+    headers.write_text("".join(lines))
+    git(site, "add", "--", "_headers")
     snapshot = trees(site, git(site, "write-tree"))
     for name in INITIAL:
         if name != "chimera" and snapshot[name] != git(ROOT, "rev-parse", "HEAD:" + name):

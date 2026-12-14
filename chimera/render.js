@@ -2,7 +2,7 @@
 // releases the WebAssembly heaps. Rendering has no access to provider keys.
 import {arrange} from './arrange.js?v=9';
 import {band,master,unzip,vocals} from './synth.js?v=20';
-import {cast} from './performers.js?v=20';
+import {cast} from './performers.js?v=21';
 const update=(message,progress)=>postMessage({message,progress});
 async function score(ref){
  if(['queen','bird','chop-suey','stairway','time','aerials','always','mahna'].includes(ref.id))return JSON.parse(await unzip(ref.id+'.gzdata'));
@@ -34,7 +34,8 @@ self.onmessage=async e=>{
   const hz=meta.duration>140?24000:48000,len=Math.round(meta.duration*hz);
   meta.duration=len/hz;
   update('Loading the instrument bank',.04);
-  const profile=Object.hasOwn(cast,params.performer)?cast[params.performer]:null;
+  // A celebrity or custom voice can override the vocal take without a 3D rig.
+ const profile=Object.hasOwn(cast,params.performer)?cast[params.performer]:(params.profile||null);
   if(profile)for(const take of takes){
    take[1]=profile[1];
    take[3]={...take[3],profile,vibrato:profile[2]};
