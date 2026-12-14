@@ -1,0 +1,23 @@
+{
+  "name": "film",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs",
+    "test:cast": "node cast-test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@mediabunny/aac-encoder": "^1.66.7",
+    "esbuild": "^0.28.2",
+    "mediabunny": "^1.66.7",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}

@@ -1,0 +1,608 @@
+[
+  {
+    "id": "1075",
+    "title": "Ain't Proud",
+    "artist": "Wyatt Flores",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 16,
+      "before": 0.254,
+      "after": 0.1829,
+      "cueDelta": -0.0727,
+      "reference": "3cf42078-b416-41a6-bca3-b19992ba6d06"
+    }
+  },
+  {
+    "id": "1385",
+    "title": "All You're Dreaming Of",
+    "artist": "Liam Gallagher",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 12,
+      "before": 0.5078,
+      "after": 0.3006,
+      "cueDelta": -0.2042,
+      "reference": "ca5ba71d-6557-4710-a31e-1d00a287766f"
+    }
+  },
+  {
+    "id": "2855",
+    "title": "Bel Mercy",
+    "artist": "Jengi",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 11,
+      "before": 0.2634,
+      "after": 0.2104,
+      "cueDelta": -0.0509,
+      "reference": "9d8c0fbc-cbf2-4aa2-99cc-92e8f85bbc2f"
+    }
+  },
+  {
+    "id": "4103",
+    "title": "By Your Side",
+    "artist": "Jonas Blue",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 21,
+      "before": 0.4072,
+      "after": 0.2389,
+      "cueDelta": -0.1634,
+      "reference": "40312aaf-3c5d-4623-944c-03ae7398ac1c"
+    }
+  },
+  {
+    "id": "4332",
+    "title": "Came Here for Love",
+    "artist": "Sigala",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 18,
+      "before": 0.4636,
+      "after": 0.2509,
+      "cueDelta": -0.2102,
+      "reference": "383a88bd-fd6d-41be-aae7-b831d6fba443"
+    }
+  },
+  {
+    "id": "4639",
+    "title": "Caution to the Wind",
+    "artist": "Everything But the Girl",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 9,
+      "before": 0.3042,
+      "after": 0.1375,
+      "cueDelta": -0.165,
+      "reference": "919ebed6-4f68-43cb-8d06-0a80aad29f79"
+    }
+  },
+  {
+    "id": "4672",
+    "title": "Celestial",
+    "artist": "Ed Sheeran",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 15,
+      "before": 0.2718,
+      "after": 0.2115,
+      "cueDelta": -0.0502,
+      "wordGain": 0.0372,
+      "reference": "be35ff4b-c314-4c1f-acb6-2591f18270c8"
+    }
+  },
+  {
+    "id": "5422",
+    "title": "Completely",
+    "artist": "Blue October",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 15,
+      "before": 0.1328,
+      "after": 0.0612,
+      "cueDelta": -0.066,
+      "reference": "fc04e011-7eaf-4b5e-9b87-54186f6fc5b7"
+    }
+  },
+  {
+    "id": "5815",
+    "title": "Crying on the Dancefloor",
+    "artist": "Sam Feldt",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 9,
+      "before": 0.2212,
+      "after": 0.1223,
+      "cueDelta": -0.1043,
+      "reference": "8d955a7e-453a-40f7-a5cd-be955e184596"
+    }
+  },
+  {
+    "id": "7353",
+    "title": "Dreamteam",
+    "artist": "Galantis",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 15,
+      "before": 0.4268,
+      "after": 0.2176,
+      "cueDelta": -0.2025,
+      "reference": "9c51e19d-c658-4098-a25c-191a9d279bd4"
+    }
+  },
+  {
+    "id": "9428",
+    "title": "FΛSHION",
+    "artist": "Britney Manson",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 16,
+      "before": 0.3054,
+      "after": 0.259,
+      "cueDelta": -0.0465,
+      "reference": "1ddec07f-db36-4f7a-977d-6beb93157470"
+    }
+  },
+  {
+    "id": "9766",
+    "title": "Give Her That",
+    "artist": "Carrie Underwood",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 19,
+      "before": 0.4647,
+      "after": 0.2746,
+      "cueDelta": -0.1702,
+      "reference": "9bc88bbb-95fa-48d9-a21f-108f1445991f"
+    }
+  },
+  {
+    "id": "9885",
+    "title": "GO GO GO",
+    "artist": "Jorja Smith",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 13,
+      "before": 0.5874,
+      "after": 0.3849,
+      "cueDelta": -0.1984,
+      "reference": "24c49897-f255-4336-9b59-d7562c038785"
+    }
+  },
+  {
+    "id": "9939",
+    "title": "God's Eyes",
+    "artist": "Dax",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 19,
+      "before": 0.4769,
+      "after": 0.3205,
+      "cueDelta": -0.1773,
+      "reference": "c15addaf-c7de-4a13-a27d-0337e8457b5a"
+    }
+  },
+  {
+    "id": "10551",
+    "title": "Happy Anywhere",
+    "artist": "Blake Shelton",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 14,
+      "before": 0.1592,
+      "after": 0.09,
+      "cueDelta": -0.0596,
+      "reference": "d07be0d0-af4a-484f-81c8-92a5b69c5bb3"
+    }
+  },
+  {
+    "id": "10914",
+    "title": "heavun",
+    "artist": "Hemlocke Springs",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 10,
+      "before": 0.1078,
+      "after": 0.0417,
+      "cueDelta": -0.0619,
+      "reference": "a0aeeb01-a8d9-42bd-a2bb-6cae8c4f42f7"
+    }
+  },
+  {
+    "id": "11310",
+    "title": "Hold No Grudge",
+    "artist": "Lorde",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 15,
+      "before": 0.1719,
+      "after": 0.113,
+      "cueDelta": -0.0851,
+      "reference": "c2cd7410-a198-4a56-b9d2-d7dfc72fb9cd"
+    }
+  },
+  {
+    "id": "11513",
+    "title": "Hot in It",
+    "artist": "Tiësto",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 16,
+      "before": 0.1728,
+      "after": 0.1293,
+      "cueDelta": -0.0463,
+      "reference": "a259becd-ec33-45e4-86ff-57d8ae754b26"
+    }
+  },
+  {
+    "id": "11708",
+    "title": "Hurricane",
+    "artist": "Ofenbach",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 10,
+      "before": 0.3662,
+      "after": 0.1458,
+      "cueDelta": -0.2101,
+      "reference": "529d52ef-d9c5-4cb6-8075-90cb399184e9"
+    }
+  },
+  {
+    "id": "12288",
+    "title": "I Want To Be Your Only Pet",
+    "artist": "Bombay Bicycle Club",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 13,
+      "before": 0.4418,
+      "after": 0.2298,
+      "cueDelta": -0.2047,
+      "reference": "69a6fa7a-a012-46c1-ae1a-eb4569cefef8"
+    }
+  },
+  {
+    "id": "14001",
+    "title": "Key West & Colorado",
+    "artist": "Chase Rice",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 14,
+      "before": 0.386,
+      "after": 0.3073,
+      "cueDelta": -0.0589,
+      "reference": "963bb8ce-6311-4b27-bb1d-1dc2e0164e2a"
+    }
+  },
+  {
+    "id": "15143",
+    "title": "Like That",
+    "artist": "Future",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 26,
+      "before": 0.4143,
+      "after": 0.2522,
+      "cueDelta": -0.17,
+      "reference": "4c7f16f2-1772-43b8-ac35-80be6287e4ab"
+    }
+  },
+  {
+    "id": "15155",
+    "title": "Lil Boo Thang",
+    "artist": "Paul Russell",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 16,
+      "before": 0.5115,
+      "after": 0.3123,
+      "cueDelta": -0.178,
+      "reference": "23186b2c-611c-49f4-b053-d40a12deb017"
+    }
+  },
+  {
+    "id": "15193",
+    "title": "Link Up",
+    "artist": "Ne-Yo",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 12,
+      "before": 0.3742,
+      "after": 0.2402,
+      "cueDelta": -0.1566,
+      "reference": "0940336a-24dd-4197-aea3-e3642ec05319"
+    }
+  },
+  {
+    "id": "16046",
+    "title": "Madonna",
+    "artist": "Kevin Abstract",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 14,
+      "before": 0.4355,
+      "after": 0.2176,
+      "cueDelta": -0.2027,
+      "reference": "a3acc669-06bd-47f4-b57c-ce0448fd0271"
+    }
+  },
+  {
+    "id": "16418",
+    "title": "Maybe You're The Problem",
+    "artist": "Ava Max",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 16,
+      "before": 0.2395,
+      "after": 0.0982,
+      "cueDelta": -0.1612,
+      "reference": "d8ce704f-edd5-4027-871e-add1fb5d88af"
+    }
+  },
+  {
+    "id": "16942",
+    "title": "Modern Love",
+    "artist": "All Time Low",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 16,
+      "before": 0.2985,
+      "after": 0.1468,
+      "cueDelta": -0.16,
+      "reference": "be0d0a99-6d25-4e38-82e0-8cdba129b29d"
+    }
+  },
+  {
+    "id": "17541",
+    "title": "Narcissist",
+    "artist": "Lauren Spencer-Smith",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 13,
+      "before": 0.1505,
+      "after": 0.096,
+      "cueDelta": -0.051,
+      "reference": "acaa00af-d3c0-48ea-8878-0d6ab2d6e720"
+    }
+  },
+  {
+    "id": "17717",
+    "title": "Never Not Remember You",
+    "artist": "Cooper Alan",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 15,
+      "before": 0.5272,
+      "after": 0.3031,
+      "cueDelta": -0.2021,
+      "reference": "22c5ae00-4876-4550-b307-1f4072e99337"
+    }
+  },
+  {
+    "id": "18096",
+    "title": "Nobody Gets Me (Like You)",
+    "artist": "Wallows",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 13,
+      "before": 0.5079,
+      "after": 0.3223,
+      "cueDelta": -0.2049,
+      "reference": "56ad54d9-644e-4d00-b93b-f2108d0e5a40"
+    }
+  },
+  {
+    "id": "18110",
+    "title": "Nobody's Nobody",
+    "artist": "Brothers Osborne",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 15,
+      "before": 0.3543,
+      "after": 0.2531,
+      "cueDelta": -0.087,
+      "reference": "2357d001-b0d4-4d1e-9430-9f56ab9862a2"
+    }
+  },
+  {
+    "id": "18264",
+    "title": "Nothing Left To Lose",
+    "artist": "Everything But the Girl",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 13,
+      "before": 0.2308,
+      "after": 0.1209,
+      "cueDelta": -0.121,
+      "reference": "e3ead978-83b2-42eb-a175-b00fd29d0524"
+    }
+  },
+  {
+    "id": "18793",
+    "title": "Only Me",
+    "artist": "Asake",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 17,
+      "before": 0.2969,
+      "after": 0.1327,
+      "cueDelta": -0.1699,
+      "reference": "9ddadc26-d870-4992-bb27-73351ac98b90"
+    }
+  },
+  {
+    "id": "22148",
+    "title": "Sin Explicaciones",
+    "artist": "Alfredo Olivas",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 7,
+      "before": 0.3991,
+      "after": 0.2128,
+      "cueDelta": -0.1786,
+      "reference": "018872d6-3a5e-4814-a4aa-e86a05da1b97"
+    }
+  },
+  {
+    "id": "22749",
+    "title": "SOS",
+    "artist": "Avicii",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 12,
+      "before": 0.4336,
+      "after": 0.2505,
+      "cueDelta": -0.1958,
+      "reference": "c9efc749-59ba-473a-ae4c-2db28f0d175a"
+    }
+  },
+  {
+    "id": "22847",
+    "title": "Sparks",
+    "artist": "Meduza",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 8,
+      "before": 0.2097,
+      "after": 0.1021,
+      "cueDelta": -0.079,
+      "reference": "16238571-4c66-4f9e-8cdd-34a43745d0a6"
+    }
+  },
+  {
+    "id": "23198",
+    "title": "Stop Breathing",
+    "artist": "Roddy Ricch",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 11,
+      "before": 0.3679,
+      "after": 0.1723,
+      "cueDelta": -0.2046,
+      "reference": "3bf0ec12-df43-4b7e-8fd1-04e848dc3f73"
+    }
+  },
+  {
+    "id": "23677",
+    "title": "Swing & A Miss",
+    "artist": "Oliver Tree",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 18,
+      "before": 0.4269,
+      "after": 0.2318,
+      "cueDelta": -0.199,
+      "reference": "e8d22ab6-c8d2-4c4a-8563-9c2d1cdeda03"
+    }
+  },
+  {
+    "id": "24475",
+    "title": "The Happiest Girl",
+    "artist": "BLACKPINK",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 15,
+      "before": 0.2841,
+      "after": 0.1778,
+      "cueDelta": -0.1201,
+      "reference": "cc5cfee9-fcd9-42cc-b869-8be10b08c3c7"
+    }
+  },
+  {
+    "id": "25929",
+    "title": "Type Shit",
+    "artist": "Future",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 22,
+      "before": 0.5414,
+      "after": 0.3536,
+      "cueDelta": -0.1927,
+      "reference": "78966b7e-ba2c-4367-a6da-29d62fc2bebd"
+    }
+  },
+  {
+    "id": "26508",
+    "title": "Wait in the Truck",
+    "artist": "Hardy",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 23,
+      "before": 0.5718,
+      "after": 0.3722,
+      "cueDelta": -0.2046,
+      "reference": "1d146293-0287-4154-a107-e03198879284"
+    }
+  },
+  {
+    "id": "26763",
+    "title": "We Are Young",
+    "artist": "fun",
+    "melodySource": "billboard",
+    "notes": 4
+  },
+  {
+    "id": "26909",
+    "title": "West Texas Weather",
+    "artist": "Warren Zeiders",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 10,
+      "before": 0.1269,
+      "after": 0.0663,
+      "cueDelta": -0.0739,
+      "reference": "ce786596-5d18-4156-bfc6-ed13751d1621"
+    }
+  },
+  {
+    "id": "27353",
+    "title": "Why Does It Hurt",
+    "artist": "Will Young",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 14,
+      "before": 0.5681,
+      "after": 0.3431,
+      "cueDelta": -0.205,
+      "reference": "a8a8beac-3d78-4a7a-aaa9-2fda3433587c"
+    }
+  },
+  {
+    "id": "27973",
+    "title": "You Love Who You Love",
+    "artist": "Zara Larsson",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 14,
+      "before": 0.6027,
+      "after": 0.3885,
+      "cueDelta": -0.1942,
+      "reference": "f3b740e9-9fcd-405f-9949-4c7f1ddd5d29"
+    }
+  },
+  {
+    "id": "28010",
+    "title": "You Problem",
+    "artist": "MONSTA X",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 24,
+      "before": 0.4548,
+      "after": 0.3263,
+      "cueDelta": -0.1308,
+      "reference": "9a5eae77-5388-476e-97e6-ea153a50d1ae"
+    }
+  },
+  {
+    "id": "28103",
+    "title": "Your Apartment",
+    "artist": "Wallows",
+    "timing": {
+      "source": "LRCLIB + ReccoBeats",
+      "n": 13,
+      "before": 0.5608,
+      "after": 0.3358,
+      "cueDelta": -0.214,
+      "reference": "4cd7d466-9323-4a10-8d33-ed6170538937"
+    }
+  }
+]

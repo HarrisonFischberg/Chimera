@@ -1,0 +1,17 @@
+{
+  "voice": {
+    "tested": 6580,
+    "published": 5138,
+    "excluded": 1442,
+    "matchedTiming": 4239,
+    "adjusted": 3501,
+    "beforeMeanSeconds": 2.367,
+    "afterMeanSeconds": 0.331,
+    "lyricLines": 229495
+  },
+  "band": {
+    "tested": 56433,
+    "published": 56433,
+    "excluded": 0
+  }
+}

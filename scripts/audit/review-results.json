@@ -1,0 +1,26 @@
+{
+  "reviewed": 5137,
+  "notes": 2058145,
+  "multipleFiles": 1058,
+  "multipleLeadCandidates": 508,
+  "matchedClocks": 4019,
+  "changed": 1111,
+  "localTiming": 889,
+  "rejectedChanges": 2,
+  "heldOutMeanSeconds": {
+    "before": 0.416,
+    "after": 0.222
+  },
+  "pitch": {
+    "songs": 6,
+    "events": 7
+  },
+  "redistributed": {
+    "songs": 252,
+    "events": 551
+  },
+  "rushed": {
+    "songs": 3,
+    "events": 8
+  }
+}

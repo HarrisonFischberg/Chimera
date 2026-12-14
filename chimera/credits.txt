@@ -1,0 +1,70 @@
+Chimera Studio
+Harrison Fischberg
+
+Vocal synthesis and pronunciation
+Chimera Vocal Synth by Jameson Hodge
+https://github.com/jamesondh/chimera-vocal-synth
+MIT license in licenses/Chimera.txt
+CMU Pronouncing Dictionary, licenses/CMUDICT-LICENSE.txt
+
+Instruments and score support
+TinySoundFont by Bernhard Schelling, licenses/TinySoundFont.txt
+TimGM6mb.sf2 by Tim Brechbill and David Bolton, distributed unmodified
+See licenses/TimGM6mb-NOTICE and licenses/GPL-2.0-only.txt
+midi-file by Carter Thaxton, licenses/midi-file.txt
+DM Sans, licenses/DM-Sans-LICENSE.txt
+
+Seven example arrangements drawn from the Chimera projects
+Bohemian Rhapsody, Queen (Freddie Mercury), BitMidi 18908
+Free Bird, Lynyrd Skynyrd (Allen Collins and Ronnie Van Zant), Guitar Pro score
+I Will Always Love You, Whitney Houston version, BitMidi 59407
+Aerials, System Of A Down, BitMidi 99089
+Chop Suey!, System Of A Down, Guitar Pro transcriptions 10 and 11
+Stairway to Heaven, Led Zeppelin, Guitar Pro transcription 5
+Time, Pink Floyd, BitMidi 52762
+Additional timing references from LRCLIB. The browser arrangements use
+the film scores with a lighter instrument mix for mobile playback.
+Recordings synthesized with Chimera and sampled instruments.
+
+New songs
+The catalog indexes filenames from three collections. Your browser requests
+selected scores from GitHub and looks up timed English lyrics on LRCLIB.
+https://github.com/imsparsh/Lakh-MIDI-Dataset-Clean
+https://github.com/ProblematicReality/SS14-Midis
+https://github.com/sebamacchia/MIDIs
+Local MIDI, KAR and isolated vocal imports stay on your device. Without
+embedded lyrics or a supplied LRC, title and artist are sent to LRCLIB.
+Audio transcription estimates the melody and adds generated piano.
+AI-assisted search also queries BitMidi and sends title, artist, filenames
+and numeric track statistics to the provider you choose. Your browser sends
+the key directly to that provider. Audio is synthesized on your device.
+Keep the page open until the render completes. Reload to clear your session.
+Use songs you have permission to work with. Music rights remain with their owners.
+
+Video rendering
+Three.js (MIT, licenses/Three.txt) and Chimera Vocal Synth (MIT)
+Mediabunny and @mediabunny/aac-encoder 1.66.7 (MPL 2.0, licenses/Mediabunny.txt)
+Source https://github.com/Vanilagy/mediabunny/tree/v1.66.7
+AAC fallback uses FFmpeg under LGPL 2.1 or later (licenses/FFmpeg.txt).
+Source and rebuild instructions in licenses/AAC-build.txt.
+
+Release reference checks
+MusicBrainz canonical data and AcousticBrainz rhythm features (CC0)
+https://musicbrainz.org/ • https://acousticbrainz.org/
+Selected beat timings adapted from the Isophonics Beatles reference annotations
+Centre for Digital Music, Queen Mary University of London
+https://isophonics.net/content/reference-annotations-beatles
+Selected timing and pitch corrections derived from the RS 200 rock corpus
+Trevor de Clercq, David Temperley, Ethan Lustig and Ivan Tan
+https://rockcorpus.midside.com/ • CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Melody comparisons with the Billboard Melodic Music Dataset (BiMMuDa)
+Madeline Hamilton, Ana Clemente, Edward Hall and Marcus Pearce (2024)
+https://github.com/madelinehamilton/BiMMuDa
+
+3D performer locations
+Autumn Forest 04, Kiara 1 Dawn and Venice Sunset by Poly Haven (CC0).
+Reprojected, softened and converted to WebP for Chimera.
+https://polyhaven.com/a/autumn_forest_04
+https://polyhaven.com/a/kiara_1_dawn
+https://polyhaven.com/a/venice_sunset

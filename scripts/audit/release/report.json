@@ -1,0 +1,2964 @@
+[
+  {
+    "id": "69",
+    "title": "...Baby One More Time",
+    "artist": "Britney Spears",
+    "timing": {
+      "before": 0.04109,
+      "after": 0.00746,
+      "n": 81,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0036,
+      "reference": "9aa77fa3-1a7d-4ff9-a5ce-8c3dc072fa52"
+    }
+  },
+  {
+    "id": "238",
+    "title": "10 Years",
+    "artist": "Daði Freyr",
+    "timing": {
+      "before": 0.07137,
+      "after": 0.03307,
+      "n": 84,
+      "bias": -0.0133,
+      "source": "ab",
+      "cueDelta": 0.0024,
+      "reference": "1425f9d6-7720-4877-bfc2-260c101ba641"
+    }
+  },
+  {
+    "id": "557",
+    "title": "5 Dollars",
+    "artist": "Christine and The Queens",
+    "timing": {
+      "before": 0.05127,
+      "after": 0.01604,
+      "n": 109,
+      "bias": -0.12105,
+      "source": "ab",
+      "cueDelta": -0.0166,
+      "reference": "4fbec21b-4765-48a9-aef9-0b99c84c4a70"
+    }
+  },
+  {
+    "id": "578",
+    "title": "555",
+    "artist": "Jimmy Eat World",
+    "timing": {
+      "before": 0.03785,
+      "after": 0.01404,
+      "n": 94,
+      "bias": 0.07332,
+      "source": "ab",
+      "cueDelta": 0.001,
+      "reference": "00580e89-94c0-4147-a970-e7e0577e6c85"
+    }
+  },
+  {
+    "id": "637",
+    "title": "911 (Charli XCX & A.G. Cook Remix)",
+    "artist": "Lady Gaga",
+    "timing": {
+      "before": 0.08874,
+      "after": 0.03451,
+      "n": 127,
+      "bias": 0.05576,
+      "source": "ab",
+      "cueDelta": -0.0003,
+      "reference": "54b2c157-4ecc-455f-8e1c-117b0212165f"
+    }
+  },
+  {
+    "id": "677",
+    "title": "A Dangerous Thing",
+    "artist": "Aurora",
+    "timing": {
+      "before": 0.0875,
+      "after": 0.04088,
+      "n": 92,
+      "bias": 0.09804,
+      "source": "ab",
+      "cueDelta": -0.001,
+      "reference": "6b5c5326-7333-41e6-807c-b83133dcc914"
+    }
+  },
+  {
+    "id": "678",
+    "title": "A Day in the Life",
+    "artist": "The Beatles",
+    "timing": {
+      "source": "rock",
+      "reference": "RS200",
+      "before": 0.69021,
+      "after": 0.09546,
+      "bias": -0.3059999999999974,
+      "n": 93
+    },
+    "melodySource": "rock",
+    "notes": 2
+  },
+  {
+    "id": "706",
+    "title": "A Hard Days Night",
+    "artist": "The Beatles",
+    "melodySource": "rock",
+    "notes": 8
+  },
+  {
+    "id": "799",
+    "title": "A Song for Mama",
+    "artist": "Boyz II Men",
+    "timing": {
+      "before": 0.08627,
+      "after": 0.01858,
+      "n": 186,
+      "bias": 0,
+      "source": "ab",
+      "reference": "fcdc70bc-4c04-4824-852f-517771fef3ff"
+    }
+  },
+  {
+    "id": "838",
+    "title": "A Whiter Shade Of Pale",
+    "artist": "Procol Harum",
+    "melodySource": "rock",
+    "notes": 2
+  },
+  {
+    "id": "941",
+    "title": "Addicted",
+    "artist": "Jorja Smith",
+    "timing": {
+      "before": 0.12316,
+      "after": 0.01513,
+      "n": 112,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0952,
+      "reference": "39ff459a-8246-4de5-9465-b61d3217d05a"
+    }
+  },
+  {
+    "id": "999",
+    "title": "After Party",
+    "artist": "Don Toliver",
+    "timing": {
+      "before": 0.04223,
+      "after": 0.0172,
+      "n": 111,
+      "bias": 0.03088,
+      "source": "ab",
+      "cueDelta": 0.006,
+      "reference": "c95e9d28-1240-48ab-88b0-1d26b9cc7ea3"
+    }
+  },
+  {
+    "id": "1077",
+    "title": "Ain't Shit",
+    "artist": "Doja Cat",
+    "timing": {
+      "before": 0.11106,
+      "after": 0.02329,
+      "n": 88,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0545,
+      "reference": "2095cbbe-a98e-4b95-902f-02e038405788"
+    }
+  },
+  {
+    "id": "1148",
+    "title": "Algorithm",
+    "artist": "Muse",
+    "timing": {
+      "before": 0.12104,
+      "after": 0.0184,
+      "n": 86,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0257,
+      "reference": "bc686320-8057-4ca2-b484-e01434a3a2b1"
+    }
+  },
+  {
+    "id": "1436",
+    "title": "Alone",
+    "artist": "Toto",
+    "timing": {
+      "before": 0.05951,
+      "after": 0.00806,
+      "n": 171,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0133,
+      "reference": "a3989703-1fd4-45d7-ba4f-7e01d08dfe6e"
+    }
+  },
+  {
+    "id": "1556",
+    "title": "Amber",
+    "artist": "311",
+    "timing": {
+      "before": 0.04756,
+      "after": 0.02376,
+      "n": 140,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0091,
+      "reference": "b04db5fe-7f01-4f8e-bfe1-66d4caf1278f"
+    }
+  },
+  {
+    "id": "1595",
+    "title": "American Woman",
+    "artist": "Guess Who",
+    "melodySource": "billboard",
+    "notes": 11
+  },
+  {
+    "id": "1666",
+    "title": "Ancient Dreams In A Modern Land",
+    "artist": "MARINA",
+    "timing": {
+      "before": 0.0451,
+      "after": 0.00933,
+      "n": 116,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0366,
+      "reference": "a34d34ce-cd3c-423e-9dc0-76d80f142816"
+    }
+  },
+  {
+    "id": "1839",
+    "title": "Anti-Hero",
+    "artist": "Taylor Swift",
+    "melodySource": "billboard",
+    "notes": 1
+  },
+  {
+    "id": "2066",
+    "title": "At Night",
+    "artist": "The Cure",
+    "timing": {
+      "before": 0.03977,
+      "after": 0.01047,
+      "n": 163,
+      "bias": -0.09125,
+      "source": "ab",
+      "cueDelta": 0.0045,
+      "reference": "57f213a7-390d-4023-98ec-66f260cd3849"
+    }
+  },
+  {
+    "id": "2315",
+    "title": "Back From The Dead",
+    "artist": "Halestorm",
+    "timing": {
+      "before": 0.0583,
+      "after": 0.01153,
+      "n": 144,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.001,
+      "reference": "48f0135c-14a9-4064-8e4e-ee66dd6aed83"
+    }
+  },
+  {
+    "id": "2349",
+    "title": "Back To The Future",
+    "artist": "Bastille",
+    "timing": {
+      "before": 0.08274,
+      "after": 0.01579,
+      "n": 78,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0103,
+      "reference": "50dc84b8-b17b-41f9-b53f-650e8808a984"
+    }
+  },
+  {
+    "id": "2369",
+    "title": "Bad",
+    "artist": "Jackson Michael",
+    "timing": {
+      "before": 0.08765,
+      "after": 0.00864,
+      "n": 117,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0829,
+      "reference": "47eaab1a-667b-490d-8094-168e7d0d9ad1"
+    }
+  },
+  {
+    "id": "2389",
+    "title": "Bad Child",
+    "artist": "Tones and I",
+    "timing": {
+      "before": 0.06554,
+      "after": 0.00774,
+      "n": 107,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0069,
+      "reference": "33c5a09c-a8d9-43e5-a9bd-f52204225d61"
+    }
+  },
+  {
+    "id": "2747",
+    "title": "Beautiful Things",
+    "artist": "Benson Boone",
+    "melodySource": "billboard",
+    "notes": 6
+  },
+  {
+    "id": "2778",
+    "title": "Because You Loved Me",
+    "artist": "Celine Dion",
+    "melodySource": "billboard",
+    "notes": 1
+  },
+  {
+    "id": "2871",
+    "title": "Believer",
+    "artist": "Imagine Dragons",
+    "timing": {
+      "before": 0.03583,
+      "after": 0.00746,
+      "n": 105,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.019,
+      "reference": "839a1658-53f7-4b2a-86d9-3e52d929d5a2"
+    }
+  },
+  {
+    "id": "3003",
+    "title": "Better Than This",
+    "artist": "Paloma Faith",
+    "timing": {
+      "before": 0.08293,
+      "after": 0.0368,
+      "n": 118,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0138,
+      "reference": "76b1a987-6b96-4471-909d-0cdf26a4548f"
+    }
+  },
+  {
+    "id": "3131",
+    "title": "Bikini Porn",
+    "artist": "Tove Lo",
+    "timing": {
+      "before": 0.0899,
+      "after": 0.02684,
+      "n": 67,
+      "bias": 0.00895,
+      "source": "ab",
+      "cueDelta": -0.0042,
+      "reference": "ac1897a9-387f-4e6c-9d07-3028de001163"
+    }
+  },
+  {
+    "id": "3141",
+    "title": "Billie Jean",
+    "artist": "Jackson Michael",
+    "melodySource": "rock",
+    "notes": 1
+  },
+  {
+    "id": "3165",
+    "title": "Birds",
+    "artist": "Imagine Dragons",
+    "timing": {
+      "before": 0.05467,
+      "after": 0.01394,
+      "n": 107,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0136,
+      "reference": "19fd2472-8fc1-4e8f-a614-0786259102a6"
+    }
+  },
+  {
+    "id": "3193",
+    "title": "Bite Me",
+    "artist": "Avril Lavigne",
+    "timing": {
+      "before": 0.06633,
+      "after": 0.01008,
+      "n": 112,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0078,
+      "reference": "87478339-f592-40ef-a66d-bc5a20b78373"
+    }
+  },
+  {
+    "id": "3235",
+    "title": "Black Flamingo",
+    "artist": "The Wombats",
+    "timing": {
+      "before": 0.07728,
+      "after": 0.02535,
+      "n": 94,
+      "bias": -0.09244,
+      "source": "ab",
+      "cueDelta": 0.0009,
+      "reference": "cdb9df39-89b1-4466-b902-531317dbdb7b"
+    }
+  },
+  {
+    "id": "3351",
+    "title": "Blitzkrieg Bop",
+    "artist": "Ramones",
+    "melodySource": "rock",
+    "notes": 1
+  },
+  {
+    "id": "3384",
+    "title": "Bloody Valentine",
+    "artist": "Machine Gun Kelly",
+    "timing": {
+      "before": 0.08665,
+      "after": 0.00932,
+      "n": 135,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0054,
+      "reference": "198a6f88-eb15-4280-9208-82998cb39175"
+    }
+  },
+  {
+    "id": "3411",
+    "title": "Blue",
+    "artist": "Madison Beer",
+    "timing": {
+      "before": 0.07929,
+      "after": 0.02118,
+      "n": 107,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0342,
+      "reference": "bfa6e513-cc7e-40d6-ad9a-042f3484117c"
+    }
+  },
+  {
+    "id": "3446",
+    "title": "Blue on Black",
+    "artist": "Five Finger Death Punch",
+    "timing": {
+      "before": 0.09745,
+      "after": 0.03111,
+      "n": 170,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0137,
+      "reference": "6f11b64e-2317-4e1d-a922-0899fd6f705a"
+    }
+  },
+  {
+    "id": "3519",
+    "title": "Body Talk",
+    "artist": "Foxes",
+    "timing": {
+      "before": 0.04969,
+      "after": 0.02354,
+      "n": 102,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0072,
+      "reference": "2c06f698-fe9c-46d8-ac59-1e28a307cf58"
+    }
+  },
+  {
+    "id": "3580",
+    "title": "Book of Stories",
+    "artist": "The Drums",
+    "timing": {
+      "before": 0.11056,
+      "after": 0.01181,
+      "n": 145,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0032,
+      "reference": "c53e173e-6a0b-4ebf-aba9-707e0d464602"
+    }
+  },
+  {
+    "id": "3822",
+    "title": "Breathe Again",
+    "artist": "Toni Braxton",
+    "timing": {
+      "before": 0.05196,
+      "after": 0.01041,
+      "n": 172,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0439,
+      "reference": "365f2ebb-8e98-497f-9e67-bdc8f3e9609b"
+    }
+  },
+  {
+    "id": "3842",
+    "title": "Bridge Burning",
+    "artist": "Foo Fighters",
+    "timing": {
+      "before": 0.04187,
+      "after": 0.00714,
+      "n": 202,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0008,
+      "reference": "d319e25c-d2ae-49dd-9103-c0819cd8877d"
+    }
+  },
+  {
+    "id": "3851",
+    "title": "Brighter",
+    "artist": "Paramore",
+    "timing": {
+      "before": 0.05961,
+      "after": 0.00646,
+      "n": 131,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0279,
+      "reference": "8d77a4c9-100e-489b-9232-c708b39f4dbf"
+    }
+  },
+  {
+    "id": "4032",
+    "title": "Burning Bridges",
+    "artist": "Sigrid",
+    "timing": {
+      "before": 0.05659,
+      "after": 0.01543,
+      "n": 82,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0139,
+      "reference": "c8d8baf0-9995-45a5-beff-96466ac728a5"
+    }
+  },
+  {
+    "id": "4085",
+    "title": "Butterfly",
+    "artist": "Demi Lovato",
+    "timing": {
+      "before": 0.08822,
+      "after": 0.03036,
+      "n": 89,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0334,
+      "reference": "9b51bc0b-c673-409b-b1da-04c764803ba3"
+    }
+  },
+  {
+    "id": "4091",
+    "title": "Buy Me a Boat",
+    "artist": "Chris Janson",
+    "timing": {
+      "before": 0.0457,
+      "after": 0.00816,
+      "n": 114,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0152,
+      "reference": "a358577c-3426-4094-a486-8941bd9ba750"
+    }
+  },
+  {
+    "id": "4262",
+    "title": "California Girls",
+    "artist": "The Beach Boys",
+    "melodySource": "rock",
+    "notes": 2
+  },
+  {
+    "id": "4365",
+    "title": "Can't Fight The Moonlight",
+    "artist": "LeAnn Rimes",
+    "timing": {
+      "before": 0.04151,
+      "after": 0.01594,
+      "n": 87,
+      "bias": -0.05624,
+      "source": "ab",
+      "cueDelta": 0.0004,
+      "reference": "d8cdb7db-d903-4394-a5f4-fd0778091e24"
+    }
+  },
+  {
+    "id": "4385",
+    "title": "Can't Stop Christmas",
+    "artist": "Robbie Williams",
+    "timing": {
+      "before": 0.06308,
+      "after": 0.0269,
+      "n": 136,
+      "bias": 0.07936,
+      "source": "ab",
+      "cueDelta": 0.0002,
+      "reference": "ce08ab5b-2315-4f1c-9a05-848e8099dc2a"
+    }
+  },
+  {
+    "id": "4403",
+    "title": "Candle in the Wind",
+    "artist": "John Elton",
+    "melodySource": "billboard",
+    "notes": 4
+  },
+  {
+    "id": "4596",
+    "title": "Castaways",
+    "artist": "The Backyardigans",
+    "timing": {
+      "before": 0.06646,
+      "after": 0.03755,
+      "n": 59,
+      "bias": 0.07203,
+      "source": "ab",
+      "cueDelta": 0.004,
+      "reference": "cf7e1516-6e14-4d36-bcd0-6f186386ba4b"
+    }
+  },
+  {
+    "id": "4816",
+    "title": "Chasing Fire",
+    "artist": "Lauv",
+    "timing": {
+      "before": 0.03275,
+      "after": 0.00935,
+      "n": 105,
+      "bias": -0.11932,
+      "source": "ab",
+      "cueDelta": 0.0084,
+      "reference": "167860b6-192e-4db1-8c0f-88bebf34a73f"
+    }
+  },
+  {
+    "id": "5002",
+    "title": "Chrysalis",
+    "artist": "Empire Of The Sun",
+    "timing": {
+      "before": 0.03953,
+      "after": 0.00742,
+      "n": 104,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0068,
+      "reference": "e3fee1af-0944-4197-8224-fa5bd1ec261a"
+    }
+  },
+  {
+    "id": "5307",
+    "title": "Come Back Home",
+    "artist": "Calum Scott",
+    "timing": {
+      "before": 0.05484,
+      "after": 0.02414,
+      "n": 101,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0136,
+      "reference": "dbe604cc-3ce4-42a2-87d0-139a410107f8"
+    }
+  },
+  {
+    "id": "5597",
+    "title": "Count on Me",
+    "artist": "Bruno Mars",
+    "timing": {
+      "before": 0.06724,
+      "after": 0.02305,
+      "n": 73,
+      "bias": 0.19582,
+      "source": "ab",
+      "cueDelta": 0.0018,
+      "reference": "5c3988e7-2bfc-4a5d-901a-03b06e78ba63"
+    }
+  },
+  {
+    "id": "5626",
+    "title": "Courage to Change",
+    "artist": "Sia",
+    "timing": {
+      "before": 0.0462,
+      "after": 0.02029,
+      "n": 196,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0048,
+      "reference": "6d5fa5bd-619b-4683-910c-53da0e8b3540"
+    }
+  },
+  {
+    "id": "5659",
+    "title": "Crash and Burn",
+    "artist": "Maggie Lindemann",
+    "timing": {
+      "before": 0.03469,
+      "after": 0.01066,
+      "n": 55,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0031,
+      "reference": "8c6d1ef8-a938-4064-bf38-6e00fee2d169"
+    }
+  },
+  {
+    "id": "5826",
+    "title": "Crystalised",
+    "artist": "The xx",
+    "timing": {
+      "before": 0.09416,
+      "after": 0.03007,
+      "n": 100,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0214,
+      "reference": "28565ecb-6f65-4f57-ab7f-1846d643c1d7"
+    }
+  },
+  {
+    "id": "6155",
+    "title": "Darkside",
+    "artist": "Blink-182",
+    "timing": {
+      "before": 0.05571,
+      "after": 0.0195,
+      "n": 113,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0113,
+      "reference": "a61ba2be-7f32-425e-8623-368e8dfbf772"
+    }
+  },
+  {
+    "id": "6310",
+    "title": "Death by Rock and Roll",
+    "artist": "The Pretty Reckless",
+    "timing": {
+      "before": 0.05451,
+      "after": 0.02546,
+      "n": 95,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0052,
+      "reference": "4074852e-bef0-487f-b438-f49c6359ed10"
+    }
+  },
+  {
+    "id": "6358",
+    "title": "Deer Dance",
+    "artist": "System of a Down",
+    "timing": {
+      "before": 0.09007,
+      "after": 0.04233,
+      "n": 116,
+      "bias": -0.00707,
+      "source": "ab",
+      "cueDelta": -0.0032,
+      "reference": "763234a4-c6a0-455b-be7b-980dde8ee88f"
+    }
+  },
+  {
+    "id": "6490",
+    "title": "Devil in Her Heart",
+    "artist": "The Beatles",
+    "timing": {
+      "before": 0.05964,
+      "after": 0.01716,
+      "n": 72,
+      "bias": 0.07437,
+      "source": "ab",
+      "cueDelta": -0.0041,
+      "reference": "42fd2bdf-eb4b-486c-b144-d650013bd5b4"
+    }
+  },
+  {
+    "id": "6505",
+    "title": "DFMU",
+    "artist": "Ella Mai",
+    "timing": {
+      "before": 0.09592,
+      "after": 0.0359,
+      "n": 112,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0009,
+      "reference": "b1b9e263-f470-402d-8b08-d71d27209904"
+    }
+  },
+  {
+    "id": "6970",
+    "title": "Don't Know What Came Over Me",
+    "artist": "Mike & The Mechanics",
+    "timing": {
+      "before": 0.0728,
+      "after": 0.03661,
+      "n": 139,
+      "bias": 0.10096,
+      "source": "ab",
+      "cueDelta": -0.0026,
+      "reference": "9692ad46-8bde-4e96-8a97-94e84a15335f"
+    }
+  },
+  {
+    "id": "6995",
+    "title": "Don't Mess With Love",
+    "artist": "James Morrison",
+    "timing": {
+      "before": 0.07493,
+      "after": 0.03234,
+      "n": 149,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0056,
+      "reference": "9d3f0476-4d91-48f0-b339-ff9f6c299256"
+    }
+  },
+  {
+    "id": "7344",
+    "title": "Dreams",
+    "artist": "Fleetwood Mac",
+    "timing": {
+      "before": 0.0932,
+      "after": 0.03064,
+      "n": 128,
+      "bias": 0,
+      "source": "ab",
+      "reference": "248cc9d1-97ea-493e-84d4-4c5ec718683b"
+    }
+  },
+  {
+    "id": "7502",
+    "title": "Dying Breed",
+    "artist": "The Killers",
+    "timing": {
+      "before": 0.05878,
+      "after": 0.01552,
+      "n": 154,
+      "bias": 0.03054,
+      "source": "ab",
+      "cueDelta": 0.0095,
+      "reference": "f925c984-6589-41e1-93ca-f6ea5061a19d"
+    }
+  },
+  {
+    "id": "7553",
+    "title": "E.T.",
+    "artist": "Katy Perry",
+    "timing": {
+      "before": 0.11868,
+      "after": 0.01572,
+      "n": 128,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.102,
+      "reference": "a0ad9828-ff96-42d0-b7a5-d0e85ec001c2"
+    }
+  },
+  {
+    "id": "7609",
+    "title": "Easy",
+    "artist": "Pale Waves",
+    "timing": {
+      "before": 0.08153,
+      "after": 0.03398,
+      "n": 124,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0026,
+      "reference": "a44ab6c8-097d-468f-96b1-4c1b4097ec7b"
+    }
+  },
+  {
+    "id": "7790",
+    "title": "Electricity",
+    "artist": "311",
+    "timing": {
+      "before": 0.09027,
+      "after": 0.03348,
+      "n": 86,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0136,
+      "reference": "82a48061-6045-490b-948f-d7a4d3205581"
+    }
+  },
+  {
+    "id": "8077",
+    "title": "Europa and the Pirate Twins",
+    "artist": "Thomas Dolby",
+    "timing": {
+      "before": 0.06835,
+      "after": 0.00935,
+      "n": 82,
+      "bias": 0.06035,
+      "source": "ab",
+      "cueDelta": -0.0106,
+      "reference": "97adb234-f873-4c2f-9d40-91f3633b7f6b"
+    }
+  },
+  {
+    "id": "8103",
+    "title": "Ever Fallen in Love (With Someone You Shouldn't've)",
+    "artist": "Buzzcocks",
+    "timing": {
+      "before": 0.09163,
+      "after": 0.04345,
+      "n": 115,
+      "bias": 0.01689,
+      "source": "ab",
+      "cueDelta": -0.0084,
+      "reference": "ed2341bc-1db8-4464-826f-d8ad134099cb"
+    }
+  },
+  {
+    "id": "8224",
+    "title": "Everything I Love Is Going to Die",
+    "artist": "The Wombats",
+    "timing": {
+      "before": 0.07833,
+      "after": 0.00915,
+      "n": 86,
+      "bias": 0.01532,
+      "source": "ab",
+      "cueDelta": 0.0098,
+      "reference": "05b10b67-2be1-40cd-8d7a-c7108e7de640"
+    }
+  },
+  {
+    "id": "8229",
+    "title": "Everything I Wanted",
+    "artist": "Billie Eilish",
+    "timing": {
+      "before": 0.06156,
+      "after": 0.01611,
+      "n": 119,
+      "bias": -0.06483,
+      "source": "ab",
+      "cueDelta": 0.0046,
+      "reference": "c205a615-d1ee-468c-9fca-dda3cf8f9937"
+    }
+  },
+  {
+    "id": "8263",
+    "title": "Ew",
+    "artist": "Joji",
+    "timing": {
+      "before": 0.14088,
+      "after": 0.02291,
+      "n": 96,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.1399,
+      "reference": "eee55b1a-a3f9-44b4-b073-c1a02a7c3ec1"
+    }
+  },
+  {
+    "id": "8268",
+    "title": "Ex I Never Had",
+    "artist": "LANY",
+    "timing": {
+      "before": 0.05742,
+      "after": 0.02215,
+      "n": 77,
+      "bias": 0.04584,
+      "source": "ab",
+      "cueDelta": -0.0024,
+      "reference": "fa24ab4c-2235-48cc-9bdf-d42b45446fd5"
+    }
+  },
+  {
+    "id": "8284",
+    "title": "Exo-Politics",
+    "artist": "Muse",
+    "timing": {
+      "before": 0.08874,
+      "after": 0.01165,
+      "n": 118,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0548,
+      "reference": "b3feb9d5-9ac5-493d-8f7c-10bf5013e964"
+    }
+  },
+  {
+    "id": "8311",
+    "title": "Eye Of The Tiger",
+    "artist": "Survivor",
+    "melodySource": "billboard",
+    "notes": 7
+  },
+  {
+    "id": "8398",
+    "title": "Faith",
+    "artist": "Michael George",
+    "melodySource": "billboard",
+    "notes": 6
+  },
+  {
+    "id": "8427",
+    "title": "Fall to Pieces",
+    "artist": "Pale Waves",
+    "timing": {
+      "before": 0.05778,
+      "after": 0.02535,
+      "n": 68,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0294,
+      "reference": "6bb7f3a2-4db5-4a88-8af3-5fa4e19ee876"
+    }
+  },
+  {
+    "id": "8436",
+    "title": "Fallin Again",
+    "artist": "Alabama",
+    "timing": {
+      "before": 0.05024,
+      "after": 0.00796,
+      "n": 117,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0324,
+      "reference": "50adbc72-85e4-4268-918c-a04036ebdd7c"
+    }
+  },
+  {
+    "id": "9142",
+    "title": "Forgotten",
+    "artist": "Korn",
+    "timing": {
+      "before": 0.04966,
+      "after": 0.00976,
+      "n": 78,
+      "bias": 0.10215,
+      "source": "ab",
+      "cueDelta": 0.0073,
+      "reference": "325ddde7-cdad-4ec3-be49-b03a4641173e"
+    }
+  },
+  {
+    "id": "9309",
+    "title": "From the Bottom of My Broken Heart",
+    "artist": "Britney Spears",
+    "timing": {
+      "before": 0.04111,
+      "after": 0.00906,
+      "n": 188,
+      "bias": 0.09811,
+      "source": "ab",
+      "cueDelta": 0.0059,
+      "reference": "2e658b2f-3bc2-4e4c-8834-4d976b02590b"
+    }
+  },
+  {
+    "id": "9716",
+    "title": "Girl is a Gun",
+    "artist": "Halsey",
+    "timing": {
+      "before": 0.03729,
+      "after": 0.00684,
+      "n": 89,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0055,
+      "reference": "a4f5cde5-cec7-49ad-b586-64fa8f200185"
+    }
+  },
+  {
+    "id": "9817",
+    "title": "Glad You Exist",
+    "artist": "Dan + Shay",
+    "timing": {
+      "before": 0.1054,
+      "after": 0.041,
+      "n": 61,
+      "bias": -0.09197,
+      "source": "ab",
+      "cueDelta": -0.0088,
+      "reference": "0fccf3e8-868b-4ef9-863d-21b55b16acc6"
+    }
+  },
+  {
+    "id": "9918",
+    "title": "God Is a Woman",
+    "artist": "Ariana Grande",
+    "timing": {
+      "before": 0.0801,
+      "after": 0.03637,
+      "n": 112,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.033,
+      "reference": "fd60e8ef-9846-478f-8f67-be3bb65a22ce"
+    }
+  },
+  {
+    "id": "10029",
+    "title": "Good 4 U",
+    "artist": "Olivia Rodrigo",
+    "melodySource": "billboard",
+    "notes": 5
+  },
+  {
+    "id": "10034",
+    "title": "Good Day",
+    "artist": "Angels & Airwaves",
+    "timing": {
+      "before": 0.05319,
+      "after": 0.00965,
+      "n": 169,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0139,
+      "reference": "c7bb7fcf-999f-4677-8b16-96bccac16b43"
+    }
+  },
+  {
+    "id": "10225",
+    "title": "Gravity",
+    "artist": "Embrace",
+    "timing": {
+      "before": 0.06402,
+      "after": 0.02254,
+      "n": 163,
+      "bias": 0.06625,
+      "source": "ab",
+      "cueDelta": 0.005,
+      "reference": "624e6fbd-bc2a-4861-8eb8-3d77bd1bdbab"
+    }
+  },
+  {
+    "id": "10435",
+    "title": "Hallelujah",
+    "artist": "Alicia Keys",
+    "timing": {
+      "before": 0.07732,
+      "after": 0.03469,
+      "n": 97,
+      "bias": -0.07354,
+      "source": "ab",
+      "cueDelta": -0.006,
+      "reference": "1c95443d-544c-444a-bcda-886dcd5a4993"
+    }
+  },
+  {
+    "id": "10742",
+    "title": "Head Above Water",
+    "artist": "Avril Lavigne",
+    "timing": {
+      "before": 0.05737,
+      "after": 0.03359,
+      "n": 114,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0016,
+      "reference": "208f2338-be55-41ed-a4c4-4440db55acb5"
+    }
+  },
+  {
+    "id": "10749",
+    "title": "Head Over Boots",
+    "artist": "Jon Pardi",
+    "timing": {
+      "before": 0.06028,
+      "after": 0.03093,
+      "n": 90,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0077,
+      "reference": "bc5b5ebf-b4f0-426a-b9dd-1a0470275b75"
+    }
+  },
+  {
+    "id": "10767",
+    "title": "Heads Will Roll",
+    "artist": "Yeah Yeah Yeahs",
+    "timing": {
+      "before": 0.0852,
+      "after": 0.02271,
+      "n": 119,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0082,
+      "reference": "493b4b13-f3a3-4ba6-8ae1-7667035dcc16"
+    }
+  },
+  {
+    "id": "10862",
+    "title": "Heat Waves",
+    "artist": "Glass Animals",
+    "melodySource": "billboard",
+    "notes": 13
+  },
+  {
+    "id": "10902",
+    "title": "Heaven Knows I'm Miserable Now",
+    "artist": "The Smiths",
+    "timing": {
+      "before": 0.07742,
+      "after": 0.0223,
+      "n": 101,
+      "bias": 0.08041,
+      "source": "ab",
+      "cueDelta": 0.0127,
+      "reference": "69cabdb6-0909-4177-b41d-6f39e75c250b"
+    }
+  },
+  {
+    "id": "10990",
+    "title": "Help",
+    "artist": "The Beatles",
+    "timing": {
+      "before": 0.04119,
+      "after": 0.01619,
+      "n": 53,
+      "bias": 0.09108,
+      "source": "qm",
+      "cueDelta": -0.0146,
+      "reference": "Help!"
+    }
+  },
+  {
+    "id": "10999",
+    "title": "Help Me Rhonda",
+    "artist": "The Beach Boys",
+    "timing": {
+      "before": 0.07953,
+      "after": 0.03031,
+      "n": 97,
+      "bias": 0,
+      "source": "ab",
+      "reference": "de6dd011-c90b-4746-8be5-de5ebf0133e1"
+    }
+  },
+  {
+    "id": "11119",
+    "title": "Hey Jude",
+    "artist": "The Beatles",
+    "melodySource": "billboard",
+    "notes": 2
+  },
+  {
+    "id": "11150",
+    "title": "Heyday",
+    "artist": "Ronan Keating",
+    "timing": {
+      "before": 0.08311,
+      "after": 0.02497,
+      "n": 154,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0124,
+      "reference": "5c34d1c9-b9bb-4d80-a05b-749762d59036"
+    }
+  },
+  {
+    "id": "11174",
+    "title": "High",
+    "artist": "The Chainsmokers",
+    "timing": {
+      "before": 0.03313,
+      "after": 0.00659,
+      "n": 96,
+      "bias": 0.0999,
+      "source": "ab",
+      "cueDelta": 0.0036,
+      "reference": "0cf7604a-2e6a-48c9-a9c2-312667cdb803"
+    }
+  },
+  {
+    "id": "11381",
+    "title": "Holy Mountain",
+    "artist": "Noel Gallagher's High Flying Birds",
+    "timing": {
+      "before": 0.10388,
+      "after": 0.03385,
+      "n": 134,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0319,
+      "reference": "675f778a-3a99-4765-ae8e-6e2918cf50af"
+    }
+  },
+  {
+    "id": "11448",
+    "title": "Honeybrains",
+    "artist": "Royal Blood",
+    "timing": {
+      "before": 0.05351,
+      "after": 0.02241,
+      "n": 96,
+      "bias": 0.11683,
+      "source": "ab",
+      "cueDelta": -0.0065,
+      "reference": "e0ae2e5f-4168-4c87-ae58-b049656aa85a"
+    }
+  },
+  {
+    "id": "11531",
+    "title": "Hotel California",
+    "artist": "Eagles",
+    "timing": {
+      "before": 0.09126,
+      "after": 0.02738,
+      "n": 239,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0457,
+      "reference": "40bd0203-bc3f-4b15-9ab3-ceeb2ef35d7a"
+    },
+    "melodySource": "rock",
+    "notes": 4
+  },
+  {
+    "id": "11544",
+    "title": "Hound Dog",
+    "artist": "Elvis Presley",
+    "melodySource": "rock",
+    "notes": 3
+  },
+  {
+    "id": "11643",
+    "title": "How You Remind Me",
+    "artist": "Nickelback",
+    "melodySource": "billboard",
+    "notes": 6
+  },
+  {
+    "id": "11684",
+    "title": "Hunger Strike",
+    "artist": "Temple of the Dog",
+    "timing": {
+      "before": 0.06424,
+      "after": 0.0223,
+      "n": 138,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0034,
+      "reference": "db6b93f6-cc1d-4858-9e5b-15e57b259533"
+    }
+  },
+  {
+    "id": "11868",
+    "title": "I Dare You",
+    "artist": "The Regrettes",
+    "timing": {
+      "before": 0.04381,
+      "after": 0.00823,
+      "n": 72,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.028,
+      "reference": "a6e9a2bb-5ddc-41d9-bb60-fb195a8284b8"
+    }
+  },
+  {
+    "id": "12005",
+    "title": "I Got You I Feel Good",
+    "artist": "Brown James",
+    "timing": {
+      "source": "rock",
+      "reference": "RS200",
+      "before": 0.97778,
+      "after": 0.41055,
+      "bias": 0.18150000000024846,
+      "n": 39
+    }
+  },
+  {
+    "id": "12115",
+    "title": "I Love You So",
+    "artist": "The Walters",
+    "timing": {
+      "before": 0.22677,
+      "after": 0.02381,
+      "n": 50,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.1898,
+      "reference": "c15cbb4f-9fbe-4f66-837c-4416a5239acc"
+    }
+  },
+  {
+    "id": "12188",
+    "title": "I Saw Her Standing There",
+    "artist": "The Beatles",
+    "timing": {
+      "source": "rock",
+      "reference": "RS200",
+      "before": 0.17238,
+      "after": 0.03956,
+      "bias": 0.8454789583308724,
+      "n": 72
+    },
+    "melodySource": "rock",
+    "notes": 1
+  },
+  {
+    "id": "12256",
+    "title": "I Wanna Be With You",
+    "artist": "Mandy Moore",
+    "timing": {
+      "before": 0.11602,
+      "after": 0.01836,
+      "n": 156,
+      "bias": 0,
+      "source": "ab",
+      "reference": "e3ba1b5e-1e68-4db8-9d3f-2145ebe68b79"
+    }
+  },
+  {
+    "id": "12291",
+    "title": "I Want to Hold Your Hand",
+    "artist": "The Beatles",
+    "melodySource": "billboard",
+    "notes": 2
+  },
+  {
+    "id": "12565",
+    "title": "If I Fell",
+    "artist": "The Beatles",
+    "timing": {
+      "before": 0.08369,
+      "after": 0.04465,
+      "n": 60,
+      "bias": 0.06157,
+      "source": "qm",
+      "cueDelta": -0.0088,
+      "reference": "If I Fell"
+    }
+  },
+  {
+    "id": "12885",
+    "title": "Imagine",
+    "artist": "John Lennon",
+    "melodySource": "rock",
+    "notes": 3
+  },
+  {
+    "id": "12899",
+    "title": "Imperial Bodybags",
+    "artist": "Manic Street Preachers",
+    "timing": {
+      "before": 0.09496,
+      "after": 0.01608,
+      "n": 79,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.071,
+      "reference": "cce52af2-c659-4a52-8736-6fb46f78d674"
+    }
+  },
+  {
+    "id": "12965",
+    "title": "In My Life",
+    "artist": "The Beatles",
+    "timing": {
+      "before": 0.0727,
+      "after": 0.02623,
+      "n": 60,
+      "bias": 0.11214,
+      "source": "qm",
+      "cueDelta": -0.002,
+      "reference": "In My Life"
+    },
+    "melodySource": "rock",
+    "notes": 10
+  },
+  {
+    "id": "13248",
+    "title": "Island Girl",
+    "artist": "John Elton",
+    "timing": {
+      "before": 0.08345,
+      "after": 0.02219,
+      "n": 128,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0125,
+      "reference": "9969f54b-c940-43ce-bef7-793cd98cd3cf"
+    }
+  },
+  {
+    "id": "13480",
+    "title": "Jaded",
+    "artist": "Green Day",
+    "timing": {
+      "before": 0.0683,
+      "after": 0.03935,
+      "n": 58,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.008,
+      "reference": "5721b2d0-fa18-48d9-ac0e-e108086f7eef"
+    }
+  },
+  {
+    "id": "13485",
+    "title": "Jail",
+    "artist": "Kanye West",
+    "timing": {
+      "before": 0.07816,
+      "after": 0.03004,
+      "n": 136,
+      "bias": -0.08546,
+      "source": "ab",
+      "cueDelta": 0.0079,
+      "reference": "90cb5c47-78e7-45f7-96a5-81b52989a0a2"
+    }
+  },
+  {
+    "id": "13487",
+    "title": "Jailhouse Rock",
+    "artist": "Elvis Presley",
+    "melodySource": "rock",
+    "notes": 2
+  },
+  {
+    "id": "13789",
+    "title": "Just",
+    "artist": "Radiohead",
+    "timing": {
+      "before": 0.08761,
+      "after": 0.03181,
+      "n": 167,
+      "bias": 0,
+      "source": "ab",
+      "reference": "e234705a-d068-43d5-a122-cef8f056588e"
+    }
+  },
+  {
+    "id": "14094",
+    "title": "King of the World",
+    "artist": "Weezer",
+    "timing": {
+      "before": 0.07994,
+      "after": 0.02363,
+      "n": 133,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0002,
+      "reference": "4882dcd4-213b-4d5c-a179-3e31a9d3369c"
+    }
+  },
+  {
+    "id": "14327",
+    "title": "La Isla Bonita",
+    "artist": "Madonna",
+    "timing": {
+      "before": 0.06374,
+      "after": 0.00709,
+      "n": 101,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.005,
+      "reference": "e651d138-8dc3-4bcd-8dca-c46c3c8e745b"
+    }
+  },
+  {
+    "id": "14448",
+    "title": "Lady, Lady, Lady",
+    "artist": "Joe Esposito",
+    "timing": {
+      "before": 0.0868,
+      "after": 0.03368,
+      "n": 172,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0087,
+      "reference": "5a1ab91f-40fa-4699-ba28-2cf2f1fdef2c"
+    }
+  },
+  {
+    "id": "14547",
+    "title": "Last Night",
+    "artist": "Morgan Wallen",
+    "melodySource": "billboard",
+    "notes": 3
+  },
+  {
+    "id": "14934",
+    "title": "Lets Go",
+    "artist": "The Cars",
+    "timing": {
+      "before": 0.10238,
+      "after": 0.04018,
+      "n": 116,
+      "bias": 0,
+      "source": "ab",
+      "reference": "de1182b0-36cb-47ae-864c-0ba9ad30f6f7"
+    }
+  },
+  {
+    "id": "15081",
+    "title": "Light My Fire",
+    "artist": "The Doors",
+    "melodySource": "rock",
+    "notes": 2
+  },
+  {
+    "id": "15114",
+    "title": "Like A Virgin",
+    "artist": "Madonna",
+    "melodySource": "billboard",
+    "notes": 4
+  },
+  {
+    "id": "15517",
+    "title": "Lose Control",
+    "artist": "Teddy Swims",
+    "melodySource": "billboard",
+    "notes": 1
+  },
+  {
+    "id": "15546",
+    "title": "Losing My Religion",
+    "artist": "R.E.M.",
+    "melodySource": "rock",
+    "notes": 1
+  },
+  {
+    "id": "15645",
+    "title": "Love Gives Love Takes",
+    "artist": "The Corrs",
+    "timing": {
+      "before": 0.05764,
+      "after": 0.01549,
+      "n": 88,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0093,
+      "reference": "f3d8c84f-5a41-49af-a439-00c0e5802a85"
+    }
+  },
+  {
+    "id": "15752",
+    "title": "Love My Life",
+    "artist": "Robbie Williams",
+    "timing": {
+      "before": 0.15723,
+      "after": 0.02861,
+      "n": 81,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0439,
+      "reference": "ffdc93c2-4e32-4ae8-b906-735674688393"
+    }
+  },
+  {
+    "id": "15800",
+    "title": "Love to Hate Me",
+    "artist": "BLACKPINK",
+    "timing": {
+      "before": 0.05984,
+      "after": 0.00924,
+      "n": 113,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0084,
+      "reference": "5cfcd3a3-34bd-4195-a1a9-6af9a6a6bec8"
+    }
+  },
+  {
+    "id": "15806",
+    "title": "Love Under Pressure",
+    "artist": "James Blunt",
+    "timing": {
+      "before": 0.04468,
+      "after": 0.01095,
+      "n": 75,
+      "bias": 0.08249,
+      "source": "ab",
+      "cueDelta": -0.0012,
+      "reference": "2bfda484-7bff-4941-bce6-287d323cd6f5"
+    }
+  },
+  {
+    "id": "15813",
+    "title": "Love Will Keep Us Alive",
+    "artist": "Eagles",
+    "timing": {
+      "before": 0.06054,
+      "after": 0.01196,
+      "n": 98,
+      "bias": 0,
+      "source": "ab",
+      "reference": "98707d3b-42df-46ba-b66c-beb46f3f52e2"
+    }
+  },
+  {
+    "id": "15821",
+    "title": "Love You Anymore",
+    "artist": "Michael Bublé",
+    "timing": {
+      "before": 0.19579,
+      "after": 0.03383,
+      "n": 67,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.166,
+      "reference": "f103e5d7-6ccd-456c-97b0-b8e11b67cdbf"
+    }
+  },
+  {
+    "id": "16057",
+    "title": "Magdalena",
+    "artist": "A Perfect Circle",
+    "timing": {
+      "before": 0.04877,
+      "after": 0.01319,
+      "n": 103,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0079,
+      "reference": "a3017aa1-386d-4dd6-8aeb-81398ef8e896"
+    }
+  },
+  {
+    "id": "16063",
+    "title": "Maggie's Song",
+    "artist": "Chris Stapleton",
+    "timing": {
+      "before": 0.04744,
+      "after": 0.01963,
+      "n": 114,
+      "bias": 0.0748,
+      "source": "ab",
+      "cueDelta": 0.0031,
+      "reference": "21d8826e-3dc1-4f56-b3a7-036de07ceed4"
+    }
+  },
+  {
+    "id": "16439",
+    "title": "Me & You Together Song",
+    "artist": "The 1975",
+    "timing": {
+      "before": 0.11738,
+      "after": 0.01482,
+      "n": 91,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0701,
+      "reference": "717c671b-f49d-4136-b5f6-20e640720b12"
+    }
+  },
+  {
+    "id": "16870",
+    "title": "Miss You",
+    "artist": "Louis Tomlinson",
+    "timing": {
+      "before": 0.04909,
+      "after": 0.01471,
+      "n": 67,
+      "bias": -0.18299,
+      "source": "ab",
+      "cueDelta": 0.0059,
+      "reference": "6ca4d7d8-8ee2-463d-8d2c-02de9d19422f"
+    }
+  },
+  {
+    "id": "16898",
+    "title": "Mistakes",
+    "artist": "Sharon Van Etten",
+    "timing": {
+      "before": 0.04425,
+      "after": 0.01036,
+      "n": 97,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0311,
+      "reference": "cfe42eed-737d-4822-834c-d8fa014d66b0"
+    }
+  },
+  {
+    "id": "16978",
+    "title": "Money",
+    "artist": "Lisa",
+    "timing": {
+      "before": 0.11654,
+      "after": 0.01492,
+      "n": 95,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0175,
+      "reference": "8bb6502c-b904-4bda-9944-5714f8e8e539"
+    }
+  },
+  {
+    "id": "17089",
+    "title": "More and More",
+    "artist": "Fleur East",
+    "timing": {
+      "before": 0.03126,
+      "after": 0.00405,
+      "n": 106,
+      "bias": -0.16669,
+      "source": "ab",
+      "cueDelta": 0.0022,
+      "reference": "c51624e6-c600-4eee-a84a-d976d57ff8f0"
+    }
+  },
+  {
+    "id": "17107",
+    "title": "More Than That",
+    "artist": "Backstreet Boys",
+    "timing": {
+      "before": 0.04058,
+      "after": 0.00837,
+      "n": 72,
+      "bias": 0.19514,
+      "source": "ab",
+      "cueDelta": 0.0078,
+      "reference": "504b02ec-926c-4347-b29f-515a4eebf1ae"
+    }
+  },
+  {
+    "id": "17146",
+    "title": "Mother Natures Son",
+    "artist": "The Beatles",
+    "timing": {
+      "before": 0.0613,
+      "after": 0.02681,
+      "n": 115,
+      "bias": 0,
+      "source": "ab",
+      "reference": "cf147cd0-8e0a-43ee-82f1-cc3fbe666d88"
+    }
+  },
+  {
+    "id": "17196",
+    "title": "Move This",
+    "artist": "Technotronic",
+    "timing": {
+      "before": 0.11273,
+      "after": 0.03388,
+      "n": 161,
+      "bias": 0,
+      "source": "ab",
+      "reference": "3a731f79-b802-4761-a0a1-74dc2d1d3d4b"
+    }
+  },
+  {
+    "id": "17243",
+    "title": "Mr. Tambourine Man",
+    "artist": "The Byrds",
+    "melodySource": "rock",
+    "notes": 4
+  },
+  {
+    "id": "17318",
+    "title": "My Baby's In Love With Eddie Vedder",
+    "artist": "'Weird Al' Yankovic",
+    "timing": {
+      "before": 0.07831,
+      "after": 0.01527,
+      "n": 75,
+      "bias": 0.16947,
+      "source": "ab",
+      "cueDelta": 0.0086,
+      "reference": "56bc3840-7841-4374-b6db-cc1deae625e5"
+    }
+  },
+  {
+    "id": "17329",
+    "title": "My Blood",
+    "artist": "Westlife",
+    "timing": {
+      "before": 0.04814,
+      "after": 0.02225,
+      "n": 75,
+      "bias": 0.10661,
+      "source": "ab",
+      "cueDelta": 0.0069,
+      "reference": "898d6665-0ba0-4aac-83a2-5c47600439b4"
+    }
+  },
+  {
+    "id": "17580",
+    "title": "Need a Little Love",
+    "artist": "The Fratellis",
+    "timing": {
+      "before": 0.06396,
+      "after": 0.0128,
+      "n": 92,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0295,
+      "reference": "88aad3b4-95e6-4488-ab3d-c4c67533d790"
+    }
+  },
+  {
+    "id": "17682",
+    "title": "Never Get To Hold You",
+    "artist": "Carly Rae Jepsen",
+    "timing": {
+      "before": 0.0691,
+      "after": 0.01167,
+      "n": 103,
+      "bias": 0.03493,
+      "source": "ab",
+      "cueDelta": 0.0034,
+      "reference": "c8990d39-2f1d-4c8a-910d-c00e807376b0"
+    }
+  },
+  {
+    "id": "18169",
+    "title": "None of My Business",
+    "artist": "Cher Lloyd",
+    "timing": {
+      "before": 0.05803,
+      "after": 0.00728,
+      "n": 100,
+      "bias": 0.06678,
+      "source": "ab",
+      "cueDelta": -0.0006,
+      "reference": "65780358-4174-4b34-8714-fb482a4b48fc"
+    }
+  },
+  {
+    "id": "18467",
+    "title": "Oh Pretty Woman",
+    "artist": "Roy Orbison",
+    "melodySource": "billboard",
+    "notes": 2
+  },
+  {
+    "id": "18639",
+    "title": "One",
+    "artist": "U2",
+    "melodySource": "rock",
+    "notes": 6
+  },
+  {
+    "id": "18767",
+    "title": "Online Songs",
+    "artist": "blink-182",
+    "timing": {
+      "before": 0.06056,
+      "after": 0.01305,
+      "n": 58,
+      "bias": 0,
+      "source": "ab",
+      "reference": "2bdfef17-afe9-404b-b140-8b5df3fe9958"
+    }
+  },
+  {
+    "id": "18915",
+    "title": "Our House",
+    "artist": "Madness",
+    "timing": {
+      "before": 0.11862,
+      "after": 0.02901,
+      "n": 102,
+      "bias": 0,
+      "source": "ab",
+      "reference": "2733c3bf-12c1-40c6-9723-3ae216d5cbc6"
+    }
+  },
+  {
+    "id": "19022",
+    "title": "Overnight",
+    "artist": "Parcels",
+    "timing": {
+      "before": 0.08112,
+      "after": 0.00842,
+      "n": 105,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0507,
+      "reference": "c4178e59-4c2e-4f68-91d0-9dbc80de82f8"
+    }
+  },
+  {
+    "id": "19227",
+    "title": "Party Like a Russian",
+    "artist": "Robbie Williams",
+    "timing": {
+      "before": 0.06781,
+      "after": 0.00869,
+      "n": 108,
+      "bias": 0.03935,
+      "source": "ab",
+      "cueDelta": 0.0058,
+      "reference": "4d5f54d0-47c3-41b6-ad81-df45bce3497f"
+    }
+  },
+  {
+    "id": "19315",
+    "title": "Pencil Thin Mustache",
+    "artist": "Jimmy Buffett",
+    "timing": {
+      "before": 0.04669,
+      "after": 0.01937,
+      "n": 88,
+      "bias": -0.11371,
+      "source": "ab",
+      "cueDelta": 0.0058,
+      "reference": "6e416f55-731b-4ff8-9634-0be4e17ff28d"
+    }
+  },
+  {
+    "id": "19321",
+    "title": "Penny Lane",
+    "artist": "The Beatles",
+    "timing": {
+      "before": 0.05924,
+      "after": 0.01711,
+      "n": 80,
+      "bias": 0,
+      "source": "qm",
+      "cueDelta": -0.02,
+      "reference": "Penny Lane"
+    }
+  },
+  {
+    "id": "19391",
+    "title": "Perfect",
+    "artist": "My Darkest Days",
+    "timing": {
+      "before": 0.0906,
+      "after": 0.03248,
+      "n": 129,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0122,
+      "reference": "29f3270d-5b59-4499-b6cf-3e30cd87a121"
+    }
+  },
+  {
+    "id": "19536",
+    "title": "Piggy",
+    "artist": "Nine Inch Nails",
+    "timing": {
+      "before": 0.04567,
+      "after": 0.00845,
+      "n": 144,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0032,
+      "reference": "429f0b1a-0293-4793-993b-0bb5f73567f2"
+    }
+  },
+  {
+    "id": "19672",
+    "title": "Please Please Me",
+    "artist": "The Beatles",
+    "timing": {
+      "before": 0.10969,
+      "after": 0.04555,
+      "n": 69,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0327,
+      "reference": "875c1cf7-f568-4f0d-b5e3-bc8a7614269a"
+    }
+  },
+  {
+    "id": "19719",
+    "title": "Polaroid",
+    "artist": "Keith Urban",
+    "timing": {
+      "before": 0.06267,
+      "after": 0.01157,
+      "n": 72,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0029,
+      "reference": "a49ee035-72d8-4aae-824d-92bd38541932"
+    }
+  },
+  {
+    "id": "19798",
+    "title": "Potential Breakup Song",
+    "artist": "Aly & AJ",
+    "timing": {
+      "before": 0.05974,
+      "after": 0.00812,
+      "n": 142,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0038,
+      "reference": "414c0ee2-aa9a-458c-9f1a-f7fcc86455ee"
+    }
+  },
+  {
+    "id": "19983",
+    "title": "Proud Mary",
+    "artist": "Creedence Clearwater Revival",
+    "melodySource": "rock",
+    "notes": 3
+  },
+  {
+    "id": "20034",
+    "title": "Pump It",
+    "artist": "Eskimo Callboy",
+    "timing": {
+      "before": 0.09052,
+      "after": 0.03832,
+      "n": 124,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.002,
+      "reference": "3618f034-d4bd-47b5-938c-10c72c430c61"
+    }
+  },
+  {
+    "id": "20118",
+    "title": "Q4",
+    "artist": "Father John Misty",
+    "timing": {
+      "before": 0.05287,
+      "after": 0.02793,
+      "n": 118,
+      "bias": 0.17196,
+      "source": "ab",
+      "cueDelta": 0.0025,
+      "reference": "53fe22ee-9ca0-4fe4-9878-156ff5bd1bba"
+    }
+  },
+  {
+    "id": "20229",
+    "title": "R U OK",
+    "artist": "Tate McRae",
+    "timing": {
+      "before": 0.04621,
+      "after": 0.01519,
+      "n": 105,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0003,
+      "reference": "fd18543d-51d6-4194-81f9-d47bb7b78de3"
+    }
+  },
+  {
+    "id": "20570",
+    "title": "Reptilia",
+    "artist": "The Strokes",
+    "timing": {
+      "before": 0.03165,
+      "after": 0.00821,
+      "n": 140,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0034,
+      "reference": "8f9dec01-c479-4ad4-96b5-0950a97c1a91"
+    }
+  },
+  {
+    "id": "20629",
+    "title": "Rhinestone Cowboy",
+    "artist": "Glen Campbell",
+    "melodySource": "billboard",
+    "notes": 4
+  },
+  {
+    "id": "20725",
+    "title": "Ringin' In My Head",
+    "artist": "Black Stone Cherry",
+    "timing": {
+      "before": 0.0759,
+      "after": 0.02903,
+      "n": 186,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0092,
+      "reference": "e01628a6-a05f-474d-86a2-ca1af1973a4d"
+    }
+  },
+  {
+    "id": "20797",
+    "title": "Rock Me",
+    "artist": "ABBA",
+    "timing": {
+      "before": 0.09067,
+      "after": 0.02431,
+      "n": 102,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0021,
+      "reference": "e14278b0-5d88-4925-915a-fe01b25bfb48"
+    }
+  },
+  {
+    "id": "20870",
+    "title": "Roi",
+    "artist": "Bilal Hassani",
+    "timing": {
+      "before": 0.06337,
+      "after": 0.03901,
+      "n": 101,
+      "bias": 0.08843,
+      "source": "ab",
+      "cueDelta": 0.0096,
+      "reference": "2cc8fece-6197-45c3-99dc-0883fdee3f50"
+    }
+  },
+  {
+    "id": "21111",
+    "title": "Rush Rush",
+    "artist": "Paula Abdul",
+    "melodySource": "billboard",
+    "notes": 3
+  },
+  {
+    "id": "21213",
+    "title": "Salvation",
+    "artist": "Roxette",
+    "timing": {
+      "before": 0.09864,
+      "after": 0.02548,
+      "n": 154,
+      "bias": 0,
+      "source": "ab",
+      "reference": "ca591c4f-55f9-49f1-a7b0-a8d18e0cca42"
+    }
+  },
+  {
+    "id": "21310",
+    "title": "Saturday Nights",
+    "artist": "Khalid",
+    "timing": {
+      "before": 0.17121,
+      "after": 0.0178,
+      "n": 72,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.1308,
+      "reference": "66c0b679-63ac-44bb-82da-26f38bb1e06d"
+    }
+  },
+  {
+    "id": "21366",
+    "title": "Say Mama",
+    "artist": "Showaddywaddy",
+    "timing": {
+      "before": 0.06714,
+      "after": 0.01493,
+      "n": 94,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0038,
+      "reference": "dffd59a5-6e31-43e9-98ca-a3ce683cd37c"
+    }
+  },
+  {
+    "id": "21386",
+    "title": "Say You, Say Me",
+    "artist": "Lionel Richie",
+    "melodySource": "billboard",
+    "notes": 3
+  },
+  {
+    "id": "21952",
+    "title": "Should've Been Me",
+    "artist": "Mitski",
+    "timing": {
+      "before": 0.06167,
+      "after": 0.00908,
+      "n": 70,
+      "bias": 0.11435,
+      "source": "ab",
+      "cueDelta": 0.0016,
+      "reference": "56782cfe-84b3-4326-a83b-62ef5bdcb3a9"
+    }
+  },
+  {
+    "id": "22091",
+    "title": "Signed Sealed Delivered Im Yours",
+    "artist": "Wonder Stevie",
+    "timing": {
+      "before": 0.06629,
+      "after": 0.01372,
+      "n": 72,
+      "bias": 0,
+      "source": "ab",
+      "reference": "dc66e35d-cfff-465b-bde6-22585324d3cc"
+    }
+  },
+  {
+    "id": "22277",
+    "title": "Sleeping In My Car",
+    "artist": "Roxette",
+    "timing": {
+      "before": 0.09068,
+      "after": 0.022,
+      "n": 127,
+      "bias": 0,
+      "source": "ab",
+      "reference": "9fedad59-c83e-4350-8d0c-ebe4b2db2603"
+    }
+  },
+  {
+    "id": "22632",
+    "title": "Something in Your Eyes",
+    "artist": "Steps",
+    "timing": {
+      "before": 0.04394,
+      "after": 0.01192,
+      "n": 92,
+      "bias": 0.13102,
+      "source": "ab",
+      "cueDelta": 0.0084,
+      "reference": "8decf24a-f8f0-430b-9384-ba93414e94b2"
+    }
+  },
+  {
+    "id": "22694",
+    "title": "Song 2",
+    "artist": "Blur",
+    "timing": {
+      "before": 0.06948,
+      "after": 0.01909,
+      "n": 65,
+      "bias": 0.07923,
+      "source": "ab",
+      "cueDelta": 0.0099,
+      "reference": "b39b7227-c271-4ab8-912b-cb1fe2fc0e5e"
+    }
+  },
+  {
+    "id": "22730",
+    "title": "Sooner or Later",
+    "artist": "Breaking Benjamin",
+    "timing": {
+      "before": 0.05064,
+      "after": 0.01536,
+      "n": 85,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0113,
+      "reference": "6e1a86fa-4806-42f2-ac99-ee32b46bd3f8"
+    }
+  },
+  {
+    "id": "22971",
+    "title": "Stand by Me",
+    "artist": "John Newman",
+    "timing": {
+      "before": 0.06628,
+      "after": 0.04256,
+      "n": 100,
+      "bias": 0.10522,
+      "source": "ab",
+      "cueDelta": 0.0041,
+      "reference": "bf292d07-961d-40ba-8ff2-31fd6c5b6564"
+    }
+  },
+  {
+    "id": "22993",
+    "title": "Standing Still",
+    "artist": "Jewel",
+    "timing": {
+      "before": 0.04705,
+      "after": 0.00709,
+      "n": 136,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0106,
+      "reference": "5b9c7dd2-0a78-4862-a23d-ec0e97767366"
+    }
+  },
+  {
+    "id": "23100",
+    "title": "Steam",
+    "artist": "Leon Bridges",
+    "timing": {
+      "before": 0.0661,
+      "after": 0.01364,
+      "n": 92,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0021,
+      "reference": "e92c96c1-873f-45e3-abd3-c78cfcd67010"
+    }
+  },
+  {
+    "id": "23236",
+    "title": "Straight Up",
+    "artist": "Paula Abdul",
+    "melodySource": "billboard",
+    "notes": 1
+  },
+  {
+    "id": "23243",
+    "title": "Strange Currencies",
+    "artist": "R.E.M.",
+    "timing": {
+      "before": 0.06032,
+      "after": 0.02248,
+      "n": 86,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0068,
+      "reference": "63e04078-0b6e-4fbd-ad24-957a76ce6b03"
+    }
+  },
+  {
+    "id": "23274",
+    "title": "Strawberry Fields Forever",
+    "artist": "The Beatles",
+    "melodySource": "rock",
+    "notes": 1
+  },
+  {
+    "id": "23308",
+    "title": "Stronger",
+    "artist": "Britney Spears",
+    "timing": {
+      "before": 0.07241,
+      "after": 0.01627,
+      "n": 90,
+      "bias": 0.08442,
+      "source": "ab",
+      "cueDelta": 0.0049,
+      "reference": "f03bb92a-baff-4f1c-aa97-fde18725d424"
+    }
+  },
+  {
+    "id": "23809",
+    "title": "Take Your Love",
+    "artist": "Olly Murs",
+    "timing": {
+      "before": 0.07158,
+      "after": 0.02347,
+      "n": 99,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.041,
+      "reference": "911980a2-ab95-4d7b-8880-137a4b482a45"
+    }
+  },
+  {
+    "id": "23810",
+    "title": "Take Your Time",
+    "artist": "Holly Buddy",
+    "timing": {
+      "before": 0.05116,
+      "after": 0.01355,
+      "n": 64,
+      "bias": -0.06449,
+      "source": "ab",
+      "cueDelta": -0.0229,
+      "reference": "db26b002-f384-45c4-ae72-5828e54dd0b9"
+    }
+  },
+  {
+    "id": "23858",
+    "title": "Tall, Tall Trees",
+    "artist": "Alan Jackson",
+    "timing": {
+      "before": 0.06441,
+      "after": 0.01158,
+      "n": 86,
+      "bias": 0,
+      "source": "ab",
+      "reference": "a5cd58dd-7b8a-4200-872f-5e556be93b80"
+    }
+  },
+  {
+    "id": "23925",
+    "title": "Teach Me How To Love",
+    "artist": "Shawn Mendes",
+    "timing": {
+      "before": 0.10069,
+      "after": 0.01063,
+      "n": 81,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0825,
+      "reference": "6ac24282-af55-4d95-919f-8de19535f388"
+    }
+  },
+  {
+    "id": "23962",
+    "title": "Tek It",
+    "artist": "Cafuné",
+    "timing": {
+      "before": 0.04761,
+      "after": 0.0106,
+      "n": 115,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0007,
+      "reference": "5b12e50e-d64f-4d69-8521-fdfdee2cb7fb"
+    }
+  },
+  {
+    "id": "23989",
+    "title": "Tell Me Is It True",
+    "artist": "UB40",
+    "timing": {
+      "before": 0.05834,
+      "after": 0.00782,
+      "n": 129,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0074,
+      "reference": "3d8c05d7-26a8-452c-a8bd-79085fca7700"
+    }
+  },
+  {
+    "id": "24086",
+    "title": "Thank You",
+    "artist": "Diana Ross",
+    "timing": {
+      "before": 0.07305,
+      "after": 0.0094,
+      "n": 91,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0415,
+      "reference": "5016c2f8-67bd-493e-9859-880bf9cd5023"
+    }
+  },
+  {
+    "id": "24122",
+    "title": "That Won't Save Us",
+    "artist": "Against The Current",
+    "timing": {
+      "before": 0.05852,
+      "after": 0.01371,
+      "n": 128,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0052,
+      "reference": "eb11c513-42a3-4456-98db-45f5fa5abf6a"
+    }
+  },
+  {
+    "id": "24173",
+    "title": "The Antidote",
+    "artist": "Simple Plan",
+    "timing": {
+      "before": 0.08465,
+      "after": 0.02865,
+      "n": 122,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0031,
+      "reference": "b627020c-0f04-4f3c-b867-905d7da91b1c"
+    }
+  },
+  {
+    "id": "24263",
+    "title": "The Cave",
+    "artist": "Mumford & Sons",
+    "timing": {
+      "before": 0.06079,
+      "after": 0.02223,
+      "n": 122,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0016,
+      "reference": "618c2c2e-e999-4dbf-bae9-e2d66ede142b"
+    }
+  },
+  {
+    "id": "24277",
+    "title": "The Christmas Sweater",
+    "artist": "Michael Bublé",
+    "timing": {
+      "before": 0.0547,
+      "after": 0.01662,
+      "n": 113,
+      "bias": 0.0153,
+      "source": "ab",
+      "cueDelta": 0.0115,
+      "reference": "6678872f-0d4b-4fdd-aa56-34fa048e224b"
+    }
+  },
+  {
+    "id": "24603",
+    "title": "The Loyal Kind",
+    "artist": "Joe Bonamassa",
+    "timing": {
+      "before": 0.05345,
+      "after": 0.01321,
+      "n": 147,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0125,
+      "reference": "82cf8c01-bdb8-4591-bc6a-aca6f879bbe2"
+    }
+  },
+  {
+    "id": "24624",
+    "title": "The Men Who Rule The World",
+    "artist": "Garbage",
+    "timing": {
+      "before": 0.08656,
+      "after": 0.01074,
+      "n": 137,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0031,
+      "reference": "ea5c17fd-0699-44e3-8a45-05bd9b15ca08"
+    }
+  },
+  {
+    "id": "24731",
+    "title": "The Power Of Goodbye",
+    "artist": "Madonna",
+    "timing": {
+      "before": 0.0816,
+      "after": 0.02628,
+      "n": 175,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0108,
+      "reference": "cb51201b-a94d-4f1c-9d2e-ed94803e469a"
+    }
+  },
+  {
+    "id": "24962",
+    "title": "The World Is Not Enough",
+    "artist": "Garbage",
+    "timing": {
+      "before": 0.0364,
+      "after": 0.00952,
+      "n": 165,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0033,
+      "reference": "2e6ec1ef-bd10-4c3f-a9c3-4380492353ba"
+    }
+  },
+  {
+    "id": "25027",
+    "title": "There's Nothing Holdin' Me Back",
+    "artist": "Shawn Mendes",
+    "timing": {
+      "before": 0.08333,
+      "after": 0.02185,
+      "n": 100,
+      "bias": 0.08115,
+      "source": "ab",
+      "cueDelta": 0.0097,
+      "reference": "d2555d82-571d-406c-8e96-21562753cebc"
+    }
+  },
+  {
+    "id": "25068",
+    "title": "Thick and Thin",
+    "artist": "LANY",
+    "timing": {
+      "before": 0.07067,
+      "after": 0.02337,
+      "n": 87,
+      "bias": 0.16042,
+      "source": "ab",
+      "cueDelta": 0.0098,
+      "reference": "2c065f47-3658-404c-81f7-d3f61e80e1dd"
+    }
+  },
+  {
+    "id": "25211",
+    "title": "Thoughtless",
+    "artist": "Korn",
+    "timing": {
+      "before": 0.06331,
+      "after": 0.02243,
+      "n": 174,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0062,
+      "reference": "e681cd7e-d1fc-4a83-bfc2-043cf348e632"
+    }
+  },
+  {
+    "id": "25297",
+    "title": "Tight Wad Hill",
+    "artist": "Green Day",
+    "timing": {
+      "before": 0.12188,
+      "after": 0.04486,
+      "n": 48,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0872,
+      "reference": "f8262dab-409b-4e28-949e-82df1e81476e"
+    }
+  },
+  {
+    "id": "25433",
+    "title": "Today",
+    "artist": "The Smashing Pumpkins",
+    "timing": {
+      "before": 0.06361,
+      "after": 0.01299,
+      "n": 137,
+      "bias": 0,
+      "source": "ab",
+      "reference": "622baf54-342a-40a6-801e-43f159fc4f38"
+    }
+  },
+  {
+    "id": "25457",
+    "title": "Tomboy",
+    "artist": "Destiny Rogers",
+    "timing": {
+      "before": 0.08922,
+      "after": 0.02789,
+      "n": 128,
+      "bias": 0.0258,
+      "source": "ab",
+      "cueDelta": -0.0095,
+      "reference": "86e7253d-bc62-4db3-861e-c92747636a6c"
+    }
+  },
+  {
+    "id": "25458",
+    "title": "Tombstone",
+    "artist": "Rod Wave",
+    "timing": {
+      "before": 0.0691,
+      "after": 0.04006,
+      "n": 55,
+      "bias": 0.13399,
+      "source": "ab",
+      "cueDelta": -0.0002,
+      "reference": "831d3f9b-8935-44c8-8043-bf7159310eea"
+    }
+  },
+  {
+    "id": "25522",
+    "title": "Too Much Heaven",
+    "artist": "Bee Gees",
+    "timing": {
+      "before": 0.087,
+      "after": 0.03247,
+      "n": 205,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0031,
+      "reference": "f5e209ba-b5ab-4d29-9267-ab10f0cf4312"
+    }
+  },
+  {
+    "id": "25676",
+    "title": "Trouble With a Heartbreak",
+    "artist": "Jason Aldean",
+    "timing": {
+      "before": 0.07074,
+      "after": 0.03342,
+      "n": 108,
+      "bias": 0.08079,
+      "source": "ab",
+      "cueDelta": 0.0003,
+      "reference": "b8bd474a-636d-4f7f-a85a-4be1bb26f010"
+    }
+  },
+  {
+    "id": "26573",
+    "title": "Walkin on the Sun",
+    "artist": "Smash Mouth",
+    "timing": {
+      "before": 0.03427,
+      "after": 0.0077,
+      "n": 101,
+      "bias": -0.06942,
+      "source": "ab",
+      "cueDelta": 0.0014,
+      "reference": "65cedc54-6aea-4af1-9f3a-9f83f06bcb48"
+    }
+  },
+  {
+    "id": "26835",
+    "title": "Weak",
+    "artist": "Skunk Anansie",
+    "timing": {
+      "before": 0.13134,
+      "after": 0.04082,
+      "n": 83,
+      "bias": 0,
+      "source": "ab",
+      "reference": "4b9a63e7-a858-4547-ad2b-c34eb9c81454"
+    }
+  },
+  {
+    "id": "26846",
+    "title": "Weekend Woman",
+    "artist": "Weezer",
+    "timing": {
+      "before": 0.05876,
+      "after": 0.00713,
+      "n": 132,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0132,
+      "reference": "6b45c332-252c-44c1-bb6d-bd43ca5084d0"
+    }
+  },
+  {
+    "id": "26931",
+    "title": "What a Way to Go",
+    "artist": "Ray Kennedy",
+    "timing": {
+      "before": 0.10264,
+      "after": 0.03255,
+      "n": 99,
+      "bias": -0.01686,
+      "source": "ab",
+      "reference": "24776e78-fc33-441c-bfc9-a845863b2b16"
+    }
+  },
+  {
+    "id": "27229",
+    "title": "Where We're Going",
+    "artist": "Gerry Cinnamon",
+    "timing": {
+      "before": 0.0547,
+      "after": 0.01876,
+      "n": 153,
+      "bias": 0.09149,
+      "source": "ab",
+      "cueDelta": 0.0063,
+      "reference": "7feea2dc-cb88-4ee0-9e3d-8432107fd2ab"
+    }
+  },
+  {
+    "id": "27500",
+    "title": "Wisdom Teeth",
+    "artist": "Bea Miller",
+    "timing": {
+      "before": 0.04506,
+      "after": 0.00846,
+      "n": 72,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0044,
+      "reference": "513d777a-b95c-46f9-9187-c881f8b3c98c"
+    }
+  },
+  {
+    "id": "27556",
+    "title": "Without You",
+    "artist": "Dixie Chicks",
+    "timing": {
+      "before": 0.08184,
+      "after": 0.01719,
+      "n": 81,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": -0.0091,
+      "reference": "4b1823fd-c5e3-4d22-8267-01f092d18c97"
+    }
+  },
+  {
+    "id": "27677",
+    "title": "Worship You",
+    "artist": "Kane Brown",
+    "timing": {
+      "before": 0.07956,
+      "after": 0.01199,
+      "n": 133,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0111,
+      "reference": "29136978-dd8c-47e3-b2c5-24cdf24ea5f5"
+    }
+  },
+  {
+    "id": "27957",
+    "title": "You Had Your Soul with You",
+    "artist": "The National",
+    "timing": {
+      "before": 0.0647,
+      "after": 0.01003,
+      "n": 130,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0089,
+      "reference": "0743ba7d-e3d8-49e7-847f-4b8db81b7d80"
+    }
+  },
+  {
+    "id": "28016",
+    "title": "You Say",
+    "artist": "Lauren Daigle",
+    "timing": {
+      "before": 0.0812,
+      "after": 0.01768,
+      "n": 166,
+      "bias": 0,
+      "source": "ab",
+      "cueDelta": 0.0096,
+      "reference": "e8128e69-1c24-4e0f-8e31-6a4087299ba4"
+    }
+  },
+  {
+    "id": "28024",
+    "title": "You Should Probably Leave",
+    "artist": "Chris Stapleton",
+    "timing": {
+      "before": 0.05182,
+      "after": 0.01641,
+      "n": 80,
+      "bias": -0.12676,
+      "source": "ab",
+      "cueDelta": 0.0112,
+      "reference": "c3e7d3c9-844b-4727-8918-a743f95aedd3"
+    }
+  },
+  {
+    "id": "28136",
+    "title": "Your Song",
+    "artist": "John Elton",
+    "melodySource": "rock",
+    "notes": 5
+  },
+  {
+    "id": "28137",
+    "title": "Your Song",
+    "artist": "Rita Ora",
+    "timing": {
+      "before": 0.04312,
+      "after": 0.0148,
+      "n": 87,
+      "bias": 0.03651,
+      "source": "ab",
+      "cueDelta": 0.0097,
+      "reference": "a03a770b-b1b7-493b-868a-5f5e22dd9c28"
+    }
+  },
+  {
+    "id": "28154",
+    "title": "Youre Still the One",
+    "artist": "Shania Twain",
+    "melodySource": "billboard",
+    "notes": 2
+  },
+  {
+    "id": "28175",
+    "title": "Youve Lost That Lovin Feelin",
+    "artist": "The Righteous Brothers",
+    "melodySource": "billboard",
+    "notes": 6
+  },
+  {
+    "id": "28217",
+    "title": "Zombie",
+    "artist": "Bad Wolves",
+    "timing": {
+      "before": 0.06182,
+      "after": 0.02762,
+      "n": 161,
+      "bias": -0.08057,
+      "source": "ab",
+      "cueDelta": -0.0018,
+      "reference": "2c7c53b7-1de1-4548-9c10-87f2d8f0b9a0"
+    }
+  }
+]

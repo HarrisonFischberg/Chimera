@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chimera Studio</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chimera Studio">
+<meta property="og:title" content="Chimera Studio">
+<meta property="og:description" content="Choose a song or mix two together to create an animated music video in your browser.">
+<meta property="og:url" content="https://harrisonfischberg.com/chimera/">
+<meta property="og:image" content="https://harrisonfischberg.com/chimera/studio-share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Chimera Studio with a luminous wireframe singer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chimera Studio">
+<meta name="twitter:image" content="https://harrisonfischberg.com/chimera/studio-share.jpg">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Create and download an animated music video from one song or mix the vocals of one song with the band from another. Search MIDI scores or import a vocal stem.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="dm.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://harrisonfischberg.com/chimera/">
+<link rel="stylesheet" href="studio.css?v=20">
+<link rel="stylesheet" href="examples.css">
+<link rel="stylesheet" href="cinema.css?v=17">
+<script defer src="/assets/vendor/hls-1.5.20.min.js"></script>
+<script type="module" src="studio.js?v=20"></script>
+</head>
+<body>
+<header>
+<div class="nav">
+<div class="homeLinks"><a class="siteHome" href="/" aria-label="Back to Harrison Fischberg" title="Back to Harrison Fischberg"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Home</a><a class="brand" href="./" aria-label="Chimera home"><img width="39" height="39" src="mark.svg" alt="">Chimera</a></div>
+<nav aria-label="Studio mode"><button id="one" aria-pressed="true"><i data-i="disc"></i>Single song</button><button id="two" aria-pressed="false"><i data-i="mix"></i>Mixer</button><button id="watch" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3Z"/></svg>Videos</button></nav>
+<div class="tools"><button id="recent" title="Recent renders" aria-label="Recent renders"><i data-i="history"></i></button><button id="key" class="outline"><i data-i="key"></i><span>API key</span></button></div>
+</div>
+</header>
+<main id="editor">
+<section id="browse" aria-label="Music library">
+<div class="libhead"><h1>Music library</h1><div>
+<button id="online">Search online</button><button id="local">Import file</button>
+<button id="settings" title="Render settings" aria-label="Render settings"><i data-i="sliders"></i></button></div></div>
+<div class="shelf">
+<div class="searchbar"><label><i data-i="search"></i><input type="search" id="filterSongs" placeholder="Search songs or artists" aria-label="Search songs or artists" maxlength="140" autocomplete="off" enterkeyhint="search"></label>
+<div class="facets"><button id="bySong" aria-pressed="true">Songs</button><button id="byArtist" aria-pressed="false">Artists</button></div></div>
+<div class="caption"><button id="artistFilter" hidden></button><span id="count" role="status">Opening library…</span></div>
+<div id="options" aria-label="Library results"></div>
+<section class="visuals" aria-label="Video style">
+<div class="styles" role="group" aria-label="Renderer">
+<button id="classic" aria-pressed="true">Chimera</button><button id="models" aria-pressed="false">3D performers</button>
+</div>
+<p id="original">Wireframe singer &amp; instruments</p>
+<div id="casting" hidden>
+<button id="chooseCast" aria-haspopup="dialog"><i class="portrait"></i><span><b>Deer</b><small>Velvet alto</small></span>⌄</button>
+<button class="outline" id="audition">Hear voice</button>
+<select aria-label="Location" id="location"><option value="forest">Autumn woods</option><option value="dawn">Savanna dawn</option><option value="venice">Venice sunset</option></select>
+<select aria-label="Render quality" id="quality"><option value="fast">Fast · 720p</option><option value="full">Full motion · 1080p</option></select>
+</div>
+</section>
+<div class="tray">
+<section id="sources" class="single empty" aria-label="Selected music" aria-live="polite">
+<article id="sourceA"><div class="role"><i data-i="mic"></i><span>Selected song</span></div><h2>Choose a song</h2><p>Select a track from the library</p><button id="pickA" aria-label="Choose vocals"></button></article>
+<button id="swap" aria-label="Swap songs" title="Swap songs"><i data-i="swap"></i></button>
+<article id="sourceB"><div class="role"><i data-i="guitar"></i><span>Backing</span></div><h2>Free Bird</h2><p>Lynyrd Skynyrd</p><button id="pickB" aria-label="Choose backing"></button></article>
+</section>
+<button class="primary" id="create" disabled><i data-i="wave"></i><span>Generate video</span></button>
+</div></div></section>
+<section hidden id="console" aria-label="Audio mixer">
+<div class="deckhead"><h2 id="decktitle">Song playback</h2><div id="info"><span id="bpm"></span><span id="pitch"></span><span id="shift"></span></div>
+<button id="restore" aria-label="Reset levels" title="Reset levels"><i data-i="reset"></i><span>Reset</span></button></div>
+<div class="tracks">
+<div class="levels">
+<div class="channel mint" id="v">
+<div class="channel-title"><i data-i="mic"></i>Vocals <button class="mute" title="Mute vocals" aria-pressed="false" aria-label="Mute vocals">M</button><button class="solo" title="Solo vocals" aria-pressed="false" aria-label="Solo vocals">S</button></div>
+<div class="volume"><input type="range" min="0" max="100" value="90" aria-label="Vocal volume"><output>90%</output></div></div>
+<div class="channel amber" id="b">
+<div class="channel-title"><i data-i="guitar"></i>Backing <button class="mute" title="Mute backing" aria-pressed="false" aria-label="Mute backing">M</button><button class="solo" title="Solo backing" aria-pressed="false" aria-label="Solo backing">S</button></div>
+<div class="volume"><input type="range" min="0" max="100" value="86" aria-label="Backing volume"><output>86%</output></div></div>
+</div>
+<div class="timeline" id="timeline">
+<div id="ruler" aria-hidden="true"></div>
+<div class="lane mint"><canvas id="wv" aria-hidden="true"></canvas></div>
+<div class="lane amber"><canvas id="wb" aria-hidden="true"></canvas></div>
+<div class="needle"></div>
+<input id="seek" aria-label="Playback position" type="range" min="0" max="1" step=".01" value="0">
+</div>
+</div>
+<footer>
+<div class="controls">
+<button id="rewind" title="Back to start" aria-label="Back to start"><i data-i="back"></i></button>
+<button id="play" disabled title="Play" aria-label="Play"><i data-i="play"></i></button>
+<button id="loop" title="Loop" aria-label="Loop" aria-pressed="false"><i data-i="repeat"></i></button>
+<time><span id="now">0:00</span><span id="total"></span></time>
+</div>
+<button id="lyrics" aria-label="Jump to a lyric" title="Jump to a lyric"><i data-i="lyrics"></i><span id="singing">Lyrics</span></button>
+<button class="outline" id="download" disabled><i data-i="download"></i><span>Download</span><i data-i="down"></i></button>
+</footer>
+</section>
+<div hidden class="under"><span><i data-i="audio"></i><span id="edition">Chimera Vocal Synth</span></span><button id="details">Session details <i data-i="right"></i></button></div>
+<section class="examples" id="examples" aria-labelledby="examples-title">
+<div class="examples-head"><h2 id="examples-title">Chimera Sessions</h2><a href="#videos">Watch all</a></div>
+<p>Seven music videos with synthesized vocals and animated instruments. Watch a film or try its song in the studio without an API key.</p>
+<div class="library"><a class="session" href="#videos/chop-suey"><span class="still"><img alt="" src="/chimera-videos/covers/chop-suey.jpg" width="768" height="432" loading="lazy"><span class="stamp">3:30</span></span><b>Chop Suey!</b><small>System Of A Down</small></a>
+<a class="session" href="#videos/stairway"><span class="still"><img alt="" src="/chimera-videos/covers/stairway.jpg" width="768" height="432" loading="lazy"><span class="stamp">8:03</span></span><b>Stairway to Heaven</b><small>Led Zeppelin</small></a>
+<a class="session" href="#videos/time"><span class="still"><img alt="" src="/chimera-videos/covers/time.jpg" width="768" height="432" loading="lazy"><span class="stamp">6:54</span></span><b>Time</b><small>Pink Floyd</small></a>
+<a class="session" href="#videos/aerials"><span class="still"><img alt="" src="/chimera-videos/covers/aerials.jpg" width="768" height="432" loading="lazy"><span class="stamp">3:55</span></span><b>Aerials</b><small>System Of A Down</small></a>
+<a class="session" href="#videos/always"><span class="still"><img alt="" src="/chimera-videos/covers/always.jpg" width="768" height="432" loading="lazy"><span class="stamp">4:29</span></span><b>I Will Always Love You</b><small>Whitney Houston</small></a>
+<a class="session" href="#videos/freebird"><span class="still"><img alt="" src="/chimera-videos/covers/freebird.jpg" width="768" height="432" loading="lazy"><span class="stamp">8:54</span></span><b>Free Bird</b><small>Lynyrd Skynyrd</small></a>
+<a class="session" href="#videos/rhapsody"><span class="still"><img alt="" src="/chimera-videos/covers/rhapsody.jpg" width="768" height="432" loading="lazy"><span class="stamp">6:03</span></span><b>Bohemian Rhapsody</b><small>Queen</small></a></div>
+<p class="credit">Built with <a href="https://github.com/jamesondh/chimera-vocal-synth" rel="noreferrer">Chimera Vocal Synth</a> by Jameson Hodge. <a href="/">Harrison Fischberg ↗</a></p>
+</section>
+</main>
+<main id="cinema" hidden aria-label="Chimera videos">
+<section>
+<article>
+<video controls playsinline preload="metadata" id="film" aria-label="Chimera performance"></video>
+<div id="msg" role="status"></div>
+<div aria-live="polite"><h1 id="filmTitle"></h1><p id="filmArtist"></p></div>
+<div class="filmcontrols">
+<a id="save" download><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="filetype">Download MP4</span></a>
+<div class="links"><button id="prev" aria-label="Previous video"><svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3h2v14H2zm3 7 12-7v14z"/></svg></button><button id="next" aria-label="Next video"><svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor"><path d="M16 3h2v14h-2zm-1 7L3 3v14z"/></svg></button></div>
+</div>
+<p class="about">Synthesized vocals and instruments performed with Chimera. <a id="remix" href="/chimera/">Try this song in Studio</a></p>
+</article>
+<aside>
+<section id="personal" hidden aria-label="Your films">
+<div class="row"><span class="label">Your films · <span id="localCount"></span></span><small id="space"></small></div>
+<div id="mine"></div>
+<p id="storageNote" role="status"></p>
+</section>
+<div class="row"><span class="label">7 films · 41:48</span><label class="switch">Play next<input type="checkbox" id="auto" role="switch" checked></label></div>
+<div id="list"></div>
+</aside>
+</section>
+</main>
+<dialog id="panel" aria-labelledby="panelTitle">
+<div class="panel-head"><h2 id="panelTitle"></h2><button class="close" aria-label="Close"><i data-i="close"></i></button></div>
+<div id="error" role="alert"></div>
+<div id="content"></div>
+</dialog>
+<div id="notice" role="status"></div>
+</body></html>
