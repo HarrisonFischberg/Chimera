@@ -30,3 +30,7 @@ npm run test:cast          # full cast/video regression (expects 39 picker butto
 - **Native fingerprints:** only WASM inputs matter (`tools/native.json`). JS-only changes need no re-record.
 - **Voice profile shape** is `[timbre, bodyGender, vibratoDepth, presenceBoost, rate]` — see the header comment in `chimera/performers.js`. Keep scores in key.
 - **Keep registries in sync:** a character added to `chimera/casting.js` is automatically loaded by `tools/cast_mcp.py`. Keep the registry literals valid JSON.
+
+## Next: YouTube → stems pipeline (StemDeck)
+
+Deploy StemDeck's Docker server on the RunNode box (`ghcr.io/stemdeckapp/stemdeck:latest`, port 7860, verify `/api/health`) and implement `skills/youtube-stem-video/SKILL.md`: YouTube URL → MP3 via yt-dlp (or StemDeck's own link import) → Demucs stems via `POST /api/jobs` → vocals/backing as audio references for Wan local with the character's reference images. Then add a `stemdeck` provider option in `cast-api.js` so "Make a singing video" accepts YouTube URLs directly.
