@@ -1,5 +1,5 @@
 import {cast} from './performers.js?v=21';
-import {celebrityCast,voiceProfile,singingPrompt} from './casting.js?v=1';
+import {celebrityCast,voiceProfile,singingPrompt,voiceSources} from './casting.js?v=2';
 import * as castApi from './cast-api.js?v=1';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
@@ -303,27 +303,35 @@ $('#models').onclick=()=>style3d(true);
 $('#chooseCast').onclick=()=>{
  stopSample();auditionOverride=null;
  const cards=names.map((name,i)=>'<button data-name="'+name+'" aria-pressed="'+(name===actor)+'"><i class="portrait face'+i+'"></i><b>'+name+'</b><small>'+cast[name][0]+'</small></button>');
- modal('Choose a performer','<h3>Animals</h3><div class="castGrid">'+cards.slice(0,20).join('')+'</div><h3>Original singers</h3><div class="castGrid">'+cards.slice(20).join('')+'</div>');
- all('.castGrid button').forEach(b=>b.onclick=()=>{showActor(b.dataset.name);dismiss();$('#chooseCast').focus()});
+ modal('Choose a performer','<h3>Animals</h3><div class="castGrid">'+cards.join('')+'</div><h3>Celebrities</h3><div class="castGrid">'+Object.keys(celebrityCast).map(starCard).join('')+'</div>'+discoverBlock());
+ all('.castGrid [data-name]').forEach(b=>b.onclick=()=>{showActor(b.dataset.name);dismiss();$('#chooseCast').focus()});
+ all('[data-star]').forEach(b=>b.onclick=()=>celebrityDetail(b.dataset.star));
+ bindDiscover();
  panel.scrollTop=0;
 };
 // Celebrity impressions and cast discovery. Voices come from casting.js; 3D models,
 // reference info and voice-clone models are found live through cast-api.js.
 let auditionOverride=null;
 const initialsOf=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+// Bundled screenshot when available, initials otherwise. Celebrities open their detail sheet.
 function starCard(name){
  const s=celebrityCast[name];
- return '<button data-star="'+name+'"><i class="portrait face0" style="background:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700">'+initialsOf(name)+'</i><b>'+name+'</b><small>'+s.voice[0]+'</small></button>';
+ const url=s.photo?'cast/celebrities/'+s.photo+'.jpg':null;
+ const face=url
+  ?'<i class="portrait face0" style="background-image:url(\''+url+'\');background-size:cover;background-position:center top"></i>'
+  :'<i class="portrait face0" style="background:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700">'+initialsOf(name)+'</i>';
+ return '<button data-star="'+name+'">'+face+'<b>'+name+'</b><small>'+s.voice[0]+'</small></button>';
 }
-$('#celebrity').onclick=()=>{
- stopSample();auditionOverride=null;
- const stars=Object.keys(celebrityCast);
- modal('Celebrity cast','<p>Impression voices from the Chimera vocal engine. Pick a star to hear them, find a free 3D model or generate a singing video with HappyWan.</p><div class="castGrid">'+stars.map(starCard).join('')+'</div>'+
-  '<h3>Discover more</h3><form id="discoverForm"><label>Find<input id="discQ" placeholder="e.g. singing robot, Elvis bust, voice clone"></label>'+
+// Live discovery of new characters and voices, shared by the picker.
+function discoverBlock(){
+ return '<details id="discoverBox"><summary>Find new cast &amp; voices</summary>'+
+  '<form id="discoverForm"><label>Find<input id="discQ" placeholder="e.g. singing robot, Elvis bust, voice clone"></label>'+
   '<label>Type<select id="discKind"><option value="3d">3D models (Sketchfab)</option><option value="voice">Voices &amp; clones (Hugging Face)</option><option value="avatar">Stylized avatars (Ready Player Me)</option><option value="character">Anime characters (VRoid Hub)</option></select></label>'+
-  '<button class="primary" type="submit">Search</button></form><div id="discResults"></div>');
- all('[data-star]').forEach(b=>b.onclick=()=>celebrityDetail(b.dataset.star));
- $('#discoverForm').onsubmit=async e=>{
+  '<button class="primary" type="submit">Search</button></form><div id="discResults"></div></details>';
+}
+function bindDiscover(){
+ const form=$('#discoverForm');if(!form)return;
+ form.onsubmit=async e=>{
   e.preventDefault();
   const box=$('#discResults');box.innerHTML='<p>Searching…</p>';
   try{
@@ -331,21 +339,45 @@ $('#celebrity').onclick=()=>{
    box.innerHTML='<div class="list">'+rows.map(r=>'<a href="'+r.url+'" target="_blank" rel="noopener"><b>'+r.title+'</b><small>'+r.source+' · '+r.detail+'</small></a>').join('')+'</div>';
   }catch(err){box.innerHTML='<p>'+err.message+'</p>';}
  };
- panel.scrollTop=0;
-};
+}
 async function celebrityDetail(name){
  const s=celebrityCast[name];
- let portrait='';
- try{portrait=await castApi.wikiPortrait(s.wiki||name)||''}catch{}
+ let portrait=s.photo?'cast/celebrities/'+s.photo+'.jpg':'';
+ if(!portrait)try{portrait=await castApi.wikiPortrait(s.wiki||name)||''}catch{}
  modal('Celebrity · '+name,
   (portrait?'<img src="'+portrait+'" alt="" style="width:96px;border-radius:12px;float:right;margin-left:12px">':'')+
   '<p>'+s.video+'</p><div class="list">'+
   '<button id="hearStar">Hear the impression</button>'+
+  '<button id="exactVoice">Their exact voice (Hugging Face / ElevenLabs)</button>'+
   (s.model3d?.sketchfab?'<a href="https://sketchfab.com/search?q='+encodeURIComponent(s.model3d.sketchfab)+'&downloadable=true" target="_blank" rel="noopener"><b>Find a free 3D model</b><small>Sketchfab · '+(s.model3d.sketchfab)+'</small></a>':'')+
   '<button id="makeVid">Make a singing video (HappyWan)</button>'+
   '</div>');
  $('#hearStar').onclick=()=>{auditionOverride=name;if(sampleWorker||sampleNode)stopSample();$('#audition').click()};
+ $('#exactVoice').onclick=()=>voiceProviders(name);
  $('#makeVid').onclick=()=>movieWorkshop(name);
+}
+// Exact-voice sources: verified Hugging Face checkpoints/spaces per celebrity plus optional
+// ElevenLabs playback with the user's own key. Singing clips still route through HappyWan.
+function voiceProviders(name){
+ const s=celebrityCast[name];
+ modal('Exact voice · '+name,
+  '<p>Hugging Face hosts community-trained checkpoints and RVC/XTTS spaces for many celebrities. Open one below, or paste an ElevenLabs key with a celebrity voice id to hear them speak instantly.</p>'+
+  '<div class="list">'+voiceSources(name).map(v=>'<a href="'+v.url+'" target="_blank" rel="noopener"><b>'+v.title+'</b><small>'+v.url.replace(/^https?:\/\//,'')+'</small></a>').join('')+'</div>'+
+  '<form id="elForm"><label>ElevenLabs API key<input id="elKey" type="password" placeholder="Paste to enable instant playback" value="'+(castApi.elevenKey()||'')+'"></label>'+
+  '<label>Voice id<input id="elId" placeholder="From the ElevenLabs Voice Library for this celebrity"></label>'+
+  '<button class="primary" type="submit">Speak: “'+(s.phrase||name)+'”</button></form><div id="elStatus"></div>');
+ $('#elForm').onsubmit=async e=>{
+  e.preventDefault();
+  const box=$('#elStatus');box.innerHTML='<p>Generating the sample…</p>';
+  try{
+   castApi.setElevenKey($('#elKey').value);
+   if(!castApi.elevenKey())throw Error('Add an ElevenLabs key to play samples.');
+   const blob=await castApi.elevenSpeak($('#elId').value.trim(),s.phrase||name+' singing along with Chimera.');
+   const audio=new Audio(URL.createObjectURL(blob));audio.play().catch(()=>{});
+   box.innerHTML='<p>Sample ready — it should be playing. <a href="#" id="elReplay">Play again</a></p>';
+   $('#elReplay').onclick=e=>{e.preventDefault();audio.play()};
+  }catch(err){box.innerHTML='<p>'+err.message+'</p>';}
+ };
 }
 async function movieWorkshop(name){
  const s=celebrityCast[name];

@@ -1,4 +1,6 @@
 // Vocal tract, vibrato depth, presence boost and vibrato rate. Keep the score in key.
+// The animal cast supplies the local 3D rigs; celebrity impressions live in casting.js
+// with bundled portraits in cast/celebrities/. Original singers were retired from the picker.
 export const cast={
  Deer:['Velvet alto','female',14,-.08,5.1],
  Fox:['Bright tenor','male',10,.46,5.7],
@@ -19,25 +21,5 @@ export const cast={
  Giraffe:['Lyrical soprano','female',24,.19,5.4],
  Raccoon:['Nasal tenor','male',6,.70,6.3],
  Mouse:['Bell soprano','female',5,.82,6.8],
- Otter:['Smooth tenor','male',7,-.17,5.2],
- Ada:['Jazz alto','female',17,-.31,5.4],
- Basil:['Swing baritone','male',15,-.29,5.1],
- Cleo:['Pop soprano','female',11,.38,5.7],
- Dante:['Resonant bass','male',20,-.51,4.5],
- Elise:['Chamber soprano','female',26,.31,5.1],
- Finn:['Indie tenor','male',8,.28,5.2],
- Gia:['Soul alto','female',23,-.23,5.5],
- Hugo:['Blues baritone','male',27,-.41,5.6],
- Ivy:['Light soprano','female',6,.57,5.9],
- Jules:['Smooth tenor','male',11,-.04,5.5],
- Kira:['Rock alto','female',16,.58,5.3],
- Leon:['Arena tenor','male',21,.51,5.8],
- Mina:['Folk soprano','female',10,-.02,5.2],
- Nico:['Warm baritone','male',12,-.35,4.7],
- Opal:['Rich contralto','female',21,-.52,5.2],
- Pax:['Country tenor','male',17,.38,5.9],
- Rosa:['Operatic mezzo','female',32,-.07,5.8],
- Sol:['Musical tenor','male',25,.23,5.7],
- Tess:['Soft alto','female',6,-.28,4.8],
- Wes:['Deep crooner','male',16,-.56,4.9]
+ Otter:['Smooth tenor','male',7,-.17,5.2]
 }

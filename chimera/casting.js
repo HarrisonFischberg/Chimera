@@ -1,37 +1,55 @@
 // Celebrity and custom-cast registry. Every entry carries:
 //  voice   — a Chimera voice profile [timbre, body, vibratoDepth, presence, rate], the same shape as performers.js cast rows.
-//  wiki    — Wikipedia page title used for live portrait + reference lookups (see cast-api.js).
-//  model3d — hints for finding a free likeness: Sketchfab / VRoid Hub search queries plus an optional direct GLB URL.
+//  photo   — bundled portrait screenshot in cast/celebrities/<photo>.jpg (Wikipedia thumbnails).
+//  wiki    — Wikipedia page title used for live reference lookups (see cast-api.js).
+//  hf      — a Hugging Face source with their exact voice: an RVC checkpoint, XTTS fine-tune or space when verified, otherwise a live search URL.
+//  model3d — hints for finding a free likeness: Sketchfab / VRoid Hub search queries.
 //  video   — appearance and staging notes that happywan-mcp turns into singing-video prompts.
-// Voices here are local impressions from the physical vocal model, not samples. For true replica timbre, run the rendered
-// stem through a voice conversion model listed by cast-api.searchVoices (RVC / OpenVoice / XTTS families). See docs/CELEBRITY-CAST.md.
+//  phrase  — a signature line used to audition exact-voice providers (ElevenLabs, HF spaces).
+// Local voices are impressions from the physical vocal model; for the exact celebrity timbre use hf / ElevenLabs (docs/CELEBRITY-CAST.md).
+const hfSearch=q=>'https://huggingface.co/models?search='+encodeURIComponent(q);
 export const celebrityCast={
- 'Donald Trump':{voice:['Braggish baritone','male',10,.35,4.8],wiki:'Donald Trump',model3d:{sketchfab:'donald trump head bust',vroid:null},video:'a large businessman in a long red overcoat and extra-long red tie, tiny hands, blond comb-over, podium with gilded microphones'},
- 'Vladimir Putin':{voice:['Cool measured baritone','male',6,-.25,4.4],wiki:'Vladimir Putin',model3d:{sketchfab:'vladimir putin',vroid:null},video:'a stoic man in a grey suit, shirtless on horseback in the snow, judo dojo, icy throne room'},
- 'Jerry Garcia':{voice:['Folk-rock tenor','male',22,.12,5.6],wiki:'Jerry Garcia',model3d:{sketchfab:'jerry garcia',vroid:null},video:'a lanky bearded gray-haired guitarist with sunglasses and tie-dye shirts, surrounded by flowers, lasers and light shows'},
- 'David Attenborough':{voice:['Gentle narrator baritone','male',8,-.30,4.7],wiki:'David Attenborough',model3d:{sketchfab:'david attenborough elderly man',vroid:null},video:'a kind gray-haired gentleman in a khaki bush jacket whispering in a jungle while exotic animals lip-sync along'},
- 'Samuel L. Jackson':{voice:['Punchy bass','male',14,-.45,4.9],wiki:'Samuel L. Jackson',model3d:{sketchfab:'samuel l jackson',vroid:null},video:'a bald goateed man in a purple velour suit pointing dramatically at the camera'},
- 'Morgan Freeman':{voice:['Warm wise bass','male',9,-.38,4.5],wiki:'Morgan Freeman',model3d:{sketchfab:'morgan freeman bust',vroid:null},video:'a distinguished bald man in a tuxedo narrating from a golden throne room while doves fly by'},
- 'Freddie Mercury':{voice:['Operatic rock tenor','male',26,.30,5.8],wiki:'Freddie Mercury',model3d:{sketchfab:'freddie mercury',vroid:null},video:'a wild-haired mustachioed rock star in a white tank top holding a half-mic stand, stadium of flashing lights, confetti'},
- 'Elvis Presley':{voice:['Smoldering baritone','male',18,.05,5.0],wiki:'Elvis Presley',model3d:{sketchfab:'elvis presley',vroid:null},video:'a pompadoured hero in a white rhinestone jumpsuit on a Las Vegas stage, hips swaying, spotlights'},
- 'Aretha Franklin':{voice:['Gospel soprano','female',24,-.15,5.7],wiki:'Aretha Franklin',model3d:{sketchfab:'aretha franklin',vroid:null},video:'a soulful woman in a glittering gown at a church piano, choir behind her, golden light'},
- 'Frank Sinatra':{voice:['Velvet crooner baritone','male',15,-.20,4.9],wiki:'Frank Sinatra',model3d:{sketchfab:'frank sinatra',vroid:null},video:'a slick suited singer with a cigarette holder at a 1950s microphone, jazz club, spotlight and rose petals'},
- 'Prince':{voice:['Funky falsetto tenor','male',28,.42,6.0],wiki:'Prince (musician)',model3d:{sketchfab:'prince symbol',vroid:null},video:'a man in an ornate purple robe and curly blond hair playing guitar on a cloud shaped like a love sign'},
- 'Whitney Houston':{voice:['Powerful alto','female',21,-.05,5.6],wiki:'Whitney Houston',model3d:{sketchfab:'whitney houston',vroid:null},video:'an elegant woman in a flowing white gown singing into a stand microphone, cathedral light beams'},
- 'Bob Ross':{voice:['Soft soothing baritone','male',7,-.42,4.6],wiki:'Bob Ross',model3d:{sketchfab:'bob ross painter',vroid:null},video:' an afro-haired happy painter with a palette singing while happy little trees dance on a canvas'},
- 'Snoop Dogg':{voice:['Laid-back tenor','male',12,.25,4.7],wiki:'Snoop Dogg',model3d:{sketchfab:'snoop dogg',vroid:null},video:'a tall smooth rapper in sunglasses and furs gliding through a haze of green light on a gold couch'},
- 'Homer Simpson':{voice:['Nasal baritone','male',19,.55,5.2],wiki:'Homer Simpson',model3d:{sketchfab:'homer simpson 3d',vroid:'homer simpson'},video:'a yellow cartoon man in a white shirt singing with wide open mouth, donuts floating around him, living-room couch'},
- 'Shrek':{voice:['Swampy bass','male',16,-.55,4.8],wiki:'Shrek (character)',model3d:{sketchfab:'shrek ogre 3d',vroid:null},video:'a large green ogre in a brown medieval vest singing in a swamp while onions and fairytale creatures join in'},
- 'Robot Singer':{voice:['Metallic tenor','male',4,.60,5.5],wiki:null,model3d:{sketchfab:'singing robot',vroid:'robot anime'},video:'a chrome humanoid robot with glowing LED eyes singing into a plasma microphone, neon stage, holographic dancers'},
- 'Alien Overlord':{voice:['Ominous bass','male',24,-.70,4.3],wiki:null,model3d:{sketchfab:'alien creature 3d',vroid:'alien'},video:'a tall purple alien with four arms and glowing eyes conducting a galaxy orchestra, nebulae pulsing to the beat'},
- 'Disco Dragon':{voice:['Bold baritone','male',20,.15,5.3],wiki:null,model3d:{sketchfab:'dragon cartoon 3d',vroid:'dragon'},video:'a bright green dragon in sunglasses and a sequined jacket dancing on a mirror ball dance floor breathing confetti fire'}
+ 'Donald Trump':{voice:['Braggish baritone','male',10,.35,4.8],photo:'donald-trump',wiki:'Donald Trump',hf:'https://huggingface.co/spaces/iliasamly/sail-rvc-Donald_Trump__RVC_v2_',hfMore:[{title:'Trump RVC checkpoint',url:'https://huggingface.co/0x3e9/Trump_RVC'},{title:'All Trump voice models',url:hfSearch('trump rvc')}],model3d:{sketchfab:'donald trump head bust',vroid:null},video:'a large businessman in a long red overcoat and extra-long red tie, tiny hands, blond comb-over, podium with gilded microphones',phrase:'Nobody knows more about singing than me. Believe me.'},
+ 'Vladimir Putin':{voice:['Cool measured baritone','male',6,-.25,4.4],photo:'vladimir-putin',wiki:'Vladimir Putin',hf:'https://huggingface.co/Zirum/PutinRVC',hfMore:[{title:'Alternate Putin RVC',url:'https://huggingface.co/voidptrt/putin-rvc'},{title:'All Putin voice models',url:hfSearch('putin rvc')}],model3d:{sketchfab:'vladimir putin',vroid:null},video:'a stoic man in a grey suit, shirtless on horseback in the snow, judo dojo, icy throne room',phrase:'Comrades, the beat drops now.'},
+ 'Jerry Garcia':{voice:['Folk-rock tenor','male',22,.12,5.6],photo:'jerry-garcia',wiki:'Jerry Garcia',hf:hfSearch('jerry garcia rvc'),hfMore:[{title:'Grateful Dead voice models',url:hfSearch('grateful dead')}],model3d:{sketchfab:'jerry garcia',vroid:null},video:'a lanky bearded gray-haired guitarist with sunglasses and tie-dye shirts, surrounded by flowers, lasers and light shows',phrase:'What a long, strange trip it is to the high note.'},
+ 'David Attenborough':{voice:['Gentle narrator baritone','male',8,-.30,4.7],photo:'david-attenborough',wiki:'David Attenborough',hf:'https://huggingface.co/drewThomasson/xtts_David_Attenborough_fine_tune',hfMore:[{title:'Attenborough voice model',url:'https://huggingface.co/Chris-Reid/Attenborough'},{title:'All Attenborough models',url:hfSearch('attenborough')}],model3d:{sketchfab:'david attenborough elderly man',vroid:null},video:'a kind gray-haired gentleman in a khaki bush jacket whispering in a jungle while exotic animals lip-sync along',phrase:'Here we see... the wild baritone, in its natural habitat.'},
+ 'Samuel L. Jackson':{voice:['Punchy bass','male',14,-.45,4.9],photo:'samuel-l-jackson',wiki:'Samuel L. Jackson',hf:hfSearch('samuel l jackson voice'),model3d:{sketchfab:'samuel l jackson',vroid:null},video:'a bald goateed man in a purple velour suit pointing dramatically at the camera',phrase:'Say "ah-ah" one more time and see what happens.'},
+ 'Morgan Freeman':{voice:['Warm wise bass','male',9,-.38,4.5],photo:'morgan-freeman',wiki:'Morgan Freeman',hf:hfSearch('morgan freeman tts'),model3d:{sketchfab:'morgan freeman bust',vroid:null},video:'a distinguished bald man in a tuxedo narrating from a golden throne room while doves fly by',phrase:'In a world of music videos... one singer sings.'},
+ 'Freddie Mercury':{voice:['Operatic rock tenor','male',26,.30,5.8],photo:'freddie-mercury',wiki:'Freddie Mercury',hf:hfSearch('freddie mercury singing'),model3d:{sketchfab:'freddie mercury',vroid:null},video:'a wild-haired mustachioed rock star in a white tank top holding a half-mic stand, stadium of flashing lights, confetti',phrase:'Ay-oh! Everybody crowd, get ready to hit the high note.'},
+ 'Elvis Presley':{voice:['Smoldering baritone','male',18,.05,5.0],photo:'elvis-presley',wiki:'Elvis Presley',hf:hfSearch('elvis presley singing'),model3d:{sketchfab:'elvis presley',vroid:null},video:'a pompadoured hero in a white rhinestone jumpsuit on a Las Vegas stage, hips swaying, spotlights',phrase:'Thank you... thank you very much. Well, alright.'},
+ 'Aretha Franklin':{voice:['Gospel soprano','female',24,-0.15,5.7],photo:'aretha-franklin',wiki:'Aretha Franklin',hf:hfSearch('aretha franklin'),model3d:{sketchfab:'aretha franklin',vroid:null},video:'a soulful woman in a glittering gown at a church piano, choir behind her, golden light',phrase:'When I sing, you gonna tell me what? Hmm?'},
+ 'Frank Sinatra':{voice:['Velvet crooner baritone','male',15,-.20,4.9],photo:'frank-sinatra',wiki:'Frank Sinatra',hf:hfSearch('frank sinatra voice'),model3d:{sketchfab:'frank sinatra',vroid:null},video:'a slick suited singer with a cigarette holder at a 1950s microphone, jazz club, spotlight and rose petals',phrase:'I did it my way. You can too.'},
+ 'Prince':{voice:['Funky falsetto tenor','male',28,.42,6.0],photo:'prince',wiki:'Prince (musician)',hf:hfSearch('prince voice singing'),model3d:{sketchfab:'prince symbol',vroid:null},video:'a man in an ornate purple robe and curly blond hair playing guitar on a cloud shaped like a love sign',phrase:'The dancefloor tonight is my mirrorball.'},
+ 'Whitney Houston':{voice:['Powerful alto','female',21,-.05,5.6],photo:'whitney-houston',wiki:'Whitney Houston',hf:'https://huggingface.co/AIVER-SE/WhitneyHouston',hfMore:[{title:'Alternate Whitney models',url:hfSearch('whitney houston')}],model3d:{sketchfab:'whitney houston',vroid:null},video:'an elegant woman in a flowing white gown singing into a stand microphone, cathedral light beams',phrase:"I will always love this high note."},
+ 'Bob Ross':{voice:['Soft soothing baritone','male',7,-.42,4.6],photo:'bob-ross',wiki:'Bob Ross',hf:hfSearch('bob ross voice'),model3d:{sketchfab:'bob ross painter',vroid:null},video:'an afro-haired happy painter with a palette singing while happy little trees dance on a canvas',phrase:"Let's sing a happy little song together. There are no mistakes."},
+ 'Snoop Dogg':{voice:['Laid-back tenor','male',12,.25,4.7],photo:'snoop-dogg',wiki:'Snoop Dogg',hf:hfSearch('snoop dogg voice'),model3d:{sketchfab:'snoop dogg',vroid:null},video:'a tall smooth rapper in sunglasses and furs gliding through a haze of green light on a gold couch',phrase:'Can I tell you somethin? This drop is... fo shizzle.'},
+ 'Homer Simpson':{voice:['Nasal baritone','male',19,.55,5.2],photo:'homer-simpson',wiki:'Homer Simpson',hf:hfSearch('homer simpson voice'),model3d:{sketchfab:'homer simpson 3d',vroid:'homer simpson'},video:'a yellow cartoon man in a white shirt singing with wide open mouth, donuts floating around him, living-room couch',phrase:'Woo-hoo! A song! And it contains... D\'oh!'},
+ 'Shrek':{voice:['Swampy bass','male',16,-.55,4.8],photo:'shrek',wiki:'Shrek (character)',hf:hfSearch('shrek voice'),model3d:{sketchfab:'shrek ogre 3d',vroid:null},video:'a large green ogre in a brown medieval vest singing in a swamp while onions and fairytale creatures join in',phrase:'Ogres are like onions. They have... layers. And belts.'},
+ 'Robot Singer':{voice:['Metallic tenor','male',4,.60,5.5],photo:null,wiki:null,hf:hfSearch('robot voice tts'),model3d:{sketchfab:'singing robot',vroid:'robot anime'},video:'a chrome humanoid robot with glowing LED eyes singing into a plasma microphone, neon stage, holographic dancers',phrase:'Beep boop. Vocal subsystem online.'},
+ 'Alien Overlord':{voice:['Ominous bass','male',24,-.70,4.3],photo:null,wiki:null,hf:hfSearch('deep alien voice'),model3d:{sketchfab:'alien creature 3d',vroid:'alien'},video:'a tall purple alien with four arms and glowing eyes conducting a galaxy orchestra, nebulae pulsing to the beat',phrase:'Your planet has been added to the setlist.'},
+ 'Disco Dragon':{voice:['Bold baritone','male',20,.15,5.3],photo:null,wiki:null,hf:hfSearch('dragon roar voice'),model3d:{sketchfab:'dragon cartoon 3d',vroid:'dragon'},video:'a bright green dragon in sunglasses and a sequined jacket dancing on a mirror ball dance floor breathing confetti fire',phrase:'Groovy, tiny human. Dance with me.'}
 };
 
 // Resolve any performer name — bundled cast or registry celebrity — to a voice profile.
 export function voiceProfile(name,cast){
  const star=celebrityCast[name];
  if(star)return star.voice;
- return cast[name]||null;
+ return cast?cast[name]:null;
+}
+
+// Bundled portrait screenshot when available; null falls back to initials in the UI.
+export function portraitUrl(name){
+ const s=celebrityCast[name];
+ return s?.photo?'cast/celebrities/'+s.photo+'.jpg':null;
+}
+
+// All Hugging Face voice sources for a celebrity, best match first.
+export function voiceSources(name){
+ const s=celebrityCast[name];
+ if(!s)return [];
+ const out=[{title:'Exact voice model (Hugging Face)',url:s.hf}];
+ for(const m of s.hfMore||[])out.push(m);
+ return out;
 }
 
 // Prompt fragments for happywan-mcp reference-to-video generation.

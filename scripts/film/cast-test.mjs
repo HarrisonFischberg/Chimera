@@ -19,14 +19,13 @@ try{
  await page.goto(base+'/chimera/?song=mahna')
  await page.click('#models')
  await page.click('#chooseCast')
- assert.equal(await page.locator('.castGrid button').count(),40)
+ // 20 animal rigs plus the celebrity cast; original singers were retired.
+ assert.equal(await page.locator('.castGrid button').count(),39)
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
- await page.click('[data-name="Ada"]')
+ await page.click('[data-name="Deer"]')
  await page.click('#audition')
  await page.waitForFunction(()=>document.querySelector('#audition').textContent==='Hear voice',null,{timeout:15000})
  assert.equal(await page.locator('#notice').textContent(),'')
- await page.click('#chooseCast')
- await page.click('[data-name="Deer"]')
  await page.setViewportSize({width:1380,height:900})
  if(process.env.SHOT)await page.screenshot({path:process.env.SHOT})
  for(const mode of process.env.LONG?['fast']:process.env.FULL?['fast','full','classic']:['fast','classic']){

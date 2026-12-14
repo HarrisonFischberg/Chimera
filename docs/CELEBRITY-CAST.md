@@ -6,13 +6,14 @@ Make music videos where famous people, animals, cartoon characters and made-up c
 
 | File | Purpose |
 |---|---|
-| [chimera/casting.js](../chimera/casting.js) | Character registry: voice profiles, likeness hints, video staging notes for Trump, Putin, Jerry Garcia, Attenborough, Samuel L. Jackson and more |
+| [chimera/casting.js](../chimera/casting.js) | Character registry: voice profiles, bundled portraits (cast/celebrities), exact-voice HF sources, likeness hints and video staging notes for Trump, Putin, Jerry Garcia, Attenborough, Samuel L. Jackson and more |
+| chimera/cast/celebrities/ | Bundled portrait screenshots (Wikipedia thumbnails) shown in the celebrity picker |
 | [chimera/slang.js](../chimera/slang.js) | Uncensored lyrics dictionary supplement (modern slang + profanity pronunciations) |
 | [chimera/cast-api.js](../chimera/cast-api.js) | Discovery engine: Sketchfab 3D search, Hugging Face voice-clone search, Wikipedia reference info, Ready Player Me avatars, VRoid Hub characters, HappyWan bridge client |
-| [tools/cast_mcp.py](../tools/cast_mcp.py) | Companion MCP server (stdio, no dependencies): `list_cast`, `get_celebrity`, `search_3d_models`, `get_character_reference`, `search_voices` |
+| [tools/cast_mcp.py](../tools/cast_mcp.py) | Companion MCP server (stdio, no dependencies): `list_cast`, `get_celebrity`, `find_voice_models`, `search_3d_models`, `get_character_reference` |
 | [mcp/mcp-config.example.json](../mcp/mcp-config.example.json) | Ready-to-edit MCP client config pairing cast-mcp with happywan-mcp |
 
-In the app, the **Celebrity cast** button (next to *Hear voice*) opens the registry: hear an impression, jump to free 3D models, or generate a HappyWan singing clip. The *Discover more* search box queries live APIs so you can add any new character without code changes.
+In the app, **Choose a performer** now shows two sections — **Animals** (the original 20 rigs) and **Celebrities** with bundled portrait screenshots from `cast/celebrities/`. The 20 original singers were retired. Clicking a celebrity lets you hear their impression voice, open their exact-voice sources, find a free 3D model or generate a HappyWan singing clip. *Find new cast & voices* at the bottom of the picker queries live APIs so you can add any new character without code changes.
 
 ## Voices
 
@@ -26,7 +27,16 @@ Chimera's local voices are physical-model impressions (voice profiles in `perfor
 | Real-Time-Voice-Cloning | Classic zero-shot clone demo | https://github.com/CorentinJ/Real-Time-Voice-Cloning |
 | Hugging Face hub search | Find any new voice model by downloads | https://huggingface.co/models?search=voice+clone (wired into the app) |
 
-Community RVC checkpoints of famous voices are shared on Hugging Face and Discord archives; searching "RVC + name" on the hub (built into *Discover more → Voices & clones*) is the fastest way to find current ones. Licenses vary — check each model card.
+Each celebrity in `casting.js` carries an `hf` field pointing at their best verified exact-voice source, and the MCP `find_voice_models` tool searches Hugging Face models **and spaces** for RVC/XTTS checkpoints:
+
+| Celebrity | Verified exact-voice source |
+|---|---|
+| Donald Trump | [sail-rvc-Donald_Trump space](https://huggingface.co/spaces/iliasamly/sail-rvc-Donald_Trump__RVC_v2_) · [Trump_RVC checkpoint](https://huggingface.co/0x3e9/Trump_RVC) |
+| Vladimir Putin | [Zirum/PutinRVC](https://huggingface.co/Zirum/PutinRVC) |
+| David Attenborough | [xtts_David_Attenborough_fine_tune](https://huggingface.co/drewThomasson/xtts_David_Attenborough_fine_tune) · [Chris-Reid/Attenborough](https://huggingface.co/Chris-Reid/Attenborough) |
+| Whitney Houston | [AIVER-SE/WhitneyHouston](https://huggingface.co/AIVER-SE/WhitneyHouston) |
+
+For celebrities without a community checkpoint, the app links an HF search and supports **ElevenLabs**: paste your key plus the celebrity's Voice Library id in *Their exact voice* to hear them speak instantly (free tier at [elevenlabs.io](https://elevenlabs.io)). To make them *sing*, run the Chimera stem through RVC with the checkpoint, or hand both files to HappyWan's `audios_list`. Licenses vary — check each model card.
 
 ## 3D models of likenesses
 

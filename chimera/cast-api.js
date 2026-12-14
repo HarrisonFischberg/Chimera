@@ -87,6 +87,24 @@ export async function discover(kind,query){
  }
 }
 
+// --- ElevenLabs exact-voice playback ---------------------------------------
+// Optional user key. With a celebrity voice id from the ElevenLabs library you can hear
+// the real person speak instantly; without a key the Hugging Face links above still work.
+const elKeyStore=()=>{try{return localStorage.getItem('chimera-eleven-key')||''}catch{return ''}};
+export const elevenKey=elKeyStore;
+export function setElevenKey(key){try{localStorage.setItem('chimera-eleven-key',key.trim())}catch{}}
+export async function elevenSpeak(voiceId,text){
+ const key=elKeyStore();
+ if(!key)throw Error('Add an ElevenLabs API key first.');
+ const id=(voiceId||'').trim();
+ if(!id)throw Error('Enter the ElevenLabs voice id for this celebrity (Voice Library → copy id).');
+ const url='https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(id)+'?output_format=mp3_44100';
+ const r=await fetch(url,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},
+  body:JSON.stringify({text,model_id:'eleven_multilingual_v2'})});
+ if(!r.ok)throw Error('ElevenLabs answered '+r.status+'. Check the key and voice id.');
+ return r.blob();
+}
+
 // --- HappyWan video bridge (Anil-matcha/happywan-mcp HTTP mode) ---------------
 // Run locally: git clone https://github.com/Anil-matcha/happywan-mcp && pip install -r requirements.txt &&
 // MUAPI_API_KEY=... python mcp_server.py  → http://localhost:8000. Docs: docs/CELEBRITY-CAST.md.
