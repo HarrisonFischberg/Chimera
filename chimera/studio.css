@@ -386,5 +386,10 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 #vidForm textarea,#vidForm input:not([type=checkbox]),#vidForm select,#discoverBox input,#discoverBox select{width:100%;min-width:0;max-width:100%}
 #vidForm textarea{background:#15171c;color:inherit;border:1px solid #494d56;border-radius:10px;padding:10px;font:inherit}
 #vidForm label,#vidStatus,#discoverBox{min-width:0;overflow-wrap:anywhere}
-#vidForm input[type=checkbox]{width:auto;height:auto}
+#content #vidForm input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--mint)}
+#vidForm label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px}
+#vidForm summary,#discoverBox summary{cursor:pointer;color:var(--mint)}
+#discoverBox[open]{display:grid;gap:12px}
+#discoverBox button{min-height:44px}
+#discoverBox .list a{overflow-wrap:anywhere}
 #vidStatus a{color:var(--mint)}

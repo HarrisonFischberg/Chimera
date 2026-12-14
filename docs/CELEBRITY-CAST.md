@@ -1,78 +1,40 @@
-# Celebrity cast engine
+# Chimera Studio · cast and video
 
-Make music videos where famous people, animals, cartoon characters and made-up creatures sing — in Chimera's browser vocal engine — and ship them as real video clips through HappyWan.
+## Render a clip
 
-## What lives where
+Open [Studio](https://harrisonfischberg.com/chimera/), choose a song, select 3D performers and open **Choose a performer → Create a Wan clip**. Pick an animal first to change the default deer. The scene is editable. Original creatures also have their own clip button. For other profiles supply your own reference photo. Studio never sends a catalog portrait to Wan.
 
-| File | Purpose |
-|---|---|
-| [chimera/casting.js](../chimera/casting.js) | Character registry: voice profiles, bundled portraits (cast/celebrities), exact-voice HF sources, likeness hints and video staging notes for Trump, Putin, Jerry Garcia, Attenborough, Samuel L. Jackson and more |
-| chimera/cast/celebrities/ | Bundled portrait screenshots (Wikipedia thumbnails) shown in the celebrity picker |
-| [chimera/slang.js](../chimera/slang.js) | Uncensored lyrics dictionary supplement (modern slang + profanity pronunciations) |
-| [chimera/cast-api.js](../chimera/cast-api.js) | Discovery engine: Sketchfab 3D search, Hugging Face voice-clone search, Wikipedia reference info, Ready Player Me avatars, VRoid Hub characters, HappyWan bridge client |
-| [tools/cast_mcp.py](../tools/cast_mcp.py) | Companion MCP server (stdio, no dependencies): `list_cast`, `get_celebrity`, `find_voice_models`, `search_3d_models`, `get_character_reference` |
-| [mcp/mcp-config.example.json](../mcp/mcp-config.example.json) | Ready-to-edit MCP client config pairing cast-mcp with happywan-mcp |
+Allow local network access when prompted. The workstation must have an active private tunnel. The cloud GPU is billed for uptime even while idle. There is no separate video API key. Visitors without the tunnel can still use the browser renderer.
 
-In the app, **Choose a performer** now shows two sections — **Animals** (the original 20 rigs) and **Celebrities** with bundled portrait screenshots from `cast/celebrities/`. The 20 original singers were retired. Clicking a celebrity lets you hear their impression voice, open their exact-voice sources, find a free 3D model or generate a HappyWan singing clip. *Find new cast & voices* at the bottom of the picker queries live APIs so you can add any new character without code changes.
+- Choose 2 or 5 seconds at 480p or 720p. Dimensions are rounded to Wan multiples of 32. The model uses 16 fps and 4n+1 frames. The 720p option needs more memory.
+- Select an image or soundtrack to upload directly to the pod. If you rendered the same song, the current mix can supply the opening seconds. Wan TI2V animates the prompt and optional first frame. CreateVideo muxes audio. It does not provide phoneme alignment.
+- Wikipedia context sends the song title to [Wikipedia](https://en.wikipedia.org/api/rest_v1/). Disable it for private titles. Public sharing via [Litterbox](https://litterbox.catbox.moe/) is separate and optional. URL audio must permit browser CORS. Prefer a local file.
+- The pod stores inputs and outputs. Download the MP4 before stopping it. Closing the dialog stops polling but does not cancel GPU work. Recover outputs in ComfyUI history.
 
-## Voices
+## Private RunPod service
 
-Chimera's local voices are physical-model impressions (voice profiles in `performers.js` / `casting.js`). For true replica timbre — actual Trump or Garcia singing — run the rendered stem through an open voice-conversion model:
+The tested Linux A100 container has CUDA PyTorch 2.8.0+cu129, 80 GB VRAM and no systemd. Use a PyTorch image with at least 25 GB free disk. The [stock Wan 2.2 workflow](https://docs.comfy.org/tutorials/video/wan/wan2_2) uses [Comfy-Org weights](https://huggingface.co/Comfy-Org/Wan-2.2) pinned by revision and SHA-256. The Manager package is installed but disabled. No hosted custom node is needed.
 
-| Source | What it is | URL |
-|---|---|---|
-| RVC WebUI | Retrieval-based voice conversion; the standard for celebrity singing covers | https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI · models: https://huggingface.co/spaces/lxyyum/RVC_webui_beta |
-| OpenVoice V2 | Instant voice cloning, MIT license | https://github.com/myshell-ai/OpenVoice |
-| Coqui XTTS-v2 | 17-language cloning TTS (speech; pair with RVC for singing) | https://huggingface.co/coqui/XTTS-v2 |
-| Real-Time-Voice-Cloning | Classic zero-shot clone demo | https://github.com/CorentinJ/Real-Time-Voice-Cloning |
-| Hugging Face hub search | Find any new voice model by downloads | https://huggingface.co/models?search=voice+clone (wired into the app) |
+From the checkout on the pod run `bash mcp/setup-pod.sh` for initial installation. Supervisor starts ComfyUI and restarts it on process exit. Logs are in `/workspace/chimera/wan.log`. For a new container with a preserved installation run `/workspace/chimera/env/bin/supervisord -c /absolute/path/to/mcp/supervisord.conf` once from the pod startup script. The observed /workspace is container storage. **Pod stop or migration can discard the installation and SSH configuration.** Use a persistent volume and startup hook for redeployment. See [RunPod storage](https://docs.runpod.io/pods/storage/types).
 
-Each celebrity in `casting.js` carries an `hf` field pointing at their best verified exact-voice source, and the MCP `find_voice_models` tool searches Hugging Face models **and spaces** for RVC/XTTS checkpoints:
+Bind ComfyUI to 127.0.0.1:8188 only. There is no application password. Use pinned SSH host keys, a dedicated restricted key and a localhost forward. Do not publish port 8188. The Mac login agent com.harrisonfischberg.chimera reconnects to the current pod. Reconfigure after a host or SSH port change. The CORS origin is https://harrisonfischberg.com. The public Studio CSP permits this loopback port. For development use the mock tests or configure a dedicated development server with the exact local origin.
 
-| Celebrity | Verified exact-voice source |
-|---|---|
-| Donald Trump | [sail-rvc-Donald_Trump space](https://huggingface.co/spaces/iliasamly/sail-rvc-Donald_Trump__RVC_v2_) · [Trump_RVC checkpoint](https://huggingface.co/0x3e9/Trump_RVC) |
-| Vladimir Putin | [Zirum/PutinRVC](https://huggingface.co/Zirum/PutinRVC) |
-| David Attenborough | [xtts_David_Attenborough_fine_tune](https://huggingface.co/drewThomasson/xtts_David_Attenborough_fine_tune) · [Chris-Reid/Attenborough](https://huggingface.co/Chris-Reid/Attenborough) |
-| Whitney Houston | [AIVER-SE/WhitneyHouston](https://huggingface.co/AIVER-SE/WhitneyHouston) |
-
-For celebrities without a community checkpoint, the app links an HF search and supports **ElevenLabs**: paste your key plus the celebrity's Voice Library id in *Their exact voice* to hear them speak instantly (free tier at [elevenlabs.io](https://elevenlabs.io)). To make them *sing*, run the Chimera stem through RVC with the checkpoint, or hand both files to HappyWan's `audios_list`. Licenses vary — check each model card.
-
-## 3D models of likenesses
-
-| Source | What it is | URL / API |
-|---|---|---|
-| Sketchfab | 1M+ Creative Commons models; Download API serves glTF/GLB/USDZ (needs the end user's free Sketchfab login) | Search: https://sketchfab.com/developers/data-api/v3 (`GET https://api.sketchfab.com/v3/search?type=models&downloadable=true&q=…`, no key for search) · Docs: https://sketchfab.com/developers/download-api |
-| Ready Player Me | Stylized humanoid GLB avatars; GET by id needs no key, list/search needs a free API key | https://docs.readyplayer.me/ready-player-me/api-reference/rest-api · `https://models.readyplayer.me/{avatarId}.glb` |
-| VRoid Hub | Anime-style characters as .vrm files (Homer Simpson, anime versions of anyone) | https://developer.vroid.com/en/api (OAuth client id) · browse: https://hub.vroid.com |
-| Poly Pizza | Free CC0 low-poly GLB downloads, no account needed — great for creatures and props | https://poly.pizza |
-| Mixamo | Free rigged + animated human models (Adobe account); perfect for singing rigs | https://www.mixamo.com |
-| Wikimedia Commons | Public-domain photographs and scanned busts for reference or print | https://commons.wikimedia.org |
-
-The registry's `model3d.sketchfab` / `vroid` fields feed both the in-app links and the `search_3d_models` MCP tool, so an agent can fetch candidate GLBs for any character automatically.
-
-## Reference information (for video prompts)
-
-- Wikipedia REST summary API — live portraits + bios, no key: https://en.wikipedia.org/api/rest_v1/page/summary/{title} (used by `wikiPortrait`, the MCP `get_character_reference` tool and HappyWan reference images).
-- An MCP client can also use any general Wikipedia/web-search MCP server; cast-mcp covers the Chimera-specific needs with zero setup.
-
-## Video generation — happywan-mcp
-
-[Anil-matcha/happywan-mcp](https://github.com/Anil-matcha/happywan-mcp) generates the singing clips via [MuAPI](https://muapi.ai) (free tier key at https://muapi.ai/access-keys). Two ways to run it:
-
-**1. HTTP bridge (what Chimera talks to):**
-
-```bash
-git clone https://github.com/Anil-matcha/happywan-mcp.git
-cd happywan-mcp && python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-export MUAPI_API_KEY=your_key
-python mcp_server.py            # http://localhost:8000 (docs at /docs)
+```sh
+curl -fsS http://127.0.0.1:8188/system_stats
+python3 mcp/smoke.py /tmp/chimera-smoke.mp4
 ```
 
-Chimera's *Make a singing video* button posts to `POST /mcp/tools/happywan_reference_to_video/call` with the celebrity's likeness image (`images_list`), your rendered song stem (`audios_list`, any public URL) and a prompt built from the registry, then polls `/mcp/predictions/{request_id}`. Clips run 2–45 seconds at 480p/720p/1080p.
+The smoke test needs FFmpeg and FFprobe. It posts [the graph](../mcp/comfyui-workflow.json) to /prompt, polls /history/{id}, fetches /view and decodes every frame. The film build copies that graph to the site. [cast-api.js](../chimera/cast-api.js) adjusts prompt, seed, dimensions, frame count and optional inputs. A100 verification on December 14 produced 33 H.264 frames at 640×352 in 23.76 s of server execution. A browser test with photo and WAV produced 832×480 H.264 plus AAC in 14.90 s on a warm model. These are individual runs.
 
-**2. Stdio MCP (for agent-driven workflows):** see [mcp/mcp-config.example.json](../mcp/mcp-config.example.json). Ask your MCP client to: `get_celebrity` → render a song in Chimera → upload the stem anywhere public → `happywan_reference_to_video` with the celebrity portrait + audio → poll `happywan_get_result`.
+## 3D models
+
+**Choose a performer → 3D models & voices** loads the bundled [Deer by Quaternius, CC0](https://poly.pizza/m/T6Cs7tmMHJ), a self-contained local GLB up to 32 MiB, or a [Sketchfab](https://sketchfab.com/developers/download-api) search result with the user's token. The token stays in the dialog and goes only to the Download API. Some models provide only zipped glTF or require downloads outside the browser. Check each license and credit creators. Remote GLBs cache in IndexedDB. The worker centers the model, plays Idle when present and drives supported mouth morphs. The deer has a head joint and no jaw. Choosing a stock performer restores the built-in rig.
+
+## Voices and discovery
+
+[casting.js](../chimera/casting.js) holds 20 additional profiles alongside the 20 animal rigs. Luna Moth appears as a guest below the 39 original picker buttons. The [stdio MCP server](../tools/cast_mcp.py) reads the JSON literals directly and retains the hf_voice alias. [Example configuration](../mcp/mcp-config.example.json). Run `node voices-test.mjs` from scripts/film to check registry parity, voice uniqueness, recordings and poses. See [handoff](HANDOFF.md) for CI.
+
+The seven existing offline recordings are separate from synthetic impressions. [Hub search audit](VOICE-SOURCES.md) covers the 16 named people and characters. A repository license tag and title alone do not establish training provenance or vocal quality. No synthetic conversion is presented as a recording. Review checkpoint files and terms before using a community model.
 
 ## Uncensored lyrics
 
@@ -83,9 +45,3 @@ Nothing is filtered. Lyrics go through the vocal engine exactly as written:
 - Unknown or invented words fall back to letter-to-sound rules in the Rust engine (`vocal-synth/crates/chimera/src/phonetics/english.rs`), so even made-up creature names sing.
 
 The only limits are musical: a line may use at most 55 syllables per phrase and text must be English (a-z, apostrophes).
-
-## Adding new characters
-
-1. In-app: *Celebrity cast → Discover more* finds models/voices; save interesting URLs to the registry.
-2. In code: add an entry to `celebrityCast` in `casting.js` and `REGISTRY` in `tools/cast_mcp.py` — five fields each (voice profile, wiki title, model hints, video staging).
-3. Voice cloning for exact replicas stays outside the repo by design; point `video` prompts at RVC-converted stems via the *Song audio URL* field.

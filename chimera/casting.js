@@ -4,7 +4,7 @@
 //  wiki    — Wikipedia page title used for live reference lookups (see cast-api.js).
 //  hf      — a Hugging Face source with their exact voice: an RVC checkpoint, XTTS fine-tune or space when verified, otherwise a live search URL.
 //  model3d — hints for finding a free likeness: Sketchfab / VRoid Hub search queries.
-//  video   — appearance and staging notes that happywan-mcp turns into singing-video prompts.
+//  video   — appearance and staging notes for the cast directory.
 //  phrase  — a signature line used to audition exact-voice providers (ElevenLabs, HF spaces).
 // Local voices are impressions from the physical vocal model; for the exact celebrity timbre use hf / ElevenLabs (docs/CELEBRITY-CAST.md).
 // JSON literals are also read by the standard-library MCP server.
@@ -480,10 +480,10 @@ export function voiceSources(name){
  return out;
 }
 
-// Prompt fragments for happywan-mcp reference-to-video generation.
+// Prompt fragments for original performers.
 export function singingPrompt(name,{background='',extra=''}={}){
  const star=celebrityCast[name];
- const looks=star?star.video:name+' on stage';
+ const looks=star?(star.original?star.video:'the subject of the uploaded reference photo'):name+' on stage';
  const staging=background?' against a '+String(background).toLowerCase()+' background':'';
  return [looks+', lip-syncing and singing expressively into the camera, musical performance, '+
   'cinematic lighting'+staging+'.',extra].filter(Boolean).join(' ');

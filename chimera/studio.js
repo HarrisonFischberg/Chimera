@@ -405,7 +405,7 @@ async function celebrityDetail(name){
 function voiceProviders(name){
  const s=celebrityCast[name];
  modal('Voice sources · '+name,
-  '<p><b>Free:</b> the links below open Hugging Face\'s community RVC/XTTS voices for this celebrity — no keys needed. The ElevenLabs fields are an optional extra: paste a free-tier key and voice id to hear them speak inside the app.</p>'+
+  '<p><b>Free:</b> Explore community models and search results. Availability and licenses vary. The ElevenLabs fields are an optional extra: paste a free-tier key and voice id to hear them speak inside the app.</p>'+
   '<div class="list">'+voiceSources(name).map(v=>'<a href="'+v.url+'" target="_blank" rel="noopener"><b>'+v.title+'</b><small>'+v.url.replace(/^https?:\/\//,'')+'</small></a>').join('')+'</div>'+
   '<form id="elForm"><label>ElevenLabs API key<input id="elKey" type="password" placeholder="Paste to enable instant playback" value="'+safe(castApi.elevenKey()||'')+'"></label>'+
   '<label>Voice id<input id="elId" placeholder="From the ElevenLabs Voice Library for this celebrity"></label>'+
@@ -434,19 +434,26 @@ function movieWorkshop(name){
   '<label>Artist<input id="vertist" value="'+safe(song.artist||'')+'"></label>'+
   '<label>Reference photo '+(needsPhoto?'(required)':'(optional)')+'<input id="vimg" type="file" accept=".png,.jpg,.jpeg,.webp" '+(needsPhoto?'required':'')+'></label>'+
   '<label>Soundtrack<input id="vfile" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a"></label>'+
+  '<details><summary>Share audio separately</summary><p>Anyone with the link can download this file for 72 hours. Local rendering does not require sharing.</p><button type="button" id="vshare">Upload selected audio to Litterbox</button><p id="sharedLink"></p></details>'+
   '<label>Or use a Litterbox audio URL<input type="url" id="vaudio" placeholder="https://litter.catbox.moe/…"></label>'+
   (canMix?'<label><input type="checkbox" id="vmix" checked> Use current mix if no audio selected</label>':'')+
   '<label><input id="vwiki" type="checkbox" checked> Look up song context on Wikipedia</label>'+
   '<label>Length<select id="vdur"><option value="2">2 seconds</option><option value="5">5 seconds</option></select></label>'+
   '<label>Resolution<select id="vres"><option>480p</option><option>720p</option></select></label>'+
   '<label>Frame<select id="var"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>'+
-  '<button class="primary">Generate clip</button></form><p role="status" id="vidStatus"></p>');
+  '<button class="primary" type="submit">Generate clip</button></form><p role="status" id="vidStatus"></p>');
  $('#vprompt').value=needsPhoto?'The subject in my uploaded photo singing on a warmly lit stage.':
   singingPrompt(name,{background:s?'':'sunlit forest'});
  const form=$('#vidForm'),box=$('#vidStatus');
+ $('#vshare').onclick=async()=>{
+  const file=$('#vfile').files[0],target=$('#sharedLink');
+  if(!file){target.textContent='Choose a soundtrack first.';return}
+  target.textContent='Uploading…';
+  try{target.textContent=await castApi.hostFile(file)}catch(err){target.textContent=err.message}
+ };
  form.onsubmit=async e=>{
   e.preventDefault();
-  const button=form.querySelector('button');
+  const button=form.querySelector('button.primary');
   button.disabled=true;
   try{
    const title=$('#vtitle').value.trim(),artist=$('#vertist').value.trim();
@@ -764,8 +771,9 @@ function refreshLibrary(){
   const cover=s.id!=='mahna'&&examples.find(x=>x.id===s.id);
   const shade=[...s.title].reduce((v,c)=>(v*31+c.codePointAt(0))%360,0);
   const art=cover?'<img alt="" src="/chimera-videos/covers/'+({queen:'rhapsody',bird:'freebird'}[s.id]||s.id)+'.jpg">':artists?safe(s.title.slice(0,1).toUpperCase()):icon('disc');
-  return '<button class="entry" '+(artists?'':'aria-pressed="'+selected+'"')+'><span class="tile '+(artists?'round':'')+'" style="--h:'+shade+'">'+art+'</span><span class="entryText"><strong>'+safe(s.title)+'</strong><small>'+safe(artists?s.count+' song'+(s.count===1?'':'s'):s.artist||'Unknown artist')+'</small></span>'+(selected?icon('wave'):icon('right'))+'</button>';
+  return '<button class="entry" '+(artists?'':'aria-pressed="'+selected+'"')+'><span class="tile '+(artists?'round':'')+'" data-shade="'+shade+'">'+art+'</span><span class="entryText"><strong>'+safe(s.title)+'</strong><small>'+safe(artists?s.count+' song'+(s.count===1?'':'s'):s.artist||'Unknown artist')+'</small></span>'+(selected?icon('wave'):icon('right'))+'</button>';
  }).join('');
+ options.querySelectorAll('[data-shade]').forEach(tile=>tile.style.setProperty('--h',tile.dataset.shade));
  if(!list.length&&!loading)options.innerHTML='<p>No matches. Try another search or import a file.</p>';
  options.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
   if(artists){artist=list[i].title;changeView('songs',true);options.querySelector('button')?.focus({preventScroll:true})}

@@ -26,7 +26,7 @@ export async function workshop(browser){
  await page.fill('#vtitle','Forest music')
  await page.setInputFiles('#vimg',{name:'forest.png',mimeType:'image/png',buffer:Buffer.from('image')})
  await page.setInputFiles('#vfile',{name:'music.wav',mimeType:'audio/wav',buffer:Buffer.from('wave')})
- await page.click('#vidForm button')
+ await page.click('#vidForm button.primary')
  await page.waitForSelector('#vidStatus a',{timeout:16000})
  assert.equal(uploads,2)
  assert.deepEqual(submitted[1],graph[1])

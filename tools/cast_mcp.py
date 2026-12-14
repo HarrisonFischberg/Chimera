@@ -4,13 +4,13 @@
 Exposes the celebrity/character registry plus live discovery tools so any MCP
 client (Claude Desktop, Cursor, LM Studio Bionic...) can help build music videos:
 
-  list_cast             — every bundled animal performer + celebrity voice profile.
+  list_cast             — the additional voice profiles.
   get_celebrity         — full registry entry for one character (voice, exact-voice HF source, model3d hints, video notes).
   find_voice_models     — search Hugging Face models AND spaces for a celebrity's exact RVC/XTTS/TTS voice.
   search_3d_models      — Sketchfab Data API v3 search over Creative Commons downloadable models.
-  get_character_reference — Wikipedia summary + portrait URL used to build HappyWan video prompts.
+  get_character_reference — Wikipedia summary + portrait URL for the cast directory.
 
-Pair it with Anil-matcha/happywan-mcp (video generation). See mcp/mcp-config.example.json and docs/CELEBRITY-CAST.md.
+See mcp/mcp-config.example.json and docs/CELEBRITY-CAST.md.
 """
 import json
 import sys

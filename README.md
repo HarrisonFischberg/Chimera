@@ -17,7 +17,7 @@ Start with [studio.js](chimera/studio.js) and follow **generateVideo** into [ren
 | Library | [Catalog](chimera/catalog.js) · [Lookup](chimera/discover.js) · [Audit](scripts/audit/README.md) | Song and artist search, checked scores, imports and optional online lookup |
 | Original renderer | [Scene](scripts/film/scene.ts) · [Anatomy](scripts/film/chimera/src/ui/render/anatomy3d.ts) | Wireframe singer and animated instruments |
 | 3D performers | [Meshes and rigs](scripts/film/portraits.js) · [Full motion](scripts/film/perform.ts) · [Fast mode](scripts/film/fast.ts) · [Cast assets](chimera/cast) | 20 animals and 20 original singers. Full motion uses WebGL 2. Fast mode uses poses rendered from the same rigs. |
-| Celebrity cast | [Registry](chimera/casting.js) · [Discovery APIs](chimera/cast-api.js) · [MCP server](tools/cast_mcp.py) · [Docs](docs/CELEBRITY-CAST.md) | Impression voices for famous people and creatures, live Sketchfab / Hugging Face / Wikipedia discovery, uncensored slang dictionary and the HappyWan video bridge. |
+| Celebrity cast | [Registry](chimera/casting.js) · [Discovery APIs](chimera/cast-api.js) · [MCP server](tools/cast_mcp.py) · [Docs](docs/CELEBRITY-CAST.md) | Impression voices for famous people and creatures, live Sketchfab / Hugging Face / Wikipedia discovery, uncensored slang dictionary and private ComfyUI / Wan rendering. |
 | Video and storage | [Encoder](scripts/film/worker.ts) · [Player](chimera/queue.js) · [Local films](chimera/film-store.js) | MP4 or WebM output, replay and browser-local downloads |
 | Release | [GitHub Actions](.github/workflows/publish.yml) · [Site integration](tools/publish.py) | Checks the build, stages a scoped release and publishes through the existing site |
 
