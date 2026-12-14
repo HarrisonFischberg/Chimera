@@ -1,3 +1,4 @@
+import {glbActor} from './glb'
 import * as T from 'three'
 import {portrait} from './portraits.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -35,8 +36,8 @@ export async function stage(canvas,scene,lines,title,artist,bpm,params){
  texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true
  world.background=texture
  }
- const actor=portrait(performer)
- batch(actor.root)
+ const actor=params.glb?await glbActor(params.glb):portrait(performer)
+ if(!params.glb)batch(actor.root)
  world.add(actor.root,new T.HemisphereLight(0xfff7ec,0xffd5bc,1.47))
  for(const [color,power,x,y,z] of [[0xfff3df,2.15,-4,5,4],[0xffd59c,3.8,3,3,-3],[0xc5e3ff,.55,3,1,3]]){
   const lamp=new T.DirectionalLight(color,power)

@@ -1,16 +1,12 @@
 {
   "//": "Example MCP client configuration for the Chimera celebrity music-video engine.",
-  "//happywan": "Video generation via Anil-matcha/happywan-mcp (needs MUAPI_API_KEY from https://muapi.ai/access-keys).",
   "//cast": "Character discovery: local cast registry, Sketchfab 3D model search, Wikipedia reference info, Hugging Face voice models. No keys needed.",
   "mcpServers": {
-    "happywan": {
-      "command": "python",
-      "args": ["/absolute/path/to/happywan-mcp/mcp_stdio.py"],
-      "env": { "MUAPI_API_KEY": "${MUAPI_API_KEY}" }
-    },
     "chimera-cast": {
       "command": "python3",
-      "args": ["/absolute/path/to/Chimera/tools/cast_mcp.py"]
+      "args": [
+        "/absolute/path/to/Chimera/tools/cast_mcp.py"
+      ]
     }
   }
 }

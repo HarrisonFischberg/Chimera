@@ -1,3 +1,4 @@
+import {workshop} from './workshop-test.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {gzipSync,gunzipSync} from 'node:zlib'
@@ -5,6 +6,7 @@ import {readFile} from 'node:fs/promises'
 const base=process.env.BASE_URL||'http://127.0.0.1:8743'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--disable-audio-output',...(process.env.SWIFT?['--enable-unsafe-swiftshader','--use-angle=swiftshader']:[])]})
 try{
+ await workshop(browser)
  const page=await browser.newPage({viewport:{width:390,height:844}})
  const errors=[]
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))})
@@ -30,7 +32,13 @@ try{
  if(process.env.SHOT)await page.screenshot({path:process.env.SHOT})
  for(const mode of process.env.LONG?['fast']:process.env.FULL?['fast','full','classic']:['fast','classic']){
   if(mode==='classic')await page.click('#classic')
-  else await page.selectOption('#quality',mode)
+  else if(mode==='full'&&process.env.GLB){
+   await page.click('#chooseCast')
+   await page.click('#discoverBox summary')
+   await page.click('#deerGlb')
+   await page.waitForSelector('#panel',{state:'hidden'})
+   assert.equal(await page.inputValue('#quality'),'full')
+  }else await page.selectOption('#quality',mode)
   const start=Date.now()
   await page.click('#create')
   await page.waitForFunction(()=>document.querySelector('#cinema').hidden===false&&document.querySelector('#film').src.startsWith('blob:')&&document.querySelector('#film').readyState>=1||document.querySelector('#panel[open] #panelTitle')?.textContent.includes('ready'),null,{timeout:300000})

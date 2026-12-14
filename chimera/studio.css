@@ -379,3 +379,12 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 .face37{background-position:50% 100.00000%}
 .face38{background-position:75% 100.00000%}
 .face39{background-position:100% 100.00000%}
+
+.detailPhoto{width:96px;border-radius:12px;float:right;margin-left:12px}
+.starPhoto{object-fit:cover;object-position:center top}
+.portrait.initials{display:grid;place-items:center;background:#303844;font-style:normal}
+#vidForm textarea,#vidForm input:not([type=checkbox]),#vidForm select,#discoverBox input,#discoverBox select{width:100%;min-width:0;max-width:100%}
+#vidForm textarea{background:#15171c;color:inherit;border:1px solid #494d56;border-radius:10px;padding:10px;font:inherit}
+#vidForm label,#vidStatus,#discoverBox{min-width:0;overflow-wrap:anywhere}
+#vidForm input[type=checkbox]{width:auto;height:auto}
+#vidStatus a{color:var(--mint)}

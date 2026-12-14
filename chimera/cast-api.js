@@ -18,7 +18,7 @@ export async function searchModels(query,{page=1}={}){
   const data=await json('https://api.sketchfab.com/v3/search?type=models&downloadable=true'+
    '&q='+encodeURIComponent(query)+'&page_size=24&page='+page);
   return (data.results||[]).map(m=>({title:m.name,url:'https://sketchfab.com/3d-models/'+m.uid,
-   source:'Sketchfab',detail:(m.license?.label||'Creative Commons')+' · '+(m.viewCount??0)+' views'}));
+   uid:m.uid,source:'Sketchfab',detail:(m.license?.label||'Creative Commons')+' · '+(m.viewCount??0)+' views'}));
  }catch{return [searchModelsLink(query)]}
 }
 export function searchModelsLink(q){return {title:'Search Sketchfab for “'+q+'”',url:'https://sketchfab.com/search?q='+encodeURIComponent(q)+'&downloadable=true',source:'Sketchfab',detail:'Open in a new tab'}}
@@ -44,7 +44,7 @@ export const voiceStarterPacks=[
 
 // --- Reference information --------------------------------------------------
 export async function wikiSummary(title){
- const data=await json('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title));
+ const data=await json('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title),{signal:AbortSignal.timeout(3500)});
  return {title:data.title,extract:data.extract,url:data.content_urls?.desktop?.page,portrait:data.thumbnail?.source||null};
 }
 export async function wikiPortrait(title){
@@ -105,24 +105,7 @@ export async function elevenSpeak(voiceId,text){
  return r.blob();
 }
 
-// --- HappyWan video bridge (Anil-matcha/happywan-mcp HTTP mode) ---------------
-// Run locally: git clone https://github.com/Anil-matcha/happywan-mcp && pip install -r requirements.txt &&
-// MUAPI_API_KEY=... python mcp_server.py  → http://localhost:8000. Docs: docs/CELEBRITY-CAST.md.
-const bridgeUrl=()=>{try{return localStorage.getItem('chimera-happywan-url')||'http://localhost:8000'}catch{return 'http://localhost:8000'}};
-export function setBridgeUrl(url){try{localStorage.setItem('chimera-happywan-url',url.trim())}catch{}}
-export async function happywanCall(tool,args){
- const r=await fetch(bridgeUrl()+'/mcp/tools/'+encodeURIComponent(tool)+'/call',{method:'POST',
-  headers:{'Content-Type':'application/json'},body:JSON.stringify({arguments:args})});
- if(!r.ok)throw Error('The HappyWan bridge answered '+r.status+'. Is mcp_server.py running?');
- return r.json();
-}
-export async function happywanResult(requestId){
- const r=await fetch(bridgeUrl()+'/mcp/predictions/'+encodeURIComponent(requestId));
- if(!r.ok)throw Error('Could not read the prediction status.');
- return r.json();
-}
-// Host any local file (.wav/.mp3/images/…) so HappyWan can fetch it: MuAPI inputs must be public URLs.
-// Litterbox keeps files 72 hours; no permanent fallback.
+// Optional, explicit public sharing. Never used for local generation.
 export async function hostFile(file){
  const form=new FormData();
  form.append('reqtype','fileupload');form.append('time','72h');form.append('fileToUpload',file);
@@ -134,33 +117,11 @@ export async function hostFile(file){
  throw Error('The anonymous file host rejected the upload. Try a smaller file or paste a URL instead.');
 }
 
-// Submit a singing clip. images_list carries likeness references, audios_list carries the rendered song stem.
-export async function submitSingingVideo({prompt,imageUrls=[],audioUrls=[],duration=10,resolution='720p',aspectRatio='16:9'}){
- const out=await happywanCall('happywan_reference_to_video',{prompt,duration,resolution,aspect_ratio:aspectRatio,audio:true,
-  images_list:imageUrls.slice(0,10),audios_list:audioUrls.slice(0,5)});
- return out;
-}
 const local='http://127.0.0.1:8188';
-export function videoBackend(){
- try{return localStorage.getItem('chimera-video')==='muapi'?'muapi':'comfyui'}catch{return 'comfyui'}
-}
-export function setVideoBackend(value){
- try{localStorage.setItem('chimera-video',value)}catch{}
-}
 const result=(requestId,status,videoUrl=null)=>{
  if(!requestId)throw Error('Missing video job ID.');
  return {requestId,status,videoUrl};
 };
-function cloud(data,id){
- const body=data.result||data;
- const status=String(data.status||body.status||'queued').toLowerCase();
- if(['failed','error','cancelled','canceled'].includes(status))throw Error('Cloud render failed.');
- const output=body.outputs?.[0]||body.output;
- const url=body.video_url||body.output_url||output?.url||output?.video_url||output;
- if(typeof url==='string'&&/^https:\/\//i.test(url))return result(id,'completed',url);
- if(['completed','done','succeeded'].includes(status))throw Error('No HTTPS video returned.');
- return result(id,status);
-}
 async function upload(file){
  const form=new FormData();
  const ext=file.name.split('.').pop().toLowerCase();
@@ -168,13 +129,7 @@ async function upload(file){
  form.append('image',file,crypto.randomUUID()+'.'+ext);
  return (await json(local+'/upload/image',{method:'POST',body:form})).name;
 }
-export async function submitVideo(backend,{prompt,image,file,audioUrl,duration,aspectRatio,resolution}){
- if(backend==='muapi'){
-  const imageUrls=image?[await hostFile(image)]:[];
-  const audioUrls=file?[await hostFile(file)]:audioUrl?[audioUrl]:[];
-  const data=await submitSingingVideo({prompt,imageUrls,audioUrls,duration,resolution,aspectRatio});
-  return cloud(data,data.request_id||data.id);
- }
+export async function submitVideo({prompt,image,file,audioUrl,duration,aspectRatio,resolution}){
  try{await json(local+'/system_stats',{signal:AbortSignal.timeout(8000)})}
  catch{throw Error('Cannot reach ComfyUI. Check the private tunnel on this Mac and allow local network access.')}
  const graph=await json(new URL('./comfyui-workflow.json',import.meta.url));
@@ -203,8 +158,8 @@ export async function submitVideo(backend,{prompt,image,file,audioUrl,duration,a
  const data=await json(local+'/prompt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:graph})});
  return result(data.prompt_id,'queued');
 }
-export async function pollVideo(backend,id){
- if(backend==='muapi')return cloud(await happywanResult(id),id);
+export async function pollVideo(id){
+
  const job=(await json(local+'/history/'+encodeURIComponent(id)))[id];
  if(!job)return result(id,'rendering');
  if(job.status?.status_str==='error')throw Error('Wan failed. Check ComfyUI history for details.');
@@ -215,4 +170,42 @@ export async function pollVideo(backend,id){
  }
  const {filename,subfolder='',type='output'}=file;
  return result(id,'completed',local+'/view?'+new URLSearchParams({filename,subfolder,type}));
+}
+
+// Public CC0 fixture and user-authorized Sketchfab downloads. Never cache a token or signed URL.
+export async function loadModel(id,token){
+ const deer=id==='deer';
+ if(!deer&&!/^[0-9a-f]{32}$/i.test(id))throw Error('Invalid Sketchfab model ID.');
+ const db=await new Promise(resolve=>{
+  const req=indexedDB.open('chimera-models',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('glb');
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=req.onblocked=()=>resolve(null);
+ }).catch(()=>null);
+ try{
+  const key='v1:'+id;
+  const cached=db&&await new Promise(resolve=>{
+   const req=db.transaction('glb').objectStore('glb').get(key);
+   req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null);
+  });
+  if(cached)return cached;
+  let url='./cast/deer.glb';
+  if(!deer){
+   if(!token)throw Error('Enter your Sketchfab token, or choose a local GLB.');
+   const data=await json('https://api.sketchfab.com/v3/models/'+id+'/download',{
+    headers:{Authorization:'Token '+token},redirect:'error'});
+   url=data.glb?.url;
+   if(!url||new URL(url).protocol!=='https:')throw Error('No GLB available. Download and convert the glTF first.');
+  }
+  const r=await fetch(url,{credentials:'omit'});
+  if(!r.ok||Number(r.headers.get('content-length'))>33554432)throw Error('Download failed or exceeds 32 MiB.');
+  const bytes=validateModel(await r.arrayBuffer());
+  if(db)try{db.transaction('glb','readwrite').objectStore('glb').put(bytes,key)}catch{}
+  return bytes;
+ }finally{db?.close()}
+}
+export function validateModel(bytes){
+ if(bytes.byteLength<20||bytes.byteLength>33554432||new DataView(bytes).getUint32(0)!==0x676c5446)
+  throw Error('Choose a self-contained GLB up to 32 MiB.');
+ return bytes;
 }

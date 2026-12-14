@@ -1,6 +1,6 @@
 import {cast} from './performers.js?v=21';
-import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=3';
-import * as castApi from './cast-api.js?v=3';
+import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=4';
+import * as castApi from './cast-api.js?v=4';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
@@ -66,7 +66,7 @@ async function job(type,params,title){
  const levels=type==='film'?volumes():null;
  const step=busy?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  $('progress').value=step[0];
- const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=20':'fast-film.js?v=20'):'film.js?v=20'):'render.js?v=21',{type:'module'});
+ const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=22':'fast-film.js?v=20'):'film.js?v=20'):'render.js?v=21',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
   pending={cancel:()=>finish(resolve,null)};
@@ -280,6 +280,7 @@ function swap(){
 }
 $('#swap').onclick=swap;
 const names=Object.keys(cast);
+let glb=null;
 let actor='Deer',sampleWorker,sampleNode;
 function stopSample(){
  sampleWorker?.terminate();sampleWorker=null;
@@ -287,6 +288,7 @@ function stopSample(){
  $('#audition').textContent='Hear voice';
 }
 function showActor(name){
+ glb=null;$('#quality').disabled=false;
  actor=name;celebrityVoice=null;
  $('#chooseCast b').textContent=name;
  $('#chooseCast small').textContent=cast[name][0];
@@ -294,6 +296,7 @@ function showActor(name){
 }
 // Mirror a celebrity into the performer slot: portrait, name and timbre.
 function showSinger(name){
+ glb=null;$('#quality').disabled=false;
  const s=celebrityCast[name];if(!s)return;
  $('#chooseCast b').textContent=name;
  $('#chooseCast small').textContent=s.voice[0];
@@ -312,9 +315,10 @@ $('#models').onclick=()=>style3d(true);
 $('#chooseCast').onclick=()=>{
  stopSample();auditionOverride=null;
  const cards=names.map((name,i)=>'<button data-name="'+name+'" aria-pressed="'+(name===actor)+'"><i class="portrait face'+i+'"></i><b>'+name+'</b><small>'+cast[name][0]+'</small></button>');
- modal('Choose a performer','<h3>Animals</h3><div class="castGrid">'+cards.join('')+'</div><h3>Celebrities</h3><div class="castGrid">'+Object.keys(celebrityCast).map(starCard).join('')+'</div>'+discoverBlock());
+ modal('Choose a performer','<button id="wanWorkshop" class="primary">Create a Wan clip · '+safe(actor)+'</button><h3>Animals</h3><div class="castGrid">'+cards.join('')+'</div><h3>Celebrities</h3><div class="castGrid">'+Object.keys(celebrityCast).filter(n=>n!=='Luna Moth').map(starCard).join('')+'</div><h3>Guest performer</h3><div class="list">'+starCard('Luna Moth')+'</div>'+discoverBlock());
  all('.castGrid [data-name]').forEach(b=>b.onclick=()=>{showActor(b.dataset.name);dismiss();$('#chooseCast').focus()});
  all('[data-star]').forEach(b=>b.onclick=()=>celebrityDetail(b.dataset.star));
+ $('#wanWorkshop').onclick=()=>movieWorkshop(actor);
  bindDiscover();
  panel.scrollTop=0;
 };
@@ -327,42 +331,61 @@ const initialsOf=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(
 function starCard(name){
  const s=celebrityCast[name];
  const url=s.photo?'cast/celebrities/'+s.photo+'.jpg':null;
- const face=url
-  ?'<i class="portrait face0" style="background-image:url(\''+url+'\');background-size:cover;background-position:center top"></i>'
-  :'<i class="portrait face0" style="background:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700">'+initialsOf(name)+'</i>';
+ const face=url?'<img alt="" class="portrait starPhoto" src="'+url+'">':'<i class="portrait initials">'+initialsOf(name)+'</i>';
  return '<button data-star="'+name+'">'+face+'<b>'+name+'</b><small>'+s.voice[0]+'</small></button>';
 }
 // Live discovery of new characters and voices, shared by the picker.
 function discoverBlock(){
- return '<details id="discoverBox"><summary>Find new cast &amp; voices</summary>'+
+ return '<details id="discoverBox"><summary>3D models &amp; voices</summary>'+
+  '<p>Full motion uses the selected animal’s voice. Choose a model you have permission to use.</p>'+
+  '<button id="deerGlb">Load deer · Quaternius · CC0 · Poly Pizza</button>'+
+  '<label>Your GLB<input id="localGlb" type="file" accept=".glb"></label>'+
+  '<label>Sketchfab API token for downloads<input id="sketchToken" type="password" autocomplete="off"></label><p id="modelStatus" role="status"></p>'+
   '<form id="discoverForm"><label>Find<input id="discQ" placeholder="e.g. singing robot, Elvis bust, voice clone"></label>'+
   '<label>Type<select id="discKind"><option value="3d">3D models (Sketchfab)</option><option value="voice">Voices &amp; clones (Hugging Face)</option><option value="avatar">Stylized avatars (Ready Player Me)</option><option value="character">Anime characters (VRoid Hub)</option></select></label>'+
   '<button class="primary" type="submit">Search</button></form><div id="discResults"></div></details>';
 }
 function bindDiscover(){
  const form=$('#discoverForm');if(!form)return;
+ const load=async(id,label,file)=>{
+  const status=$('#modelStatus');
+  status.textContent='Loading model…';
+  try{
+   if(file?.size>33554432)throw Error('Maximum file size is 32 MiB.');
+   const model=file?castApi.validateModel(await file.arrayBuffer()):await castApi.loadModel(id,$('#sketchToken').value.trim());
+   if(!form.isConnected)return;
+   showActor(id==='deer'?'Deer':actor);
+   glb=model;
+   $('#quality').value='full';$('#quality').disabled=true;
+   $('#chooseCast b').textContent=label.slice(0,24);
+   dismiss();toast('3D model loaded · Full motion');
+  }catch(err){status.textContent=err.message;status.scrollIntoView()}
+ };
+ $('#deerGlb').onclick=()=>load('deer','Deer · GLB');
+ $('#localGlb').onchange=e=>{const f=e.target.files[0];if(f)load('',f.name,f)};
  form.onsubmit=async e=>{
   e.preventDefault();
   const box=$('#discResults');box.innerHTML='<p>Searching…</p>';
   try{
    const rows=await castApi.discover($('#discKind').value,$('#discQ').value);
-   box.innerHTML='<div class="list">'+rows.map(r=>'<a href="'+r.url+'" target="_blank" rel="noopener"><b>'+r.title+'</b><small>'+r.source+' · '+r.detail+'</small></a>').join('')+'</div>';
-  }catch(err){box.innerHTML='<p>'+err.message+'</p>';}
+   box.innerHTML='<div class="list">'+rows.map((r,i)=>'<a href="'+safe(r.url)+'" target="_blank" rel="noopener"><b>'+safe(r.title)+'</b><small>'+safe(r.source)+' · '+safe(r.detail)+'</small></a>'+(r.uid?'<button data-load="'+i+'">Load GLB</button>':'')).join('')+'</div>';
+   box.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const r=rows[b.dataset.load];load(r.uid,r.title)});
+  }catch(err){box.textContent=err.message;}
  };
 }
 async function celebrityDetail(name){
  const s=celebrityCast[name];
  let portrait=s.photo?'cast/celebrities/'+s.photo+'.jpg':'';
- if(!portrait)try{portrait=await castApi.wikiPortrait(s.wiki||name)||''}catch{}
+ if(!portrait&&!s.original)try{portrait=await castApi.wikiPortrait(s.wiki||name)||''}catch{}
  modal('Celebrity · '+name,
-  (portrait?'<img src="'+portrait+'" alt="" style="width:96px;border-radius:12px;float:right;margin-left:12px">':'')+
+  (portrait?'<img src="'+safe(portrait)+'" alt="" class="detailPhoto">':'')+
   '<p>'+s.video+'</p><div class="list">'+
   '<button id="hearStar">Hear the impression</button>'+
   (realVoiceUrl(name)?'<button id="realVoice">Hear their REAL voice</button>':'')+
   '<button id="singSong" class="primary">Sing my song in this voice</button>'+
-  '<button id="exactVoice">Their exact voice (Hugging Face / ElevenLabs)</button>'+
+  '<button id="exactVoice">Explore community voice models</button>'+
   (s.model3d?.sketchfab?'<a href="https://sketchfab.com/search?q='+encodeURIComponent(s.model3d.sketchfab)+'&downloadable=true" target="_blank" rel="noopener"><b>Find a free 3D model</b><small>Sketchfab · '+(s.model3d.sketchfab)+'</small></a>':'')+
-  '<button id="makeVid">Make a singing video (HappyWan)</button>'+
+  '<button id="makeVid">Create a Wan clip</button>'+
   '</div>');
  $('#hearStar').onclick=()=>{auditionOverride=name;if(sampleWorker||sampleNode)stopSample();$('#audition').click()};
  const realBtn=$('#realVoice');
@@ -378,13 +401,13 @@ async function celebrityDetail(name){
  $('#makeVid').onclick=()=>movieWorkshop(name);
 }
 // Exact-voice sources: verified Hugging Face checkpoints/spaces per celebrity plus optional
-// ElevenLabs playback with the user's own key. Singing clips still route through HappyWan.
+// ElevenLabs playback with the user's own key. Video uses ComfyUI.
 function voiceProviders(name){
  const s=celebrityCast[name];
- modal('Exact voice · '+name,
+ modal('Voice sources · '+name,
   '<p><b>Free:</b> the links below open Hugging Face\'s community RVC/XTTS voices for this celebrity — no keys needed. The ElevenLabs fields are an optional extra: paste a free-tier key and voice id to hear them speak inside the app.</p>'+
   '<div class="list">'+voiceSources(name).map(v=>'<a href="'+v.url+'" target="_blank" rel="noopener"><b>'+v.title+'</b><small>'+v.url.replace(/^https?:\/\//,'')+'</small></a>').join('')+'</div>'+
-  '<form id="elForm"><label>ElevenLabs API key<input id="elKey" type="password" placeholder="Paste to enable instant playback" value="'+(castApi.elevenKey()||'')+'"></label>'+
+  '<form id="elForm"><label>ElevenLabs API key<input id="elKey" type="password" placeholder="Paste to enable instant playback" value="'+safe(castApi.elevenKey()||'')+'"></label>'+
   '<label>Voice id<input id="elId" placeholder="From the ElevenLabs Voice Library for this celebrity"></label>'+
   '<button class="primary" type="submit">Speak: “'+(s.phrase||name)+'”</button></form><div id="elStatus"></div>');
  $('#elForm').onsubmit=async e=>{
@@ -397,77 +420,64 @@ function voiceProviders(name){
    const audio=new Audio(URL.createObjectURL(blob));audio.play().catch(()=>{});
    box.innerHTML='<p>Sample ready — it should be playing. <a href="#" id="elReplay">Play again</a></p>';
    $('#elReplay').onclick=e=>{e.preventDefault();audio.play()};
-  }catch(err){box.innerHTML='<p>'+err.message+'</p>';}
+  }catch(err){box.textContent=err.message;}
  };
 }
-// Pull reference context for the character and the song so HappyWan can stage
-// something like “Donald Trump performing Chop Suey!” instead of a generic clip.
-async function referenceContext(name,title,artist){
- const facts=[];
- const seen=new Set();
- for(const q of [celebrityCast[name]?.wiki||name,artist,title]){
-  if(!q)continue;
-  const k=String(q).toLowerCase();
-  if(seen.has(k))continue;seen.add(k);
-  try{const w=await castApi.wikiSummary(q);if(w?.extract)facts.push(w.extract.slice(0,320))}catch{}
- }
- return facts;
-}
-async function movieWorkshop(name){
- const s=celebrityCast[name];
- const song=(track&&track.a)||(selection&&selection.a)||{};
- modal('HappyWan music video · '+name,
-  '<p>Voice: '+s.voice[0]+'. Generated by the local happywan-mcp bridge. The character\'s likeness and Wikipedia context for you and the song are attached automatically, so the clip matches both of them. Add a public URL to your rendered song as the audio reference when you have one.</p>'+
-  '<form id="vidForm"><label>Song<input id="vtitle" value="'+safe(song.title||'')+'" placeholder="Song title"></label>'+
-  '<label>Artist<input id="vertist" value="'+safe(song.artist||'')+'" placeholder="Original artist"></label>'+
-  '<label>Background (optional)<input id="vbg" placeholder="e.g. a mosh pit made of marshmallows"></label>'+
-  '<label>Song audio URL (any .wav/.mp3 link)<input id="vaudio" placeholder="https://…/song.wav — optional"></label>'+
-  '<label>…or pick a local audio file from your desktop<input id="vfile" type="file" accept=".wav,.mp3,audio/*"><small>WAV or MP3; uploads automatically, link lives 72 hours.</small></label>'+
-  '<label>Your own reference photo (optional)<input id="vimg" type="file" accept="image/*"><small>Overrides the Wikipedia likeness when present.</small></label>'+
-  '<label><select id="vdur"><option>5</option><option selected>10</option><option>20</option><option>45</option></select> seconds · '+
-  '<select id="vres"><option selected>720p</option><option>480p</option><option>1080p</option></select> · '+
-  '<select id="var"><option selected>16:9</option><option>9:16</option><option>1:1</option></select></label>'+
-  '<button class="primary" type="submit">Generate clip</button></form><div id="vidStatus"></div>');
- $('#vidForm').onsubmit=async e=>{
+function movieWorkshop(name){
+ const s=celebrityCast[name],needsPhoto=s&&!s.original;
+ const song=selection?.a||track?.a||{};
+ const canMix=track&&track.a.id===song.id&&buffers[0];
+ modal('Wan · Music video',
+  '<p>ComfyUI on this Mac’s private tunnel · RunPod compute is billed hourly. The song becomes the soundtrack. Mouth movement is approximate.</p>'+
+  '<form id="vidForm"><label>Scene<textarea required id="vprompt" rows="3"></textarea></label>'+
+  '<label>Song<input id="vtitle" value="'+safe(song.title||'')+'"></label>'+
+  '<label>Artist<input id="vertist" value="'+safe(song.artist||'')+'"></label>'+
+  '<label>Reference photo '+(needsPhoto?'(required)':'(optional)')+'<input id="vimg" type="file" accept=".png,.jpg,.jpeg,.webp" '+(needsPhoto?'required':'')+'></label>'+
+  '<label>Soundtrack<input id="vfile" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a"></label>'+
+  '<label>Or use a Litterbox audio URL<input type="url" id="vaudio" placeholder="https://litter.catbox.moe/…"></label>'+
+  (canMix?'<label><input type="checkbox" id="vmix" checked> Use current mix if no audio selected</label>':'')+
+  '<label><input id="vwiki" type="checkbox" checked> Look up song context on Wikipedia</label>'+
+  '<label>Length<select id="vdur"><option value="2">2 seconds</option><option value="5">5 seconds</option></select></label>'+
+  '<label>Resolution<select id="vres"><option>480p</option><option>720p</option></select></label>'+
+  '<label>Frame<select id="var"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>'+
+  '<button class="primary">Generate clip</button></form><p role="status" id="vidStatus"></p>');
+ $('#vprompt').value=needsPhoto?'The subject in my uploaded photo singing on a warmly lit stage.':
+  singingPrompt(name,{background:s?'':'sunlit forest'});
+ const form=$('#vidForm'),box=$('#vidStatus');
+ form.onsubmit=async e=>{
   e.preventDefault();
-  const box=$('#vidStatus');box.innerHTML='<p>Gathering reference context…</p>';
+  const button=form.querySelector('button');
+  button.disabled=true;
   try{
    const title=$('#vtitle').value.trim(),artist=$('#vertist').value.trim();
-   const facts=await referenceContext(name,title,artist);
-   if(facts.length)box.innerHTML='<p>Reference context attached ('+facts.length+' sources). Submitting to the HappyWan bridge…</p>';
-   else box.innerHTML='<p>Submitting to the HappyWan bridge…</p>';
-   const ownImg=$('#vimg').files[0];
-   let images=[];
-   if(ownImg){box.innerHTML='<p>Uploading your reference photo…</p>';images=[await castApi.hostFile(ownImg)]}
-   else{const portrait=s.wiki?await castApi.wikiPortrait(s.wiki).catch(()=>null):null;images=[portrait].filter(Boolean)}
-   let audio=[$('#vaudio').value.trim()].filter(Boolean);
-   const file=$('#vfile').files[0];
-   if(file&&!audio.length){
-    box.innerHTML='<p>Uploading '+safe(file.name)+' to the temporary host…</p>';
-    audio=[await castApi.hostFile(file)];
-    box.innerHTML='<p>Uploaded. Submitting to the HappyWan bridge…</p>';
+   const duration=Number($('#vdur').value);
+   const args={duration,aspectRatio:$('#var').value,resolution:$('#vres').value,
+    prompt:$('#vprompt').value.trim(),file:$('#vfile').files[0],image:$('#vimg').files[0],audioUrl:$('#vaudio').value.trim()};
+   if(!args.file&&!args.audioUrl&&$('#vmix')?.checked)args.file=new File([wave(...volumes(),duration)],'mix.wav');
+   if(title)args.prompt+=' Music: '+title+' '+artist+'.';
+   if(title&&$('#vwiki').checked){
+    box.textContent='Looking up song context…';
+    const wiki=await castApi.wikiSummary(title).catch(()=>null);
+    if(wiki?.extract)args.prompt+=' '+wiki.extract.slice(0,200);
    }
-   const songLine=title?' The song is “'+title+'”'+(artist?' by '+artist:'')+'. Stage the performance to match that song\'s genre, era and energy — the character performs it as their own cover.':'';
-   const prompt=singingPrompt(name,{background:$('#vbg').value})+songLine+(facts.length?' Reference facts about the performer and the music: '+facts.join(' '):'');
-   const out=await castApi.submitSingingVideo({prompt,imageUrls:images,audioUrls:audio,
-    duration:Number($('#vdur').value),resolution:$('#vres').value,aspectRatio:$('#var').value});
-   const id=out.request_id||out.id;
-   if(!id)throw Error('The bridge did not return a request id.');
-   box.innerHTML='<p>Rendering… <small>'+id+'</small></p>';
-   let done=false,tries=0;
-   while(!done&&tries++<150){
-    await new Promise(r=>setTimeout(r,4000));
-    const st=await castApi.happywanResult(id);
-    const state=(st.status||st.state||'').toLowerCase();
-    if(state==='completed'||state==='succeeded'||st.output_url||st.result?.video_url){
-     done=true;
-     const url=st.output_url||st.video_url||st.result?.video_url;
-     box.innerHTML='<p>Your clip is ready.</p><div class="list"><a href="'+url+'" target="_blank" rel="noopener"><b>Download the video</b><small>'+resolutionNote()+'</small></a></div>';
-    }else if(state==='failed'||state==='error'){done=true;box.innerHTML='<p>The generator reported a failure. Try again or check the bridge log.</p>';}
+   if(!form.isConnected)return;
+   box.textContent='Sending to ComfyUI…';
+   let job=await castApi.submitVideo(args);
+   const deadline=Date.now()+3600000;
+   while(!job.videoUrl){
+    if(Date.now()>deadline)throw Error('Check the ComfyUI queue for job '+job.requestId);
+    box.textContent='Wan · '+job.status+' · '+job.requestId;
+    await new Promise(r=>setTimeout(r,2500));
+    if(!form.isConnected)return;
+    job=await castApi.pollVideo(job.requestId);
    }
-  }catch(err){box.innerHTML='<p>'+err.message+'</p>';}
+   const link=document.createElement('a');
+   link.href=job.videoUrl;link.target='_blank';link.rel='noopener';link.textContent='Open MP4';
+   box.replaceChildren('Clip ready · ',link);
+   link.focus();
+  }catch(err){box.textContent=err.message}
+  finally{button.disabled=false}
  };
- function resolutionNote(){return 'HappyWan reference-to-video'}
  panel.scrollTop=0;
 }
 $('#audition').onclick=async()=>{
@@ -545,7 +555,7 @@ async function movie(){
   const frames=buffers[0].length;
   const {hz,scene,lines,bpm,performer}=track,title=summarize(track)+(performer?' · '+performer:'');
   const location=$('#location').value,quality=$('#quality').value;
-  const result=await job('film',{frames,hz,scene,lines,bpm,title,artist:track.a.artist,performer,location,quality},'Generating your music video');
+  const result=await job('film',{frames,hz,scene,lines,bpm,title,artist:track.a.artist,performer,location,quality,glb:performer?glb:null},'Generating your music video');
   if(!result)return;
   publish(result,title,track.a.id===track.b.id?track.a.artist:track.a.artist+' × '+track.b.artist,frames/hz);
   dismiss();
@@ -836,8 +846,8 @@ function selectSong(side,title='',artist='',error=''){
 $('#pickA').onclick=()=>picker('A');
 $('#pickB').onclick=()=>picker('B');
 // Chunked PCM export keeps the temporary encoder buffer small on phones.
-function wave(v,b){
- const frames=buffers[0].length,hz=buffers[0].sampleRate;
+function wave(v,b,seconds=Infinity){
+ const hz=buffers[0].sampleRate,frames=Math.min(buffers[0].length,seconds*hz);
  const head=new DataView(new ArrayBuffer(44)),size=frames*6;
  const str=(at,t)=>{for(let i=0;i<t.length;i++)head.setUint8(at+i,t.charCodeAt(i))};
  str(0,'RIFF');head.setUint32(4,size+36,true);str(8,'WAVEfmt ');
