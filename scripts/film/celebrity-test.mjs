@@ -1,8 +1,8 @@
 // Headless check of the Trump celebrity path: real voice button, sing-my-song arming,
 // toolbar portrait swap and a full local render labelled with the celebrity.
 import {chromium} from 'playwright'
-const base='http://127.0.0.1:8743'
-const browser=await chromium.launch({args:['--disable-audio-output','--enable-unsafe-swiftshader','--use-angle=swiftshader','--autoplay-policy=no-user-gesture-required']})
+const base=process.env.BASE_URL||'http://127.0.0.1:8743'
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--disable-audio-output','--enable-unsafe-swiftshader','--use-angle=swiftshader','--autoplay-policy=no-user-gesture-required']})
 try{
  const page=await browser.newPage({viewport:{width:1380,height:900}})
  const errors=[]
