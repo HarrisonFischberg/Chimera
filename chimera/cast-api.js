@@ -121,6 +121,23 @@ export async function happywanResult(requestId){
  if(!r.ok)throw Error('Could not read the prediction status.');
  return r.json();
 }
+// Host any local audio (.wav/.mp3/…) so HappyWan can fetch it: MuAPI inputs must be public URLs.
+// Litterbox keeps files 72 hours; permanent Catbox is the fallback. Both allow browser CORS uploads.
+export async function hostAudio(file){
+ const form=new FormData();
+ form.append('reqtype','fileupload');form.append('time','72h');form.append('fileToUpload',file);
+ try{
+  const r=await fetch('https://litterbox.catbox.moe/resources/internals/api.php',{method:'POST',body:form});
+  const t=(await r.text()).trim();
+  if(r.ok&&/^https:\/\//.test(t))return t;
+ }catch{}
+ const form2=new FormData();form2.append('reqtype','fileupload');form2.append('fileToUpload',file);
+ const r2=await fetch('https://catbox.moe/user/api.php',{method:'POST',body:form2});
+ const t2=(await r2.text()).trim();
+ if(r2.ok&&/^https:\/\//.test(t2))return t2;
+ throw Error('The anonymous file host rejected the upload. Try a smaller file or paste a URL instead.');
+}
+
 // Submit a singing clip. images_list carries likeness references, audios_list carries the rendered song stem.
 export async function submitSingingVideo({prompt,imageUrls=[],audioUrls=[],duration=10,resolution='720p',aspectRatio='16:9'}){
  const out=await happywanCall('happywan_reference_to_video',{prompt,duration,resolution,aspect_ratio:aspectRatio,audio:true,
