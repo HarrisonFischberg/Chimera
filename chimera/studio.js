@@ -287,10 +287,19 @@ function stopSample(){
  $('#audition').textContent='Hear voice';
 }
 function showActor(name){
- actor=name;
+ actor=name;celebrityVoice=null;
  $('#chooseCast b').textContent=name;
  $('#chooseCast small').textContent=cast[name][0];
- $('#chooseCast i').className='portrait face'+names.indexOf(name);
+ const i=$('#chooseCast i');i.className='portrait face'+names.indexOf(name);i.style.cssText='';
+}
+// Mirror a celebrity into the performer slot: portrait, name and timbre.
+function showSinger(name){
+ const s=celebrityCast[name];if(!s)return;
+ $('#chooseCast b').textContent=name;
+ $('#chooseCast small').textContent=s.voice[0];
+ const i=$('#chooseCast i'),url=s.photo?'cast/celebrities/'+s.photo+'.jpg':null;
+ if(url){i.className='portrait face0';i.style.cssText="background-image:url('"+url+"');background-size:cover;background-position:center top"}
+ else{i.className='portrait face'+(Math.max(0,names.indexOf(actor)));i.style.cssText=''}
 }
 function style3d(active){
  stopSample();
@@ -364,7 +373,7 @@ async function celebrityDetail(name){
   realBtn.dataset.playing='1';realBtn.textContent='Stop the real voice';realBtn._audio=a;
   a.onended=()=>{delete realBtn.dataset.playing;realBtn.textContent='Hear their REAL voice'};
  };
- $('#singSong').onclick=()=>{celebrityVoice=name;dismiss();toast(name+' will sing your next render. Press Create.');$('#create').focus()};
+ $('#singSong').onclick=()=>{celebrityVoice=name;showSinger(name);dismiss();toast('★ '+name+' will sing your next render. Press Create.');$('#create').focus()};
  $('#exactVoice').onclick=()=>voiceProviders(name);
  $('#makeVid').onclick=()=>movieWorkshop(name);
 }
