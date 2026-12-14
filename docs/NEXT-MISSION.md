@@ -2,6 +2,16 @@
 
 You are continuing work on **Chimera** (HarrisonFischberg/Chimera, branch `bionic/celebrity-cast-engine`). Much is already done; do not redo it.
 
+## The north-star user flow (everything below serves this)
+
+1. The user pastes a **YouTube link** into Chimera.
+2. It becomes an **MP3** (yt-dlp), then **StemDeck splits it into tracks**: vocals, drums, bass, guitar, piano, other.
+3. The user **selects a celebrity** (Trump, Elvis, Shrek…). Their **exact voice model sings the actual song**: the vocal stem is converted with that celebrity's RVC checkpoint so every lyric comes out in their timbre — full vocals and everything, not lip-sync references.
+4. The converted vocal + all other stems are **remixed into one complete song** in the celebrity's voice (ffmpeg/mediabunny on the server; this mix is also downloadable as audio from Chimera).
+5. **Wan builds a music video around it**: multiple generated clips with different camera shots/staging (wide stage shot, close-up performance, crazy background per the song's context from Wikipedia), stitched into one MP4 with the celebrity-voiced full mix as its soundtrack.
+
+The end state: link in → finished music video out, in a handful of clicks, at zero ongoing cost to Harrison.
+
 ## Already complete — verify, don't rebuild
 - Celebrity cast engine: 20 voice profiles, bundled portraits (`chimera/cast/celebrities/`), bundled REAL recorded voices (`chimera/cast/voices/`, "Hear their REAL voice"), uncensored lyrics (`chimera/slang.js`).
 - Shared registry: `tools/cast_mcp.py` loads characters straight from `chimera/casting.js`; keep the literal valid JSON.
@@ -15,27 +25,22 @@ cd scripts/film && npm ci
 node celebrity-test.mjs && node workshop-test.mjs && npm run test:cast
 ```
 
-## Your jobs, in order
+## Your jobs, in order (each one moves the north-star flow forward)
 
-**1. StemDeck: YouTube → stems (see `skills/youtube-stem-video/SKILL.md`).**
-Deploy StemDeck on the RunNode/RunPod box: `docker run -d --name stemdeck -p 7860:7860 -v stemdeck-data:/data --runtime=nvidia ghcr.io/stemdeckapp/stemdeck:latest` (CPU fallback without `--runtime`). Verify `/api/health`. Then wire a `stemdeck` provider into the app so "Make a singing video" / the Wan clip flow accepts a YouTube URL directly: POST `{"url":…,"stems":["vocals","drums","bass"]}` to `/api/jobs`, poll via SSE (`/api/jobs/{id}/events`), and submit the vocals stem (+ backing mix) as the audio reference alongside the character's likeness image. Also install yt-dlp + ffmpeg so the skill's local-MP3 path works, and feed StemDeck's detected key/tempo/synced-lyrics into Chimera's song import when available.
+**1. YouTube → stems (StemDeck).** See `skills/youtube-stem-video/SKILL.md`. Deploy StemDeck on the RunNode/RunPod box: `docker run -d --name stemdeck -p 7860:7860 -v stemdeck-data:/data --runtime=nvidia ghcr.io/stemdeckapp/stemdeck:latest` (CPU fallback without `--runtime`); verify `/api/health`. Add a Chimera UI path + `cast-api.js` provider that takes a YouTube URL, POSTs `{"url":…,"stems":["vocals","drums","bass","guitar","piano","other"]}` to `/api/jobs`, polls via SSE (`/api/jobs/{id}/events`) and pulls each stem (`/api/jobs/{id}/stems/<name>.mp3`). Install yt-dlp + ffmpeg for the local-MP3 fallback path. Feed StemDeck's detected key/tempo/synced lyrics into Chimera's song import when present.
 
-**2. Exact voices for everyone missing one.**
-For each celebrity whose `casting.js` entry lacks a strong `hf` source (Garcia, Freeman, Mercury, Elvis-singing-timbre, Sinatra, Prince, Whitney, Bob Ross, Snoop, Homer, the creatures): query `https://huggingface.co/api/models?search=<name>+rvc` and `/api/spaces`; note licenses. Where a checkpoint is good, render a Chimera stem → convert with RVC (local or its HF Space) → trim ~15–20 s → `ffmpeg -ac 1 -b:a 96k out.m4a` → bundle in `chimera/cast/voices/<slug>.m4a` and add it to the registry's real-voice field so "Hear their REAL voice" works offline forever.
+**2. The celebrity sings the whole song (voice conversion service).** On the RunNode box run an RVC inference service (e.g. the RVC WebUI's inference API or a small FastAPI wrapper around `rvc-python`): input = any vocal stem + a named celebrity checkpoint; output = that stem in their timbre. Then remix: converted vocals + drums/bass/guitar/piano/other stems → one full-mix MP3 (ffmpeg), surfaced in Chimera as both a downloadable audio and the soundtrack for step 3's video. Populate checkpoints per celebrity: query `https://huggingface.co/api/models?search=<name>+rvc` (+ `/api/spaces`) for everyone missing one (Garcia, Freeman, Mercury, Elvis-singing-timbre, Sinatra, Prince, Whitney, Bob Ross, Snoop, Homer, creatures); note licenses; download and register each adopted checkpoint in `casting.js` (`hfVoiceModel` field) so the service can pick it by character name. Where no checkpoint exists yet, fall back to Chimera's impression profile and say so in the UI. Also bundle a trimmed ~15–20 s converted sample per celebrity into `chimera/cast/voices/<slug>.m4a` for instant "Hear their REAL voice" previews.
 
-**3. Browser-GPU video — offload generation to the visitor's device (the big one).**
-Goal: a "Your GPU (free)" provider so visitors generate Wan clips on their own hardware via WebGPU, with quality close enough to the RunPod path that most users won't notice — and zero GPU cost for Harrison.
-1. **PoC gate first (do not integrate before this passes):** in a standalone page/worker, run a distilled or quantized Wan model through WebGPU (`navigator.gpu`) and produce a 2–5 s, 480p clip from a prompt + reference image. Candidate models to evaluate: Wan2.2 TI2V-5B, Wan2.1-T2V-1.3B, and lightning/causvid-style 4-step distilled variants; runtimes to evaluate: transformers.js (if its Wan support is mature), onnxruntime-web with exported ONNX, or an MLC/WebGPU diffusion stack — pick whichever actually runs today, not the one that looks best on paper. Hugging Face hosts the weights and serves CORS, so stream them once into Cache Storage; report first-visit download size in your results.
-2. **Device tiers + graceful degradation:** read `navigator.gpu` adapter limits (memory, features). ≥8 GB VRAM/unified → 720p short clips; 4–8 GB → 480p, fewer frames; no WebGPU or tiny memory → show the honest fallback message pointing at the server provider. Never block the UI: run diffusion in a module worker, report step progress, allow cancel.
-3. **Audio muxing stays client-side** with mediabunny (already a dependency of `scripts/film`) — the browser path must produce the same MP4 shape (H.264/AAC or WebM/Opus) the player already accepts.
-4. **Wire it into the existing Wan clip flow as a provider option** ("RunPod cloud" / "Your device") reusing the same prompt builder, reference images and polling/progress UX. Label browser renders clearly ("generated on your device").
-5. **Document measured results** in `docs/CELEBRITY-CAST.md`: which model/runtime won, seconds-per-clip per tier, download sizes, and a quality comparison clip set vs the A100 path. If WebGPU Wan truly cannot reach acceptable quality, say so with evidence and propose the best compromise (e.g., smaller frame count + upscale) instead of silently shipping something bad.
+**3. Multi-shot music video (Wan montage).** Extend the Wan clip flow: given the full-mix audio and its length, split it into segments (align to StemDeck's detected sections when available), generate one clip per segment with a *different* camera-staging prompt drawn from the song context + character registry (e.g. wide concert shot → close-up → absurd cutaway matching lyrics mood), then stitch segments + the celebrity-voiced full mix into a single MP4 (mediabunny/ffmpeg, same container the player accepts). Respect Wan's 2–45 s clip limits and 16 fps / 4n+1 frame rules from `docs/CELEBRITY-CAST.md`. Review branch `feature/wan-full-song`, finish what's unfinished there, and reconcile it with this flow (one obvious UX, not two).
 
-**4. Full-song Wan flow.**
-Review branch `feature/wan-full-song`, finish whatever is unfinished there, and reconcile it with the main branch's clip flow (one obvious UX, not two).
+**4. Browser-GPU video — offload generation to the visitor's device.** Goal: a "Your GPU (free)" provider so visitors generate clips on their own hardware via WebGPU, quality close enough that most won't notice, zero cost to Harrison.
+1. **PoC gate first:** standalone page/worker producing a 2–5 s 480p clip through WebGPU (`navigator.gpu`) from prompt + reference image. Evaluate Wan2.2 TI2V-5B, Wan2.1-T2V-1.3B and lightning/causvid-style 4-step distills; runtimes: transformers.js (if its Wan support is mature), onnxruntime-web with exported ONNX, or an MLC/WebGPU diffusion stack — pick what actually runs today. HF weights are CORS-served; stream once into Cache Storage; report first-visit download size.
+2. **Device tiers:** ≥8 GB VRAM/unified → 720p short clips; 4–8 GB → 480p fewer frames; no WebGPU → honest fallback message pointing at the server provider. Diffusion in a module worker, step progress, cancel support.
+3. Client-side audio mux with mediabunny producing the same MP4 shape as the server path.
+4. Provider option ("RunPod cloud" / "Your device") reusing prompt builder + reference images; label browser renders clearly.
+5. **Document measured results** in `docs/CELEBRITY-CAST.md`: winning model/runtime, seconds-per-clip per tier, download sizes, quality comparison vs the A100 path. If quality can't reach acceptable levels, say so with evidence and propose the best compromise instead of silently shipping something bad.
 
-**5. Professionalize + ship.**
-Expand the roster (more famous people and creatures; every entry complete: voice profile `[timbre, gender, vibratoDepth, presence, rate]`, photo/wiki, hf source, model3d hints, video staging notes, phrase). Polish modal copy; keep the 390 px mobile assertion green. Keep CI green: `python3 tools/native.py`; any `scripts/film/` change ⇒ `npm run build` + commit regenerated workers together. Then open a PR to `main`, and merge when checks pass — the publish pipeline ships everything automatically.
+**5. Professionalize + ship.** Expand the roster (every entry complete: voice profile `[timbre, gender, vibratoDepth, presence, rate]`, photo/wiki, `hf` source, `hfVoiceModel` checkpoint, model3d hints, video staging notes, phrase). Polish modal copy; keep the 390 px mobile assertion green. Keep CI green: `python3 tools/native.py`; any `scripts/film/` change ⇒ `npm run build` + commit regenerated workers together. Then open a PR to `main` and merge when checks pass — the publish pipeline ships everything automatically.
 
 ## Rules
 Never revert changes you didn't make. No credentials or pod identifiers in commits (they live in env/localStorage). Lyrics stay uncensored — add no filters. Verify every step with real commands and report what you ran. Update `docs/CELEBRITY-CAST.md` as you finish each job.
