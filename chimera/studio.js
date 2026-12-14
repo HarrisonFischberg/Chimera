@@ -66,7 +66,7 @@ async function job(type,params,title){
  const levels=type==='film'?volumes():null;
  const step=busy?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  $('progress').value=step[0];
- const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=20':'fast-film.js?v=20'):'film.js?v=20'):'render.js?v=20',{type:'module'});
+ const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=20':'fast-film.js?v=20'):'film.js?v=20'):'render.js?v=21',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
   pending={cancel:()=>finish(resolve,null)};
@@ -229,7 +229,7 @@ function describe(t){
  $('#shift').textContent=single?'':(t.shift>0?'+':'')+t.shift+' st';
  $('#total').textContent=timeText(t.duration);
  $('#seek').max=t.duration;
- $('#edition').textContent=(t.performer?t.performer+' · '+cast[t.performer][0]:'Chimera Vocal Synth')+'  ·  '+t.hz/1000+' kHz';
+ $('#edition').textContent=(t.singerName?'★ '+t.singerName:t.performer?t.performer+' · '+cast[t.performer][0]:'Chimera Vocal Synth')+'  ·  '+t.hz/1000+' kHz';
  $('#download').setAttribute('aria-label','Download audio');$('#lyrics').hidden=!t.lines.length;
 }
 async function openTrack(t){
@@ -312,6 +312,7 @@ $('#chooseCast').onclick=()=>{
 // Celebrity impressions and cast discovery. Voices come from casting.js; 3D models,
 // reference info and voice-clone models are found live through cast-api.js.
 let auditionOverride=null;
+let celebrityVoice=null;
 const initialsOf=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 // Bundled screenshot when available, initials otherwise. Celebrities open their detail sheet.
 function starCard(name){
@@ -348,11 +349,13 @@ async function celebrityDetail(name){
   (portrait?'<img src="'+portrait+'" alt="" style="width:96px;border-radius:12px;float:right;margin-left:12px">':'')+
   '<p>'+s.video+'</p><div class="list">'+
   '<button id="hearStar">Hear the impression</button>'+
+  '<button id="singSong" class="primary">Sing my song in this voice</button>'+
   '<button id="exactVoice">Their exact voice (Hugging Face / ElevenLabs)</button>'+
   (s.model3d?.sketchfab?'<a href="https://sketchfab.com/search?q='+encodeURIComponent(s.model3d.sketchfab)+'&downloadable=true" target="_blank" rel="noopener"><b>Find a free 3D model</b><small>Sketchfab · '+(s.model3d.sketchfab)+'</small></a>':'')+
   '<button id="makeVid">Make a singing video (HappyWan)</button>'+
   '</div>');
  $('#hearStar').onclick=()=>{auditionOverride=name;if(sampleWorker||sampleNode)stopSample();$('#audition').click()};
+ $('#singSong').onclick=()=>{celebrityVoice=name;dismiss();toast(name+' will sing your next render. Press Create.');$('#create').focus()};
  $('#exactVoice').onclick=()=>voiceProviders(name);
  $('#makeVid').onclick=()=>movieWorkshop(name);
 }
@@ -454,16 +457,19 @@ async function generateVideo(){
  try{
   stopSample();
   const performer=on($('#models'))?actor:null;
-  if(!track||track.performer!==performer){
+  // A celebrity picked from their detail sheet sings the render through their voice profile.
+  const singerName=celebrityVoice||null;
+  if(!track||track.performer!==performer||(track.singerName||null)!==singerName){
    const {a,b,speed}=selection;
    const lead=await prepare(a.id);
    if(!lead)return;
    const band=a.id===b.id?lead:await prepare(b.id);
    if(!band)return;
    selection.a=summary(lead);selection.b=summary(band);
-   const result=await job('render',{a:lead,b:band,whole:true,speed,performer},'Generating your music video');
+   const profile=singerName?voiceProfile(singerName,cast):null;
+   const result=await job('render',{a:lead,b:band,whole:true,speed,performer,profile:profile||undefined},'Generating your music video');
    if(!result)return;
-   await openTrack({...result,...selection,whole:true,performer});
+   await openTrack({...result,...selection,whole:true,performer,singerName});
   }
   await movie();
  }catch(err){
