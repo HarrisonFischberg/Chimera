@@ -8,10 +8,19 @@ try{
   const {cast}=await import('./performers.js?v=21')
   const {celebrityCast:stars,REAL_VOICES:clips}=await import('./casting.js')
   if(Object.keys(cast).length!==20)throw Error('Missing animal rigs')
-  const {unzip,loadVoice,sing}=await import('./synth.js?v=20')
+  const {unzip,loadVoice,sing,articulate}=await import('./synth.js?v=23')
   const score=JSON.parse(await unzip('mahna.gzdata')).voices[0][4]
-  score.notes=score.notes.map(([n,d])=>[n,d/3])
   await loadVoice()
+  const first=[]
+  sing('female',{...score,profile:['','female',12,0,5]},first)
+  if(first[10]!==0||first[12]<128)throw Error('Expected closed M then open ah in Mahna')
+  for(const label of ['m','p','b','f','v']){
+   const frames=new Uint8Array(8).fill(255)
+   articulate(frames,[{label,t0:1/24,t1:3/24,targets:{}}])
+   const expected='mpb'.includes(label)?0:32
+   if(frames[0]!==255||frames[2]!==expected||frames[4]!==expected||frames[6]!==255)throw Error('Incorrect articulation for '+label)
+  }
+  score.notes=score.notes.map(([n,d])=>[n,d/3])
   const hashes=[]
   for(const [name,profile] of Object.entries({...cast,...Object.fromEntries(Object.entries(stars).map(([n,s])=>[n,s.voice]))})){
    const frames=[]

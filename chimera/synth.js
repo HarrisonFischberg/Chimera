@@ -42,6 +42,20 @@ function schedule(h,gestures){
  }
  x.engine_schedule(h,gestures.length,0,1);
 }
+// The acoustic engine and the rig share the same gesture clock. A frame spans
+// 2000 samples. Preserve short bilabial seals even between telemetry snapshots.
+export function articulate(frames,gestures){
+ for(const {label,t0,t1,targets} of gestures){
+  const seal=/^(m|p|b)$/.test(label)||targets.lipAp<0;
+  const teeth=/^(f|v)$/.test(label);
+  if(!seal&&!teeth)continue;
+  const start=Math.round(t0*24),end=Math.max(start+1,Math.round(t1*24));
+  for(let f=Math.max(start,0);f<end&&2*f<frames.length;f++){
+   frames[2*f]=seal?0:Math.min(32,frames[2*f]);
+   frames[2*f+1]=140;
+  }
+ }
+}
 function phrase(body,score,frames){
  const x=voice,h=x.engine_new(48000);
  try{
@@ -87,6 +101,7 @@ function phrase(body,score,frames){
     frames.push(Float32Array.from(new Float64Array(x.memory.buffer,ptr,size)));
    }
   }
+  if(frames&&score.profile)articulate(frames,gestures);
   return data;
  }finally{x.engine_free(h)}
 }
@@ -138,12 +153,22 @@ export function sing(body,score,frames){
 // between singers. Only the parent owns the two long stereo stems.
 export async function vocals(id,takes,len,hz,update,scene){
  const out=[new Float32Array(len),new Float32Array(len)];
+ const leadFrames=scene?.mouth&&new Uint8Array(scene.mouth.length/2);
  function place(j,{y,gain,frames}){
   if(frames&&scene.mouth){
    const offset=Math.round(takes[j][0]*24)*2;
    for(let i=0;i<frames.length;i+=2){
     const n=offset+i;
-    if(n>=0&&frames[i]>scene.mouth[n]){
+    if(n<0||n>=scene.mouth.length)continue;
+    const lead=takes[j][2]==='lead';
+    if(!lead&&leadFrames[n/2])continue;
+    // A reply must not reopen a lead consonant. Ignore silent phrase padding.
+    const seal=frames[i]===0&&frames[i+1]===140;
+    if(lead&&(frames[i]||seal)&&!leadFrames[n/2]){
+     leadFrames[n/2]=1;
+     scene.mouth[n]=0;
+    }
+    if(frames[i]>scene.mouth[n]){
      scene.mouth[n]=frames[i];scene.mouth[n+1]=frames[i+1];
     }
    }
@@ -164,7 +189,7 @@ export async function vocals(id,takes,len,hz,update,scene){
  async function lane(){
   let worker;
   if(poolSize>1&&typeof Worker!=='undefined'){
-   try{worker=new Worker('singer.js?v=20',{type:'module'})}catch{}
+   try{worker=new Worker('singer.js?v=23',{type:'module'})}catch{}
   }
   try{
    while(next<takes.length){

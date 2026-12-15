@@ -31,3 +31,5 @@ await copyFile(bundle+'.worker.js',out+'aac.js')
 await copyFile('../../mcp/comfyui-workflow.json',out+'comfyui-workflow.json')
 await build({entryPoints:['sequence.ts'],bundle:true,minify:true,format:'esm',target:'es2022',
  outfile:out+'wan-sequence.js',plugins:[externalAudio]})
+await build({entryPoints:['locked.ts'],bundle:true,minify:true,format:'esm',target:'es2022',
+ outfile:out+'wan-locked.js'})

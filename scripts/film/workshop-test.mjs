@@ -28,6 +28,29 @@ export async function workshop(browser){
  await page.click('#chooseCast')
  await page.click('#wanWorkshop')
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#content').scrollWidth<=document.querySelector('#content').clientWidth+1))
+ assert.equal(await page.inputValue('#vstyle'),'locked')
+ if(process.env.FULL){
+  const [before,other,again,open]=await page.evaluate(async()=>{
+   const {performance}=await import('./wan-locked.js?v=1')
+   const mouth=new Uint8Array(24*16*2)
+   const actor=await performance({rig:'Deer',mouth},null,8,320,180)
+   const canvas=document.createElement('canvas')
+   canvas.width=320;canvas.height=180
+   const ctx=canvas.getContext('2d')
+   function frame(t){
+    ctx.clearRect(0,0,320,180)
+    actor.paint(ctx,t)
+    return canvas.toDataURL()
+   }
+   try{
+    const frames=[frame(1),frame(6),frame(1)]
+    mouth.fill(255)
+    return [...frames,frame(1)]
+   }finally{actor.dispose()}
+  })
+  assert(before===again&&before!==other&&before!==open,'Expected reproducible actor, different angle and moving mouth')
+ }
+ await page.selectOption('#vstyle','wan')
  await page.fill('#vtitle','Forest music')
  await page.setInputFiles('#vimg',{name:'forest.png',mimeType:'image/png',buffer:Buffer.from('image')})
  await page.setInputFiles('#vfile',{name:'music.wav',mimeType:'audio/wav',buffer:Buffer.from('wave')})
@@ -50,7 +73,7 @@ export async function workshop(browser){
  await page.uncheck('#useLibrary')
  assert(await page.evaluate(()=>document.querySelector('#content').scrollWidth<=document.querySelector('#content').clientWidth+1))
  const supported=await page.evaluate(async()=>{
-  const {plan,checkEncoder}=await import('./wan-sequence.js?v=1')
+  const {plan,checkEncoder}=await import('./wan-sequence.js?v=2')
   const original=window.setTimeout
   window.setTimeout=(fn,ms,...args)=>original(fn,ms===2200?0:ms,...args)
   if((await plan(null,'',45)).shots!==9)throw Error('Expected nine shots')

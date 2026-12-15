@@ -1,4 +1,4 @@
-import {loadVoice,sing} from './synth.js?v=20';
+import {loadVoice,sing} from './synth.js?v=23';
 self.onmessage=async({data:{body,score,capture}})=>{
  try{
   await loadVoice();

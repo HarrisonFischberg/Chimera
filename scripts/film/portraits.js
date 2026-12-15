@@ -118,7 +118,9 @@ export function portrait(name){
   head.rotation.set(.043*Math.sin(3*t)-v*.098,.165*Math.sin(t*1.38),.062*Math.sin(2.6*t))
   head.position.y=y+.03*Math.sin(t*3.8)
   jaw.position.y=-.415-.29*v
-  mouth.scale.set(.79*width,.11+.92*v,1)
+  mouth.visible=v>.015
+  mouth.scale.set(.79*width,.065+.95*v,1)
+  if(!human)mouth.position.z=1.03+Math.max(0,1-width)*.13
   if(human)mouth.position.z=.779-.075*v
   mouth.position.y=-.398-.145*v
   for(const eye of eyes)eye.scale.y=blink?.05:Math.min(1,.04+Math.abs((t+.6)%3.76-1.88)*12)

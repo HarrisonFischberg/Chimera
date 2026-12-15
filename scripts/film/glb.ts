@@ -18,17 +18,35 @@ export async function glbActor(bytes:ArrayBuffer){
  const mixer=new T.AnimationMixer(scene)
  const idle=animations.find(c=>/^idle$/i.test(c.name))
  if(idle)mixer.clipAction(idle).play()
- const mouth:Array<(value:number)=>void>=[]
+ const mouth:Array<(value:number,width:number)=>void>=[]
+ let jaw,restJaw
  scene.traverse((node:any)=>{
-  const key=Object.keys(node.morphTargetDictionary||{}).find(k=>/^(jawOpen|mouthOpen|viseme_aa|aa|surprised)$/i.test(k))
-  if(key)mouth.push(v=>node.morphTargetInfluences[node.morphTargetDictionary[key]]=v)
+  if(node.isBone&&/^(jaw|jawbone|lowerjaw|jaw_joint)$/i.test(node.name)){
+   jaw=node;restJaw=node.quaternion.clone()
+  }
+  const shapes=node.morphTargetDictionary||{}
+  const key=(re:RegExp)=>Object.keys(shapes).find(k=>re.test(k))
+  const open=key(/^(jawOpen|mouthOpen|viseme_aa|aa|surprised)$/i)
+  if(!open)return
+  const round=key(/^(viseme_ou|viseme_o|ou|oh|mouthPucker)$/i)
+  const wide=key(/^(viseme_ee|viseme_e|ee|ih|mouthStretch)$/i)
+  mouth.push((v,width)=>{
+   const weights=node.morphTargetInfluences
+   const o=round?Math.min(1,Math.max(0,(1-width)*2.6)):0
+   const e=wide?Math.min(1,Math.max(0,(width-1)*2.6)):0
+   weights[shapes[open]]=v*(1-.75*(o+e))
+   if(round)weights[shapes[round]]=v*o
+   if(wide)weights[shapes[wide]]=v*e
+  })
  })
  const head=scene.getObjectByName('Head')
  const rest=head?.quaternion.clone()
- return {root,animate(t:number,open:number){
+ return {root,canSing:!!jaw||mouth.length>0,animate(t:number,open:number,width=1){
   if(head&&rest)head.quaternion.copy(rest)
   mixer.setTime(t)
   if(head)head.rotateX(-.1*open)
-  mouth.forEach(fn=>fn(open))
+  if(jaw)jaw.quaternion.copy(restJaw)
+  if(jaw&&!mouth.length)jaw.rotateX(open*.34)
+  mouth.forEach(fn=>fn(open,width))
  }}
 }

@@ -1,7 +1,7 @@
 // One dedicated worker per lookup or render. Terminating it cancels work and
 // releases the WebAssembly heaps. Rendering has no access to provider keys.
 import {arrange} from './arrange.js?v=9';
-import {band,master,unzip,vocals} from './synth.js?v=20';
+import {band,master,unzip,vocals} from './synth.js?v=23';
 import {cast} from './performers.js?v=21';
 const update=(message,progress)=>postMessage({message,progress});
 async function score(ref){
