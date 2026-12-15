@@ -15,6 +15,7 @@ fi
 test "$(git -C ComfyUI rev-parse HEAD)" = "$rev"
 python -m venv --system-site-packages env
 env/bin/python -m pip install --no-cache-dir -r ComfyUI/requirements.txt -r ComfyUI/manager_requirements.txt supervisor==4.3.0
+bash "$src/install-movies.sh"
 bash "$src/weights.sh" ComfyUI
 env/bin/supervisord -c "$src/supervisord.conf"
-curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:8188/system_stats
+curl -fsS --retry 35 --retry-delay 2 --retry-connrefused http://127.0.0.1:8188/system_stats

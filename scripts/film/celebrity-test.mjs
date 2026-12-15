@@ -8,7 +8,7 @@ try{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
- await page.goto(base+'/chimera/?song=mahna')
+ await page.goto(base+'/chimera/?advanced=1&song=mahna')
  // The performer slot lives in the 3D performers panel; open it first.
  await page.click('#models')
  await page.click('#chooseCast')

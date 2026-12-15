@@ -259,7 +259,7 @@ export async function sequence(args,state,report){
     const cut=args.image&&args.cutEvery&&i%args.cutEvery===0;
     const sceneChange=!!list||args.device||scenes.length>1;
     const image=i===0||cut||sceneChange?args.image:await engine.boundary(clips[i-1]);
-    const prompt=actor?'Empty cinematic background, unoccupied, no people or animals, empty foreground. '+(list?.[i].scene||scenes[i%scenes.length])+'. Gentle camera drift and soft depth of field.':args.prompt;
+    const prompt=actor?'Empty cinematic background, unoccupied, no people or animals, empty foreground. '+(list?.[i].scene||scenes[i%scenes.length])+'. Gentle camera drift and soft depth of field.':args.scenes?.[i]||args.prompt;
     report(label+'submitting');
     const seconds=Math.min(5,Math.ceil(duration-i*5));
     if(args.device){

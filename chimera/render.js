@@ -30,6 +30,10 @@ self.onmessage=async e=>{
    });
    if(clipped||rushed)throw Object.assign(Error('This tempo or backing cuts off or rushes the vocals. Try a slower tempo or a different backing.'),{code:'tempo'});
   }
+  if(params.clipSeconds){
+   meta.duration=Math.min(meta.duration,params.clipSeconds);
+   for(let i=takes.length-1;i>=0;i--)if(takes[i][0]>=meta.duration)takes.splice(i,1);
+  }
   // Keep long renders within mobile memory limits. The voice runs at 48 kHz.
   const hz=meta.duration>140?24000:48000,len=Math.round(meta.duration*hz);
   meta.duration=len/hz;

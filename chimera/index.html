@@ -23,26 +23,39 @@
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="dm.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://harrisonfischberg.com/chimera/">
-<link rel="stylesheet" href="studio.css?v=26">
+<link rel="stylesheet" href="studio.css?v=27">
 <link rel="stylesheet" href="examples.css">
 <link rel="stylesheet" href="cinema.css?v=17">
 <script defer src="/assets/vendor/hls-1.5.20.min.js"></script>
-<script type="module" src="studio.js?v=35"></script>
+<script type="module" src="studio.js?v=36"></script>
 </head>
 <body>
 <header>
 <div class="nav">
 <div class="homeLinks"><a class="siteHome" href="/" aria-label="Back to Harrison Fischberg" title="Back to Harrison Fischberg"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Home</a><a class="brand" href="./" aria-label="Chimera home"><img width="39" height="39" src="mark.svg" alt="">Chimera</a></div>
 <nav aria-label="Studio mode"><button id="one" aria-pressed="true"><i data-i="disc"></i>Single song</button><button id="two" aria-pressed="false"><i data-i="mix"></i>Mixer</button><button id="watch" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3Z"/></svg>Videos</button></nav>
-<div class="tools"><button id="recent" title="Recent renders" aria-label="Recent renders"><i data-i="history"></i></button><button id="key" class="outline"><i data-i="key"></i><span>API key</span></button></div>
+<div class="tools"><a id="advancedLink" href="?advanced=1">Advanced</a><button id="recent" title="Recent renders" aria-label="Recent renders"><i data-i="history"></i></button><button id="key" class="outline"><i data-i="key"></i><span>API key</span></button></div>
 </div>
 </header>
 <main id="editor">
 <section id="browse" aria-label="Music library">
+<div id="movieSetup" hidden>
+ <h1>Create a music video</h1>
+ <div class="movieFields">
+  <section><h2>1 · Performer</h2>
+   <div class="switches" role="group" aria-label="Performer"><button id="useSynth" aria-pressed="true">Chimera</button><button id="useStar" aria-pressed="false">Celebrity</button></div>
+   <select id="voiceName" aria-label="AI voice" hidden></select>
+  </section>
+  <section><h2>2 · Song</h2>
+   <div class="switches" role="group" aria-label="Song source"><button id="useLibrarySong" aria-pressed="true">Chimera library</button><button id="useLink" aria-pressed="false">Paste URL</button></div>
+  </section>
+ </div>
+</div>
 <div class="libhead"><h1>Music library</h1><div>
 <button id="online">Search online</button><button id="local">Import / URL</button>
 <button id="settings" title="Render settings" aria-label="Render settings"><i data-i="sliders"></i></button></div></div>
 <div class="shelf">
+<div id="linkBox" hidden><label for="songUrl">YouTube URL</label><input type="url" inputmode="url" autocomplete="off" id="songUrl" placeholder="https://youtu.be/…"><p>Use a song you can process, up to six minutes. The Mac helper separates vocals and instruments.</p></div>
 <div class="searchbar"><label><i data-i="search"></i><input type="search" id="filterSongs" placeholder="Search songs or artists" aria-label="Search songs or artists" maxlength="140" autocomplete="off" enterkeyhint="search"></label>
 <div class="facets"><button id="bySong" aria-pressed="true">Songs</button><button id="byArtist" aria-pressed="false">Artists</button></div></div>
 <div class="caption"><button id="artistFilter" hidden></button><span id="count" role="status">Opening library…</span></div>
@@ -61,6 +74,13 @@
 <p class="singerState" id="singerState" role="status"></p>
 <div id="starStrip" aria-label="Voice impressions"></div>
 </div>
+</section>
+<section id="movieCut" hidden>
+ <div><h2>3 · Length</h2>
+ <div class="switches" role="group" aria-label="Video length"><button data-seconds="30" aria-pressed="true">30 seconds</button><button data-seconds="120" aria-pressed="false">2 minutes</button><button data-seconds="0" aria-pressed="false">Full song</button></div></div>
+ <div><h2>On screen</h2><select id="wildlife" aria-label="On screen"></select></div>
+ <p id="videoHint"></p>
+ <label id="portraitField" hidden>Performance photo<input id="performancePhoto" type="file" accept="image/png,image/jpeg,image/webp"></label>
 </section>
 <div class="tray">
 <section id="sources" class="single empty" aria-label="Selected music" aria-live="polite">

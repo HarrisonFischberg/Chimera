@@ -23,7 +23,7 @@ export async function workshop(browser){
   else if(path==='/history/error')json={error:{status:{status_str:'error'}}}
   await route.fulfill({json,headers:{'Access-Control-Allow-Origin':base}})
  })
- await page.goto(base+'/chimera/?song=mahna')
+ await page.goto(base+'/chimera/?advanced=1&song=mahna')
  await page.click('#models')
  await page.click('#chooseCast')
  await page.click('#wanWorkshop')
