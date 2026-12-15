@@ -1,6 +1,6 @@
 # Import, direct and render in Chimera
 
-Open [Chimera Studio](https://harrisonfischberg.com/chimera/). Choose **Import / URL → YouTube link, soundtrack or separated stems**. You can also go through **3D performers → Choose a performer → Create a Wan clip**. Use **Locked 3D** for the tools below. Wan draws scenery and the browser composites one animal or your own rig over every shot.
+Go directly to the [music video workshop](https://harrisonfischberg.com/chimera/?workshop=1) or open [Chimera Studio](https://harrisonfischberg.com/chimera/). Choose **Import / URL → YouTube link, soundtrack or separated stems**. You can also go through **3D performers → Choose a performer → Create a Wan clip**. Use **Locked 3D** for the tools below. Wan draws scenery and the browser composites one animal or your own rig over every shot.
 
 ## Import
 

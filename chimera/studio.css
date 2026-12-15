@@ -418,3 +418,6 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 #shotPlan summary,#ytInfo,#gpuHint{overflow-wrap:anywhere;white-space:normal}
 #shotPlan textarea,#shotPlan select,#ytChoice button{margin:7px 0}
 #shotPlan summary{font-size:14px;line-height:1.4}
+
+#starStrip .initials{font-size:11px;font-weight:700}
+#stemPreview audio{width:100%}
