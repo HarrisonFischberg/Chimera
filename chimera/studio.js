@@ -328,8 +328,8 @@ function renderStarStrip(){
  strip.innerHTML='<button type="button" data-pick="" aria-pressed="false">Default</button>'+Object.keys(celebrityCast).map(name=>{
   const s=celebrityCast[name],url=s.photo?'cast/celebrities/'+s.photo+'.jpg':null;
   const face=url
-   ?'<i class="portrait face" style="background-image:url(\''+url+'\');background-size:cover;background-position:center top"></i>'
-   :'<i class="portrait face" style="display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700">'+initialsOf(name)+'</i>';
+   ?'<img alt="" class="face starPhoto" src="'+safe(url)+'">'
+   :'<i class="portrait face initials">'+safe(initialsOf(name))+'</i>';
   return '<button type="button" aria-label="'+safe(name)+'" data-pick="'+safe(name)+'" aria-pressed="false">'+face+'<span>'+name+'</span></button>';
  }).join('');
  all('#starStrip [data-pick]').forEach(b=>b.onclick=()=>{if(b.dataset.pick)pickSinger(b.dataset.pick);else{stopSample();auditionOverride=null;showActor(actor)}});
@@ -562,7 +562,7 @@ function movieWorkshop(name){
   assign($('#vfile'),file);assign($('#vstem'),vocals);
   $('#vaudio').value='';
   preview=URL.createObjectURL(file);
-  player.innerHTML='<audio controls style="width:100%"></audio><a download="Chimera-'+safe(file.name)+'">Download soundtrack</a>';
+  player.innerHTML='<audio controls></audio><a download="Chimera-'+safe(file.name)+'">Download soundtrack</a>';
   player.firstChild.src=preview;player.lastChild.href=preview;
   note.textContent='Soundtrack and vocal timing attached. Choose Full song to use the entire track.';
  }
@@ -1245,3 +1245,9 @@ $('#remix').onclick=e=>{
 picker('A');
 window.addEventListener('hashchange',()=>route());
 route();
+
+if(location.hash===''&&new URLSearchParams(location.search).get('workshop')==='1'){
+ style3d(true)
+ movieWorkshop(actor)
+ $('#ytChoice').open=true
+}
