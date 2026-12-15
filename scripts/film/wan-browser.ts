@@ -7,42 +7,71 @@ const root='https://huggingface.co/cgb/wan21-self-forcing-onnx-webgpu/resolve/6a
 const progress=(message:string)=>postMessage({message})
 let tokenizer,encoder,net,decoder
 const T=ort.Tensor
+// Cache in bounded pieces. Browsers can reject single 1.6 GB Cache API
+// entries even when storage.estimate reports a much larger quota.
+const sizes:Record<string,number>={
+ "taehv_decoder.onnx": 19726026,
+ "text_encoder_q4-00000.data": 1595408384,
+ "text_encoder_q4-00001.data": 1593835520,
+ "text_encoder_q4-00002.data": 283341568,
+ "text_encoder_q4.onnx": 952518,
+ "tokenizer/tokenizer.json": 16837459,
+ "tokenizer/tokenizer_config.json": 61758,
+ "transformer_q8-00000.data": 1470998016,
+ "transformer_q8_v5.onnx": 2757909
+}
+const partSize=32*1024*1024
+let cache,volatile=false
 async function weights(name:string){
- const url=root+name
- const cache=await caches.open('chimera-wan-6a63c8b')
- let response=await cache.match(url)
- if(!response){
-  progress('Downloading '+name)
-  response=await fetch(url,{credentials:'omit',cache:'no-store'})
-  if(!response.ok)throw Error('Download failed for '+name+' ('+response.status+')')
-  // Avoid cloning a multi-GB stream into RAM.
-  let received=0,notice=1
-  const stream=response.body!.pipeThrough(new TransformStream({
-   transform(chunk,controller){
-    received+=chunk.byteLength
-    if(received>=notice){
-     progress('Downloading '+name+' · '+Math.round(received/1e6)+' MB')
-     notice=received+32000000
-    }
-    controller.enqueue(chunk)
-   }
-  }))
-  await cache.put(url,new Response(stream,{headers:{'Content-Type':'application/octet-stream'}}))
-  response=await cache.match(url)
+ const url=root+name,size=sizes[name]
+ if(!size)throw Error('Unknown model file.')
+ cache??=await caches.open('chimera-wan-6a63c8b').catch(()=>false)
+ const data=new Uint8Array(size)
+ const key=offset=>url+'?offset='+offset
+ let offset=0
+ if(cache){
+  while(offset<size){
+   const hit=await cache.match(key(offset)).catch(()=>null)
+   if(!hit)break
+   const bytes=await hit.arrayBuffer().catch(()=>null)
+   if(!bytes||bytes.byteLength!==Math.min(partSize,size-offset))break
+   data.set(new Uint8Array(bytes),offset)
+   offset+=bytes.byteLength
+  }
  }
- if(!response)throw Error('Insufficient browser storage for Wan.')
- return response
+ if(offset===size)return data
+ progress('Downloading '+name)
+ const response=await fetch(url,{credentials:'omit',cache:'no-store'})
+ if(!response.ok)throw Error('Download failed for '+name+' ('+response.status+')')
+ const reader=response.body!.getReader()
+ let received=0
+ while(true){
+  const {value,done}=await reader.read()
+  if(done)break
+  if(received+value.length>size)throw Error('Unexpected size for '+name)
+  data.set(value,received)
+  received+=value.length
+  while(offset<size&&received>=Math.min(size,offset+partSize)){
+   const end=Math.min(size,offset+partSize)
+   if(cache&&!volatile){
+    try{await cache.put(key(offset),new Response(data.subarray(offset,end)))}
+    catch{volatile=true}
+   }
+   offset=end
+   progress('Downloading '+name+' · '+Math.round(received/1e6)+' / '+Math.round(size/1e6)+' MB'+(volatile||!cache?' · memory only':''))
+  }
+ }
+ if(received!==size)throw Error('Incomplete download of '+name+'. Retry to load the missing weights.')
+ return data
 }
 async function load(name:string,shards:string[]=[]){
  const externalData=[]
- for(const path of shards){
-  const data=new Uint8Array(await (await weights(path)).arrayBuffer())
-  externalData.push({path,data})
- }
- const graph=await (await weights(name+'.onnx')).arrayBuffer()
+ for(const path of shards)externalData.push({path,data:await weights(path)})
+ const graph=await weights(name+'.onnx')
  progress('Loading '+name)
- return ort.InferenceSession.create(new Uint8Array(graph),{executionProviders:['webgpu'],externalData})
+ return ort.InferenceSession.create(graph,{executionProviders:['webgpu'],externalData})
 }
+async function config(name:string){return JSON.parse(new TextDecoder().decode(await weights('tokenizer/'+name+'.json')))}
 async function init(){
  const gpu=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'})
  if(!gpu?.features.has('shader-f16')||!self.Float16Array||gpu.limits.maxBufferSize<1073741824)throw Error('Use desktop Chrome with WebGPU, half precision and large buffers, or choose RunPod.')
@@ -53,7 +82,7 @@ async function init(){
   return r.arrayBuffer()
  }))
  ort.env.wasm.wasmBinary=await new Blob(binary).arrayBuffer()
- tokenizer=new Tokenizer(await (await weights('tokenizer/tokenizer.json')).json(),await (await weights('tokenizer/tokenizer_config.json')).json())
+ tokenizer=new Tokenizer(await config('tokenizer'),await config('tokenizer_config'))
  encoder=await load('text_encoder_q4',[0,1,2].map(i=>'text_encoder_q4-0000'+i+'.data'))
 }
 async function promptTensor(prompt:string){

@@ -16,7 +16,7 @@ Press **Plan shots**, review the expandable timeline, edit background descriptio
 
 ## Choose where Wan runs
 
-RunPod runs Wan 2.2 via the private ComfyUI tunnel. GPU uptime is billed. **This device** runs a [Wan 2.1 Self-Forcing model](https://huggingface.co/cgb/wan21-self-forcing-onnx-webgpu) in a dedicated WebGPU worker. It uses ONNX Runtime Web and the TAEHV decoder. The first render downloads about 5 GB. Browser storage holds the weights until you clear the models, remove site data or the browser evicts them. Start with a short 240p landscape shot in desktop Chrome with hardware acceleration. Leave the tab open. Close the dialog to terminate the local worker. There is no automatic switch to a billed backend. These models differ in quality and hardware requirements.
+RunPod runs Wan 2.2 via the private ComfyUI tunnel. GPU uptime is billed. **This device** runs a [Wan 2.1 Self-Forcing model](https://huggingface.co/cgb/wan21-self-forcing-onnx-webgpu) in a dedicated WebGPU worker. It uses ONNX Runtime Web and the TAEHV decoder. The first render downloads about 5 GB. Weights are cached in 32 MiB pieces. If storage is full, the worker uses memory and may need to download files again on the next render. Browser storage holds cached weights until you clear the models, remove site data or the browser evicts them. Start with a short 240p landscape shot in desktop Chrome with hardware acceleration. Leave the tab open. Close the dialog to terminate the local worker. There is no automatic switch to a billed backend. These models differ in quality and hardware requirements.
 
 ### Verified browser run
 
