@@ -70,7 +70,7 @@ async function job(type,params,title,status,standalone=false,mix=null){
  const levels=type==='film'?(mix?.levels||volumes()):null;
  const step=busy&&!standalone?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  if(!status)$('progress').value=step[0];
- const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=21'):'render.js?v=25',{type:'module'});
+ const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=21'):'render.js?v=26',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
   pending={cancel:()=>finish(resolve,null)};
@@ -1311,7 +1311,7 @@ let refreshMovie=()=>{};
 if(guided){
  document.body.classList.add('guided');
  $('#one').textContent='Studio';
- const {setup}=await import('./music-video.js?v=2');
+ const {setup}=await import('./music-video.js?v=3');
  refreshMovie=setup({$,all,pressed,on,getSong:()=>chosen?selection?.a:null,
   generate:async(url,seconds,prepareLink)=>{
    if(busy)return;
@@ -1326,7 +1326,7 @@ if(guided){
      const status=$('.progress p');
      const audio=await prepareLink(url,seconds,message=>status.textContent=message,controller.signal);
      if(controller.signal.aborted)return;
-     ({mix,frames,hz,scene,title,artist}=audio);
+     ({mix,frames,hz,scene,title,artist,lines}=audio);
     }else{
      const score=await prepare(selection.a.id);
      if(!score)return;

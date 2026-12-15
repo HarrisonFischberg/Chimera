@@ -4,8 +4,15 @@ Choose **Chimera library** or **Paste URL**, select 30 seconds, 2 minutes or Ful
 
 - The library path synthesizes the score and sings it in the browser.
 - For a recording you can process, use an HTTPS YouTube link or a direct public HTTPS MP3 link on port 443. Direct links must end in .mp3 before the query string and serve the file without redirects or sign-in. The limits are six minutes for recordings and 32 MB for direct MP3 files.
-- URL mode requires the current Mac helper. Install or update with `python3 tools/install_bridge.py` on Apple Silicon and allow local network access for the site. Demucs separates the recording. Chimera sings the extracted melody and uses the vocal envelope for articulation. Separation can leave vocal bleed, and harmonies can affect pitch tracking.
-- The backing comes from the recording's drums, bass, guitar, piano and other stems. Estimated instrument notes drive animation only. The browser encodes the stereo mix and video locally.
+- URL mode requires the current Mac helper. Install or update with `python3 tools/install_bridge.py` on Apple Silicon and allow local network access for the site. The first use can download Demucs and Whisper small.en. Later runs use cached weights. A locally cached base.en model is a fallback.
+
+## V2 vocals
+
+The helper separates the song, transcribes English words locally and estimates the lead pitch and loudness every 10 milliseconds. It returns these measurements and five instrumental stems. The original vocal file stays in the helper's temporary directory. The browser fits the syllables to detected attacks, gives the score to Chimera's native singer, and uses its vocal gestures for the wireframe performance. Estimated instrumental notes drive the visuals only. The soundtrack uses the recording's drums, bass, guitar, piano and remaining instruments.
+
+Select **Review lyrics before rendering** to edit the timed transcript. Highlighted words have lower recognition confidence. A slot can take several words or be cleared. Keep edits near the original syllable count. The last recording's analysis, instrument files and vocal score are reused in the same tab for the same URL and duration. Changing a word rebuilds the vocal score. Reload the page to clear the in-memory cache.
+
+Pitch and timing are estimates. When a second sustained pitch is clear enough, the engine sings a quieter additional part with the same syllables. Complex choirs, unrelated backing lyrics, noisy audio and overlapping instruments can lead to missed harmonies, bleed or incorrect words. Instrumental excerpts without detectable pitch play with the backing alone.
 
 ## Archived workshop
 

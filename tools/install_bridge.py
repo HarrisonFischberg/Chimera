@@ -25,7 +25,7 @@ def install():
             raise SystemExit(f"Install {exe} first.")
         bins.append(str(Path(path).parent))
     target.mkdir(mode=0o700, parents=True, exist_ok=True)
-    for file in ("tools/studio_bridge.py", "tools/voice_convert.py", "tools/bridge-requirements.txt",
+    for file in ("tools/studio_bridge.py", "tools/vocal_score.py", "tools/voice_convert.py", "tools/bridge-requirements.txt",
                  "skills/youtube-stem-video/scripts/download_mp3.py",
                  "skills/youtube-stem-video/scripts/requirements.txt"):
         dest = target / file

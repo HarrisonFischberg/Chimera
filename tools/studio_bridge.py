@@ -237,6 +237,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 40000:
                 return self.send_error(413)
             data = json.loads(self.rfile.read(size))
+            v2 = data.get("vocalVersion") == 2
             if mp3:
                 data = {"url": data["url"], "seconds": data.get("seconds"), "melody": True, "separate": True}
             if self.path == "/director":
@@ -268,12 +269,23 @@ class Handler(BaseHTTPRequestHandler):
                 if data.get("separate") is True:
                     local_stems(directory / "soundtrack.mp3")
                     names.extend(STEMS)
-                pitch = melody(directory) if data.get("melody") is True and "vocals" in names else None
-                events = instrument_events(directory) if pitch is not None else []
+                performance = pitch = None
+                if data.get("melody") is True and "vocals" in names:
+                    if v2:
+                        from vocal_score import analyze
+                        performance = analyze(directory)
+                        # Only instrumental media crosses the bridge in V2.
+                        names = [name for name in STEMS if name != "vocals"]
+                    else:
+                        pitch = melody(directory)
+                events = instrument_events(directory) if performance or pitch is not None else []
                 boundary = secrets.token_hex(20)
                 self.start(200, "multipart/form-data; boundary=" + boundary)
                 self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\n{title}\r\n'.encode())
                 self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="cues"\r\n\r\n{json.dumps(cues)}\r\n'.encode())
+                if performance:
+                    performance["events"] = events
+                    self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="performance"\r\n\r\n{json.dumps(performance)}\r\n'.encode())
                 if pitch is not None:
                     self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="pitch"\r\n\r\n{json.dumps(pitch)}\r\n'.encode())
                     self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="events"\r\n\r\n{json.dumps(events)}\r\n'.encode())

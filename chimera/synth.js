@@ -81,6 +81,23 @@ function phrase(body,score,frames){
    patch[11]=.4+.48*presence;
   }
   x.engine_set_source(h);
+  if(!score.curve&&!score.profile){
+   // Preserve the score's intended depth on sustained notes. Keep quick
+   // transitions steady so the following consonant lands on a clean pitch.
+   for(const g of gestures)if(g.label==='vibrato'&&g.targets.vibrato!=null){
+    const span=g.t1-g.t0;
+    g.targets.vibrato*=clamp(span/.48,.22,1);
+    g.rampOut=Math.min(.14,.32*span);
+   }
+  }
+  if(score.curve){
+   // Preserve measured slides and vibrato with the same control used for score bends.
+   for(const [t,f0] of score.curve){
+    gestures.push({t0:t,t1:t+.01,rampIn:.014,rampOut:.016,strength:30,
+     targets:{f0},label:'bend'});
+   }
+   gestures.sort((a,b)=>a.t0-b.t0);
+  }
   schedule(h,gestures);
   const data=new Float32Array(Math.round(48000*(end+.4)));
   for(let p=0;p<data.length;p+=2000){
@@ -125,7 +142,10 @@ function dynamics(data,score){
  const A=profile?10**((2.4+profile[2]*.09)/40):1,den=1+alpha/A;
  const b0=(1+alpha*A)/den,b1=-2*Math.cos(w)/den,b2=(1-alpha*A)/den,a2=(1-alpha/A)/den;
  let z1=0,z2=0;
- let lo=0,mid=0,env=0,sum=0,idx=1;
+ let lo=0,mid=0,env=0,sum=0,idx=1,bright=0,sibilance=0,expression=1;
+ const energy=score.energy;
+ const levelsByTime=energy?.filter(x=>x>.035).sort((a,b)=>a-b);
+ const reference=levelsByTime?.[Math.floor(levelsByTime.length*.65)]||.5;
  for(let i=0;i<data.length;i++){
   lo+=.0117*(data[i]-lo);
   let y=data[i]-lo;
@@ -141,6 +161,16 @@ function dynamics(data,score){
   while(idx<grid.length-1 && t>=grid[idx])idx++;
   const frac=clamp((t-grid[idx-1])/(grid[idx]-grid[idx-1]),0,1);
   f*=clamp((.18/(.021+Math.sqrt(Math.max(0,env))))**.37,.52,2.1)*(levels[idx-1]*(1-frac)+levels[idx]*frac);
+  // Tame sustained high-frequency spikes without softening brief consonant attacks.
+  bright+=.54*(f-bright);
+  const air=f-bright;
+  sibilance+=.002*(air*air-sibilance);
+  if(!profile)f-=air*clamp((sibilance-.00018)*100,0,.43);
+  if(energy){
+   const level=energy[Math.floor(i/480)-score.energyOffset]??0;
+   expression+=.001*(clamp((level/reference)**.42,.32,1.35)-expression);
+   f*=expression;
+  }
   data[i]=f;sum+=f*f;
  }
  return .08/Math.max(.027,Math.sqrt(sum/data.length));
@@ -174,7 +204,7 @@ export async function vocals(id,takes,len,hz,update,scene){
    }
   }else if(frames)scene.voices.push({t:takes[j][0],body:takes[j][1],frames});
   const [time,,role]=takes[j],pos=Math.round(time*hz);
-  const [pan,level]=({lead:[0,1],reply:[.38,.84],high:[.4,.78],double:[-.28,.2],left:[-.72,.49],right:[.72,.49],bass:[-.16,.32],air:[.53,.15]})[role]||[0,.6];
+  const [pan,level]=({lead:[0,1],harmony:[.21,.32],reply:[.38,.84],high:[.4,.78],double:[-.28,.2],left:[-.72,.49],right:[.72,.49],bass:[-.16,.32],air:[.53,.15]})[role]||[0,.6];
   const scale=gain*(id==='bird'&&role!=='lead'?.14:level),a=scale*Math.sqrt(1-pan),b=scale*Math.sqrt(1+pan);
   const step=48000/hz;
   for(let i=Math.max(0,-pos);i+pos<len && i*step<y.length;i++){
@@ -189,7 +219,7 @@ export async function vocals(id,takes,len,hz,update,scene){
  async function lane(){
   let worker;
   if(poolSize>1&&typeof Worker!=='undefined'){
-   try{worker=new Worker('singer.js?v=23',{type:'module'})}catch{}
+   try{worker=new Worker('singer.js?v=24',{type:'module'})}catch{}
   }
   try{
    while(next<takes.length){
