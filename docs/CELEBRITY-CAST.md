@@ -70,3 +70,19 @@ Nothing is filtered. Lyrics go through the vocal engine exactly as written:
 - Unknown or invented words fall back to letter-to-sound rules in the Rust engine (`vocal-synth/crates/chimera/src/phonetics/english.rs`), so even made-up creature names sing.
 
 The only limits are musical: a line may use at most 55 syllables per phrase and text must be English (a-z, apostrophes).
+
+## Local voice conversion
+
+Select a voice under **3D performers**, generate sound, then choose **Convert voice**. The new lead plays with the original backing. Download the mix or individual stems as WAV or MP3. **Restore impression** brings back the original vocal. Both results are synthetic. Missing models, decoding failures and silent responses leave the original mix intact.
+
+On Apple Silicon, run `python3 tools/install_bridge.py` and `python3 tools/install_voice_runtime.py` with uv, Node, ffmpeg and git installed. The first command installs or refreshes the login helper. The second installs [RVC inference code](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/tree/81eed5e8f68b6bed1789f682fe78cdd324495afc/infer/module) and the [ContentVec encoder](https://huggingface.co/IAHispano/Applio/tree/5cab9acca00deb55a29bc2340acbcfc3568e00b5/Resources/embedders/contentvec). Allow local network access for the website.
+
+Supply only trusted RVC v2 pitch-conditioned archives you have permission to use. Under `~/Library/Application Support/Chimera/Community-Voices/`, place the ZIP files named in [the model registry](../tools/voice_convert.py) and a `sources.json` array containing the `filename`, independently verified `sha256`, `source` and `license` for each. The helper checks the digest and reads the first matching weights file with weights-only loading. It uses the generator without an optional retrieval index. No voice weights ship with this repo. Restart the helper after changing a cached model.
+
+The site posts multipart fields `character` and `audio` (isolated mono PCM16 WAV, up to six minutes) to `http://127.0.0.1:8189/convert` with `X-Chimera: 1`. The helper accepts the exact production origin and returns mono WAV at the same rate and length. It runs one job at a time. Closing the dialog discards the result but an active conversion can finish on the Mac. RunPod remains separate for Wan.
+
+## Video and reference review
+
+A selected voice opens the workshop with the current mix and a separate 3D performer. Wan accepts a user-supplied photo. The voice picker never fetches a portrait for rendering. Standard Chimera rendering still uses the previous path.
+
+In the locked 3D workshop, enable **Review video frames** before importing a permitted YouTube link. The helper samples one thumbnail per five seconds, up to 72, and discards temporary files. The shot planner receives per-shot brightness and color descriptions. Automatic planning uses them directly and AI planners receive them with timing and energy. Review the plan before rendering. Unavailable video falls back to audio. Frames and visual references stay within the current workshop session. Closing it releases the thumbnails.

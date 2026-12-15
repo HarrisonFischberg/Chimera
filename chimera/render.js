@@ -35,7 +35,7 @@ self.onmessage=async e=>{
   meta.duration=len/hz;
   update('Loading the instrument bank',.04);
   // A celebrity or custom voice can override the vocal take without a 3D rig.
- const profile=Object.hasOwn(cast,params.performer)?cast[params.performer]:(params.profile||null);
+ const profile=params.profile||(Object.hasOwn(cast,params.performer)?cast[params.performer]:null);
   if(profile)for(const take of takes){
    take[1]=profile[1];
    take[3]={...take[3],profile,vibrato:profile[2]};

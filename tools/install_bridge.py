@@ -4,6 +4,7 @@ import os
 import platform
 import plistlib
 import shutil
+import time
 import subprocess
 
 base = Path(__file__).resolve().parents[1]
@@ -24,7 +25,7 @@ def install():
             raise SystemExit(f"Install {exe} first.")
         bins.append(str(Path(path).parent))
     target.mkdir(mode=0o700, parents=True, exist_ok=True)
-    for file in ("tools/studio_bridge.py", "tools/bridge-requirements.txt",
+    for file in ("tools/studio_bridge.py", "tools/voice_convert.py", "tools/bridge-requirements.txt",
                  "skills/youtube-stem-video/scripts/download_mp3.py",
                  "skills/youtube-stem-video/scripts/requirements.txt"):
         dest = target / file
@@ -46,7 +47,14 @@ def install():
     }
     plist.write_bytes(plistlib.dumps(config))
     subprocess.run(["launchctl", "bootout", domain + "/" + label], capture_output=True)
-    subprocess.run(["launchctl", "bootstrap", domain, plist], check=True)
+    # launchd can take a moment to retire the previous job after bootout.
+    for attempt in range(5):
+        result = subprocess.run(["launchctl", "bootstrap", domain, plist], capture_output=True)
+        if result.returncode == 0:
+            break
+        if result.returncode != 5 or attempt == 4:
+            raise SystemExit(result.stderr.decode())
+        time.sleep(1)
     print("Installed", plist)
 
 

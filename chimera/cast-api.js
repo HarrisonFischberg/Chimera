@@ -238,7 +238,7 @@ export async function sequence(args,state,report){
  state.plan??=await engine.plan(args.file,args.audioUrl,args.duration);
  const {duration,audio,shots}=state.plan;
  if(args.director&&!state.directed){
-  state.directed=await (await import('./director.js?v=1')).direct(args,state.plan,report)
+  state.directed=await (await import('./director.js?v=2')).direct(args,state.plan,report)
   return null
  }
  const list=state.directed?.list
@@ -286,4 +286,21 @@ export async function sequence(args,state,report){
   report('Stitching '+shots+' shots…');
   return await engine.assemble(clips,duration,audio,f=>report('Stitching · '+Math.floor(f*100)+'%'),actor);
  }finally{worker?.terminate();actor?.dispose()}
+}
+
+// Convert only the isolated lead. Keep the accompaniment in the browser.
+export async function convertVocal(blob,character,signal){
+ const form=new FormData();
+ form.append('audio',blob,'vocals.wav');
+ form.append('character',character);
+ let r;
+ try{
+  r=await fetch('http://127.0.0.1:8189/convert',{method:'POST',credentials:'omit',
+   headers:{'X-Chimera':'1'},body:form,signal,redirect:'error'});
+ }catch(e){
+  if(signal.aborted)throw e;
+  throw Error('Start the Chimera helper on this device and allow local network access.');
+ }
+ if(!r.ok)throw Error((await r.json().catch(()=>null))?.error||'Update your local helper and install a matching RVC model.');
+ return r.blob();
 }
