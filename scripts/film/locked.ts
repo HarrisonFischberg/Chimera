@@ -12,7 +12,7 @@ export async function performance(args,audio,duration,width,height){
  }else if(!mouth&&audio)mouth=recordedMouth(audio,duration)
  if(!mouth)throw Error('Choose a Studio song or attach audio for lip sync.')
  const canvas=new OffscreenCanvas(width,height)
- const draw=await stage(canvas,{mouth},[],'','',args.bpm||100,{performer:args.rig,quality:'layer',glb:args.glb})
+ const draw=await stage(canvas,{mouth},[],'','',args.bpm||100,{performer:args.rig,quality:'layer',glb:args.glb,angles:args.angles})
  const gl=canvas.getContext("webgl2")!
  return {
   paint(ctx,t){

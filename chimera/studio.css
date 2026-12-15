@@ -413,3 +413,8 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 @media(max-width:740px){
  #browse .createActions #create,#browse .createActions #songOnly{min-width:0;white-space:nowrap;min-height:46px}
 }
+#localOptions,#shotPlan,#ytChoice{min-width:0;max-width:100%}
+#shotPlan details{border-top:1px solid var(--line);padding:10px 0}
+#shotPlan summary,#ytInfo,#gpuHint{overflow-wrap:anywhere;white-space:normal}
+#shotPlan textarea,#shotPlan select,#ytChoice button{margin:7px 0}
+#shotPlan summary{font-size:14px;line-height:1.4}

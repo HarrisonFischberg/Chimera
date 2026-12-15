@@ -1,6 +1,6 @@
 import {cast} from './performers.js?v=21';
 import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=4';
-import * as castApi from './cast-api.js?v=6';
+import * as castApi from './cast-api.js?v=7';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
@@ -466,13 +466,20 @@ function movieWorkshop(name){
  const selectedVoice=s?name:celebrityVoice;
  const canMix=track&&track.a.id===song.id&&(track.singerName||null)===(selectedVoice||null)&&buffers[0];
  modal('Wan · Music video',
-  '<p>ComfyUI on this Mac’s private tunnel · RunPod compute is billed hourly.</p>'+
+  '<p>RunPod uses your private tunnel and bills for uptime. Locked 3D also supports local rendering.</p>'+
   '<form id="vidForm">'+
   (s?'':'<label>Performer<select id="vstyle"><option value="locked">Locked 3D · '+safe(name)+'</option>'+(glb?'<option value="model">Locked 3D · loaded GLB</option>':'')+'<option value="wan">Wan · generated performer</option></select></label>')+
+  '<div id="localOptions"><label>Render scenery<select id="vdevice"><option value="pod">RunPod · Wan 2.2</option><option value="gpu">This device · Wan 2.1 WebGPU (beta)</option></select></label>'+
+  '<p id="gpuHint" hidden>Desktop Chrome · About 5 GB of model files on first use. Allow 16 GB of memory or more. Downloads begin only when you render. The browser caches weights on this device. <button type="button" class="text" id="clearWan">Clear models</button></p>'+
+  '<label>Shot director<select id="vdir"><option value="">Manual · one location per line</option><option value="auto">Automatic · follow the music</option><option value="mac">Local AI · Mac helper</option><option value="browser">Browser AI · compatible devices</option>'+(apiKey?'<option value="session">AI · '+safe(provider)+' session key</option>':'')+'</select></label>'+
+  '<label id="dirStyle" hidden>Visual style<select id="vstyleNote"><option>Cinematic</option><option>Dreamlike</option><option>Surreal and playful</option><option>Documentary</option></select><small>Review every five-second shot before rendering. AI gets your vision, song title and energy levels. Session providers may charge. Automatic cuts fill gaps if AI is unavailable.</small></label></div>'+
   '<p id="vguide"></p><label><span id="vscene">Scene</span><textarea required id="vprompt" rows="3"></textarea></label>'+
   '<label>Song<input id="vtitle" value="'+safe(song.title||'')+'"></label>'+
   '<label>Artist<input id="vertist" value="'+safe(song.artist||'')+'"></label>'+
   '<label id="vphoto">Reference photo '+(needsPhoto?'(required)':'(optional)')+'<input id="vimg" type="file" accept=".png,.jpg,.jpeg,.webp" '+(needsPhoto?'required':'')+'></label>'+
+  '<details id="ytChoice"><summary>Import YouTube audio</summary><label>Video link<input id="ytUrl" type="text" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label>'+
+  '<label><input type="checkbox" checked id="ytSeparate"> Separate six stems for mixing and lip timing</label><small>Use a track you can process, up to six minutes. Your local <a href="https://github.com/HarrisonFischberg/Chimera/blob/main/docs/BROWSER-STUDIO.md" target="_blank" rel="noopener">Chimera helper</a> contacts YouTube. Separation runs on this computer.</small>'+
+  '<button type="button" id="ytLoad" class="outline">Import audio</button><p id="ytInfo" role="status"></p></details>'+
   '<label>Soundtrack<input id="vfile" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a"></label>'+
   '<label id="stemChoice" hidden>Separate vocals for timing (optional)<input type="file" id="vstem" accept="audio/*"><small>Use an isolated vocal starting at the same point as the soundtrack. It stays in this browser.</small></label>'+
   '<details id="bundleChoice"><summary>Import separated stems</summary><p>Select soundtrack.mp3 and vocals.mp3 together, or choose vocals and instrument files from the same song. <a href="https://github.com/HarrisonFischberg/Chimera/tree/main/skills/youtube-stem-video" target="_blank" rel="noopener">Prepare files on your computer</a></p>'+
@@ -487,7 +494,7 @@ function movieWorkshop(name){
   '<label id="libraryChoice" hidden><input type="checkbox" id="useLibrary" checked> Render the selected Studio song if no audio is attached</label>'+
   '<label>Resolution<select id="vres"><option>480p</option><option>720p</option></select></label>'+
   '<label>Frame<select id="var"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>'+
-  '<button class="primary" type="submit">Generate clip</button></form><p role="status" id="vidStatus"></p>');
+  '<div id="shotPlan"></div><button class="primary" type="submit">Generate clip</button></form><p role="status" id="vidStatus"></p>');
  const originalPrompt=needsPhoto?'The subject in my uploaded photo singing on a warmly lit stage.':
   singingPrompt(name,{background:s?'':'sunlit forest'});
  const form=$('#vidForm'),box=$('#vidStatus'),length=$('#vdur'),button=form.querySelector('button.primary');
@@ -495,22 +502,35 @@ function movieWorkshop(name){
  const prompts={locked:'Sunlit forest clearing with drifting golden leaves',wan:originalPrompt};
  let previous=locked()?'locked':'wan';
  $('#vprompt').value=prompts[previous];
- let state=null,output=null;
- function reset(){
+ const controller=new AbortController(),signal=controller.signal
+ panel.addEventListener('close',()=>controller.abort(),{once:true})
+ let state=null,output=null,device=false;
+ function reset(e){
+  if(e?.target?.closest('#shotPlan'))return
+  $('#shotPlan').replaceChildren()
   state=null;
   const seconds=Number(length.value);
   const long=!seconds||seconds>5,rig=locked();
   const style=rig?'locked':'wan';
+  $('#localOptions').hidden=!rig
+  $('#ytChoice').hidden=!rig
+  const gpu=rig&&$('#vdevice').value==='gpu'
+  if(gpu!==device){
+   $('#vres').replaceChildren(...(gpu?['240p','480p']:['480p','720p']).map(n=>new Option(n,n)))
+   device=gpu
+  }
+  $('#gpuHint').hidden=!gpu
+  $('#dirStyle').hidden=!rig||!$('#vdir').value
   if(style!==previous){
    prompts[previous]=$('#vprompt').value;
    $('#vprompt').value=prompts[style];
    previous=style;
   }
   $('#vguide').textContent=rig?'One 3D model throughout. Studio songs use the singer’s mouth timing. Uploads use approximate audio timing.':'Wan generates the subject anew. Appearance and mouth timing can vary.';
-  $('#vscene').textContent=rig?'Scenery · one location per line, switching every 5 seconds':'Scene';
+  $('#vscene').textContent=rig?($('#vdir').value?'Vision · locations, mood and movement':'Scenery · one location per line, switching every 5 seconds'):'Scene';
   $('#vphoto').hidden=$('#wikiChoice').hidden=rig;
   $('#stemChoice').hidden=$('#bundleChoice').hidden=!rig;
-  button.textContent=long?'Generate music video':'Generate clip';
+  button.textContent=rig&&$('#vdir').value?'Plan shots':long?'Generate music video':'Generate clip';
   $('#shotNote').hidden=!long;
   $('#referenceCuts').hidden=rig||!long||!$('#vimg').files.length;
   $('#libraryChoice').hidden=(!rig&&!long)||!!canMix||!selection;
@@ -526,6 +546,7 @@ function movieWorkshop(name){
  $('#vimg').onchange=reset;
  length.onchange=reset;
  let preview;
+ $('#clearWan').onclick=async()=>{await caches.delete('chimera-wan-6a63c8b');$('#clearWan').textContent='Cache cleared'}
  const parts=$('#parts'),bundle=$('#bundle'),note=$('#stemStatus'),player=$('#stemPreview');
  function clearPreview(){
   if(preview)URL.revokeObjectURL(preview);
@@ -572,6 +593,35 @@ function movieWorkshop(name){
    };
   }catch(e){note.textContent=e.message}
  };
+ $('#ytLoad').onclick=async()=>{
+  const info=$('#ytInfo'),url=$('#ytUrl').value.trim(),separate=$('#ytSeparate').checked
+  if(!url){info.textContent='Paste a YouTube link.';return}
+  const controls=form.querySelectorAll('input,select,button,textarea')
+  controls.forEach(el=>el.disabled=true)
+  info.textContent=separate?'Downloading and separating six stems locally…':'Fetching audio locally…'
+  try{
+   const {local}=await import('./director.js?v=1')
+   const result=await (await local('youtube',{url,separate},signal)).formData()
+   if(signal.aborted||!form.isConnected)return
+   const files=result.getAll('files')
+   if(!files[0]||files[0].name!=='soundtrack.mp3'||(separate&&files.length!==7))throw Error('Incomplete audio import.')
+   $('#vtitle').value=result.get('title')||'YouTube audio'
+   $('#vertist').value=''
+   length.value='0'
+   if(separate){
+    const transfer=new DataTransfer()
+    files.forEach(f=>transfer.items.add(f));bundle.files=transfer.files
+    $('#bundleChoice').open=true
+    await bundle.onchange()
+   }else{
+    assign(bundle);parts.replaceChildren();attach(files[0],null)
+    $('#bundleChoice').open=true
+    note.textContent='Soundtrack attached. Timing is estimated from the full mix.'
+   }
+   info.textContent=$('#vtitle').value+' · ready'
+  }catch(err){info.textContent=err.message}
+  finally{controls.forEach(el=>el.disabled=false)}
+ }
  $('#vfile').onchange=()=>{if(preview)assign($('#vstem'));clearPreview();note.textContent=''};
  panel.addEventListener('close',()=>{clearPreview();if(output)URL.revokeObjectURL(output)},{once:true});
  $('#vshare').onclick=async()=>{
@@ -591,6 +641,12 @@ function movieWorkshop(name){
     prompt:$('#vprompt').value.trim(),file:$('#vfile').files[0],image:$('#vimg').files[0],audioUrl:$('#vaudio').value.trim()};
    if(locked()){
     args.rig=name;
+    args.device=device
+    args.signal=signal
+    args.director=$('#vdir').value
+    args.style=$('#vstyleNote').value
+    args.song=(title+' '+artist).slice(0,200)
+    if(args.director==='session')args.ask=async prompt=>(await import('./discover.js?v=32')).ask(provider,apiKey,prompt)
     args.glb=$('#vstyle').value==='model'?glb:null;
     args.stem=$('#vstem').files[0];
     args.image=null;
@@ -626,7 +682,7 @@ function movieWorkshop(name){
     if(wiki?.extract)args.prompt+=' '+wiki.extract.slice(0,200);
    }
    if(!form.isConnected)return;
-   box.textContent='Sending to ComfyUI…';
+   box.textContent='Preparing render…';
    if(args.rig||duration===0||duration>5){
     state??={args,clips:[]};
     box.scrollIntoView({block:'nearest'});
@@ -636,6 +692,19 @@ function movieWorkshop(name){
     };
     const bytes=await castApi.sequence(state.args,state,report);
     if(!form.isConnected)return;
+    if(!bytes){
+     const {review}=await import('./director.js?v=1')
+     review($('#shotPlan'),state.directed,i=>{
+      delete state.clips[i]
+      if(state.job)state.job=null
+      if(output){URL.revokeObjectURL(output);output=null;box.replaceChildren()}
+      button.textContent='Render shot list'
+     })
+     button.textContent='Render shot list'
+     box.textContent=state.plan.shots+' shots planned · '+state.plan.duration.toFixed(1)+' seconds'
+     $('#shotPlan').scrollIntoView({block:'start'})
+     return
+    }
     if(output)URL.revokeObjectURL(output);
     output=URL.createObjectURL(bytes);
     const link=document.createElement('a');
@@ -644,8 +713,8 @@ function movieWorkshop(name){
     link.textContent='Download MP4';
     box.replaceChildren('Video ready · ',link);
     link.focus();
-    state=null;
-    button.textContent='Generate again';
+    if(state.directed)button.textContent='Reassemble video'
+    else{state=null;button.textContent='Generate again'}
     return;
    }
    let clip=await castApi.submitVideo(args);
@@ -663,7 +732,7 @@ function movieWorkshop(name){
    link.focus();
   }catch(err){
    box.textContent=err.message;
-   if(state?.job||state?.clips.length)button.textContent='Resume video';
+   if(state?.job||state?.clips.length||state?.directed)button.textContent='Resume video';
    else state=null;
   }finally{controls.forEach(el=>el.disabled=false)}
  };
@@ -818,7 +887,7 @@ function importSong(side,title,artist,select){
  modal('Import a performance',`<form id="importForm">
  <label>Song title<input id="title" maxlength="96" required></label>
  <label>Artist<input id="artist" maxlength="96" required></label>
- <button type="button" id="openStems" class="outline">Use a soundtrack or separated stems for video</button>
+ <button type="button" id="openStems" class="outline">YouTube link, soundtrack or separated stems</button>
  <label>Melody file<input id="music" type="file" accept=".mid,.midi,.kar,.wav,.mp3,.m4a,.flac,.ogg,audio/*" required></label>
  <p id="fileHelp">Choose MIDI, karaoke (.kar), or isolated singing (WAV, MP3, or another format your browser can decode). A full band can obscure the pitch.</p>
  <label id="midiChoice" hidden>Vocal channel<select id="manual"><option value="">Auto</option>${Array.from({length:16},(_,i)=>i===9?'':'<option value="'+i+'">'+(i+1)+'</option>').join('')}</select></label>
@@ -827,7 +896,7 @@ function importSong(side,title,artist,select){
  <p>Files stay in this tab. Without an LRC or embedded lyrics, Studio searches LRCLIB by title and artist. No API key needed for local files.</p>
  <button class="primary">Use song</button></form><button id="backSearch" class="text">Back to search</button>`);
  $('#title').value=title;$('#artist').value=artist;
- $('#openStems').onclick=()=>{movieWorkshop(actor);$('#bundleChoice').open=true;$('#bundleChoice').scrollIntoView({block:'center'})};
+ $('#openStems').onclick=()=>{movieWorkshop(actor);$('#bundleChoice').open=true;$('#ytChoice').open=true;$('#ytUrl').focus()};
  const isMidi=f=>/\.(midi?|kar)$/i.test(f.name);
  $('#music').onchange=()=>{
   const f=$('#music').files[0];if(!f)return;

@@ -98,7 +98,7 @@ async function choose(provider,key,info){
   return {index,channel,tonic};
  }catch{throw Error('Your provider did not return a usable melody choice. Try a different title.')}
 }
-async function ask(provider,key,prompt){
+export async function ask(provider,key,prompt){
  const ai=provider==='openai';
  check(ai||provider==='anthropic','Select a provider.');
  const url=ai?'https://api.openai.com/v1/responses':'https://api.anthropic.com/v1/messages';

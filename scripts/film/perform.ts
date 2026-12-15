@@ -66,7 +66,7 @@ export async function stage(canvas,scene,lines,title,artist,bpm,params){
   actor.root.position.y=.026*Math.sin(beat)*(.25+energy)
   if(layer){
    const shot=Math.floor(t/5),phase=t/5-shot
-   const [angle,range,rise,slide]=[[0,6.35,.1,.14],[-.41,5.65,.25,.14],[.38,6.25,-.18,-.12],[.12,5.25,.14,-.16]][shot%4]
+   const [angle,range,rise,slide]=[[0,6.35,.1,.14],[-.41,5.65,.25,.14],[.38,6.25,-.18,-.12],[.12,5.25,.14,-.16]][params.angles?.[shot]??shot%4]
    const yaw=angle+slide*(phase-.5)
    const radius=(range+.24*Math.cos(phase*Math.PI))*Math.max(1,.87/aspect)
    camera.position.set(Math.sin(yaw)*radius,rise+.09*Math.sin(t*.45),Math.cos(yaw)*radius)

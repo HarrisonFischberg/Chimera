@@ -1,5 +1,7 @@
 # Chimera Studio
 
+[Browser Wan, YouTube import and AI director](docs/BROWSER-STUDIO.md)
+
 [Open the studio](https://harrisonfischberg.com/chimera/) · [Try the deer](https://harrisonfischberg.com/chimera/?performer=Deer&song=mahna) · [Publishing runs](https://github.com/HarrisonFischberg/Chimera/actions/workflows/publish.yml) · [Live revision](https://harrisonfischberg.com/chimera/build.json)
 
 This repository is the source for the music library, vocal engine, accompaniment, original wireframe renderer and 40 3D performers on Harrison's website. The browser synthesizes and encodes performances on the visitor's device. It never needs a GitHub token for this repo.
