@@ -60,13 +60,13 @@ const examples=[
 ];
 const scores=new Map(examples.map(s=>[s.id,s]));
 function summary({id,title,artist,credit,backingOnly}){return {id,title,artist,credit,backingOnly}}
-async function job(type,params,title,status){
+async function job(type,params,title,status,standalone=false){
  if(!status){
- modal(title,'<div class="progress"><div class="spinner"></div><p role="status">Preparing your session…</p><progress max="1" value=".01" aria-label="Progress"></progress></div><p>Keep this tab open. Video generation can take several minutes.</p><button class="outline" id="cancel">Cancel</button>');
+ modal(title,'<div class="progress"><div class="spinner"></div><p role="status">Preparing your session…</p><progress max="1" value=".01" aria-label="Progress"></progress></div><p>Keep this tab open while Chimera renders.</p><button class="outline" id="cancel">Cancel</button>');
  $('#cancel').onclick=abort;
  }
  const levels=type==='film'?volumes():null;
- const step=busy?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
+ const step=busy&&!standalone?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  if(!status)$('progress').value=step[0];
  const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=20'):'render.js?v=23',{type:'module'});
  return new Promise((resolve,reject)=>{
@@ -296,6 +296,7 @@ function showActor(name){
  $('#chooseCast b').textContent=name;
  $('#chooseCast small').textContent=cast[name][0];
  const i=$('#chooseCast i');i.className='portrait face'+names.indexOf(name);i.style.cssText='';
+ updateSingerState();markStrip();
 }
 // Mirror a celebrity into the performer slot: portrait, name and timbre.
 function showSinger(name){
@@ -306,12 +307,44 @@ function showSinger(name){
  const i=$('#chooseCast i'),url=s.photo?'cast/celebrities/'+s.photo+'.jpg':null;
  if(url){i.className='portrait face0';i.style.cssText="background-image:url('"+url+"');background-size:cover;background-position:center top"}
  else{i.className='portrait face'+(Math.max(0,names.indexOf(actor)));i.style.cssText=''}
+ updateSingerState();markStrip();
+}
+// One-tap celebrity selection from the strip inside 3D performers.
+function pickSinger(name){
+ stopSample();auditionOverride=null;
+ celebrityVoice=name;showSinger(name);
+ toast(name+' impression selected.');
+}
+function updateSingerState(){
+ const el=$('#singerState');if(!el)return;
+ const voice=celebrityVoice?celebrityVoice+' impression':'Chimera voice';
+ $('#original').textContent='Wireframe singer & instruments · '+voice;
+ el.textContent=(glb?'Loaded model':actor)+' on stage · '+(celebrityVoice?voice:cast[actor][0]);
+ el.classList.toggle('plain',!celebrityVoice);
+}
+// One-tap voice selection leaves the stage animal unchanged.
+function renderStarStrip(){
+ const strip=$('#starStrip');if(!strip||strip.childElementCount)return;
+ strip.innerHTML='<button type="button" data-pick="" aria-pressed="false">Default</button>'+Object.keys(celebrityCast).map(name=>{
+  const s=celebrityCast[name],url=s.photo?'cast/celebrities/'+s.photo+'.jpg':null;
+  const face=url
+   ?'<i class="portrait face" style="background-image:url(\''+url+'\');background-size:cover;background-position:center top"></i>'
+   :'<i class="portrait face" style="display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700">'+initialsOf(name)+'</i>';
+  return '<button type="button" aria-label="'+safe(name)+'" data-pick="'+safe(name)+'" aria-pressed="false">'+face+'<span>'+name+'</span></button>';
+ }).join('');
+ all('#starStrip [data-pick]').forEach(b=>b.onclick=()=>{if(b.dataset.pick)pickSinger(b.dataset.pick);else{stopSample();auditionOverride=null;showActor(actor)}});
+ markStrip();
+}
+function markStrip(){
+ all('#starStrip [data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===(celebrityVoice||''))));
 }
 function style3d(active){
- stopSample();
+ stopSample();auditionOverride=null;
  pressed($('#models'),active);pressed($('#classic'),!active);
  $('#original').hidden=active;$('#casting').hidden=!active;
- if(active)showActor(actor);
+ const help=$('#modelsHelp');if(help)help.hidden=!active;
+ if(active)renderStarStrip();
+ updateSingerState();markStrip();
 }
 $('#classic').onclick=()=>style3d(false);
 $('#models').onclick=()=>style3d(true);
@@ -329,6 +362,7 @@ $('#chooseCast').onclick=()=>{
 // reference info and voice-clone models are found live through cast-api.js.
 let auditionOverride=null;
 let celebrityVoice=null;
+updateSingerState();
 const initialsOf=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 // Bundled screenshot when available, initials otherwise. Celebrities open their detail sheet.
 function starCard(name){
@@ -358,7 +392,7 @@ function bindDiscover(){
    const model=file?castApi.validateModel(await file.arrayBuffer()):await castApi.loadModel(id,$('#sketchToken').value.trim());
    if(!form.isConnected)return;
    showActor(id==='deer'?'Deer':actor);
-   glb=model;
+   glb=model;updateSingerState();
    $('#quality').value='full';$('#quality').disabled=true;
    $('#chooseCast b').textContent=label.slice(0,24);
    dismiss();toast('3D model loaded · Full motion');
@@ -399,7 +433,7 @@ async function celebrityDetail(name){
   realBtn.dataset.playing='1';realBtn.textContent='Stop the real voice';realBtn._audio=a;
   a.onended=()=>{delete realBtn.dataset.playing;realBtn.textContent='Hear their REAL voice'};
  };
- $('#singSong').onclick=()=>{celebrityVoice=name;showSinger(name);dismiss();toast('★ '+name+' will sing your next render. Press Create.');$('#create').focus()};
+ $('#singSong').onclick=()=>{pickSinger(name);dismiss();$('#create').focus()};
  $('#exactVoice').onclick=()=>voiceProviders(name);
  $('#makeVid').onclick=()=>movieWorkshop(name);
 }
@@ -429,7 +463,8 @@ function voiceProviders(name){
 function movieWorkshop(name){
  const s=celebrityCast[name],needsPhoto=s&&!s.original;
  const song=selection?.a||track?.a||{};
- const canMix=track&&track.a.id===song.id&&buffers[0];
+ const selectedVoice=s?name:celebrityVoice;
+ const canMix=track&&track.a.id===song.id&&(track.singerName||null)===(selectedVoice||null)&&buffers[0];
  modal('Wan · Music video',
   '<p>ComfyUI on this Mac’s private tunnel · RunPod compute is billed hourly.</p>'+
   '<form id="vidForm">'+
@@ -440,6 +475,8 @@ function movieWorkshop(name){
   '<label id="vphoto">Reference photo '+(needsPhoto?'(required)':'(optional)')+'<input id="vimg" type="file" accept=".png,.jpg,.jpeg,.webp" '+(needsPhoto?'required':'')+'></label>'+
   '<label>Soundtrack<input id="vfile" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a"></label>'+
   '<label id="stemChoice" hidden>Separate vocals for timing (optional)<input type="file" id="vstem" accept="audio/*"><small>Use an isolated vocal starting at the same point as the soundtrack. It stays in this browser.</small></label>'+
+  '<details id="bundleChoice"><summary>Import separated stems</summary><p>Select soundtrack.mp3 and vocals.mp3 together, or choose vocals and instrument files from the same song. <a href="https://github.com/HarrisonFischberg/Chimera/tree/main/skills/youtube-stem-video" target="_blank" rel="noopener">Prepare files on your computer</a></p>'+
+  '<input type="file" id="bundle" multiple accept="audio/*" aria-label="Select stems"><div id="parts"></div><p role="status" id="stemStatus"></p><div id="stemPreview"></div></details>'+
   '<details><summary>Share audio separately</summary><p>Anyone with the link can download this file for 72 hours. Local rendering does not require sharing.</p><button type="button" id="vshare">Upload selected audio to Litterbox</button><p id="sharedLink"></p></details>'+
   '<label>Or use a Litterbox audio URL<input type="url" id="vaudio" placeholder="https://litter.catbox.moe/…"></label>'+
   (canMix?'<label><input type="checkbox" id="vmix" checked> Use current mix if no audio selected</label>':'')+
@@ -472,7 +509,7 @@ function movieWorkshop(name){
   $('#vguide').textContent=rig?'One 3D model throughout. Studio songs use the singer’s mouth timing. Uploads use approximate audio timing.':'Wan generates the subject anew. Appearance and mouth timing can vary.';
   $('#vscene').textContent=rig?'Scenery · one location per line, switching every 5 seconds':'Scene';
   $('#vphoto').hidden=$('#wikiChoice').hidden=rig;
-  $('#stemChoice').hidden=!rig;
+  $('#stemChoice').hidden=$('#bundleChoice').hidden=!rig;
   button.textContent=long?'Generate music video':'Generate clip';
   $('#shotNote').hidden=!long;
   $('#referenceCuts').hidden=rig||!long||!$('#vimg').files.length;
@@ -488,7 +525,55 @@ function movieWorkshop(name){
  form.oninput=reset;
  $('#vimg').onchange=reset;
  length.onchange=reset;
- panel.addEventListener('close',()=>{if(output)URL.revokeObjectURL(output)},{once:true});
+ let preview;
+ const parts=$('#parts'),bundle=$('#bundle'),note=$('#stemStatus'),player=$('#stemPreview');
+ function clearPreview(){
+  if(preview)URL.revokeObjectURL(preview);
+  preview=null;player.replaceChildren();
+ }
+ function assign(input,file){
+  const transfer=new DataTransfer();
+  if(file)transfer.items.add(file);
+  input.files=transfer.files;
+ }
+ function attach(file,vocals){
+  reset();clearPreview();
+  assign($('#vfile'),file);assign($('#vstem'),vocals);
+  $('#vaudio').value='';
+  preview=URL.createObjectURL(file);
+  player.innerHTML='<audio controls style="width:100%"></audio><a download="Chimera-'+safe(file.name)+'">Download soundtrack</a>';
+  player.firstChild.src=preview;player.lastChild.href=preview;
+  note.textContent='Soundtrack and vocal timing attached. Choose Full song to use the entire track.';
+ }
+ bundle.onchange=async()=>{
+  if(preview){assign($('#vfile'));assign($('#vstem'))}
+  parts.replaceChildren();clearPreview();note.textContent='';
+  if(!bundle.files.length)return;
+  try{
+   const {inspect,mix}=await import('./stem-mixer.js?v=1');
+   if(!form.isConnected)return;
+   const files=inspect(bundle.files),vocals=files.get('vocals');
+   if(files.has('soundtrack'))attach(files.get('soundtrack'),vocals);
+   const stems=[...files.keys()].filter(n=>n!=='soundtrack');
+   if(stems.length===1)return;
+   parts.innerHTML=stems.map(n=>'<label><input type="checkbox" value="'+safe(n)+'" checked> '+safe(n)+'</label>').join('')+'<button class="outline" type="button">Mix selected stems</button>';
+   parts.querySelector('button').onclick=async()=>{
+    const selected=[...parts.querySelectorAll(':checked')].map(el=>files.get(el.value));
+    if(!selected.length){note.textContent='Select at least one stem.';return}
+    const controls=form.querySelectorAll('input,select,button,textarea');
+    controls.forEach(el=>el.disabled=true);
+    try{
+     const {sum,gain}=await mix(selected,text=>{if(!form.isConnected)throw Error('Closed');note.textContent=text});
+     if(!form.isConnected)return;
+     const mp3=await encodeMp3(gain,0,note,[sum]);
+     if(mp3&&form.isConnected)attach(new File([mp3],'remix.mp3',{type:'audio/mpeg'}),vocals);
+    }catch(e){note.textContent=e.message}
+    finally{controls.forEach(el=>el.disabled=false)}
+   };
+  }catch(e){note.textContent=e.message}
+ };
+ $('#vfile').onchange=()=>{if(preview)assign($('#vstem'));clearPreview();note.textContent=''};
+ panel.addEventListener('close',()=>{clearPreview();if(output)URL.revokeObjectURL(output)},{once:true});
  $('#vshare').onclick=async()=>{
   const file=$('#vfile').files[0],target=$('#sharedLink');
   if(!file){target.textContent='Choose a soundtrack first.';return}
@@ -523,7 +608,7 @@ function movieWorkshop(name){
      if(!lead||!form.isConnected)return;
      const band=a.id===b.id?lead:await prepare(b.id,box);
      if(!band||!form.isConnected)return;
-     const mix=await job('render',{a:lead,b:band,whole:true,speed,performer:s?null:name,profile:s?.voice},'',box);
+     const mix=await job('render',{a:lead,b:band,whole:true,speed,performer:s?null:name,profile:celebrityCast[selectedVoice]?.voice},'',box);
      if(!mix||!form.isConnected)return;
      args.mouth=volumes()[0]?mix.scene?.mouth:new Uint8Array(2);
      args.bpm=mix.bpm;
@@ -608,16 +693,17 @@ $('#audition').onclick=async()=>{
    src.onended=()=>{if(sampleNode===src)stopSample()};
    src.play().catch(()=>{if(sampleNode===src){stopSample();toast('Your browser could not play the sample.')}});
   };
-  const profile=(auditionOverride&&voiceProfile(auditionOverride,cast))||cast[actor]||celebrityCast[actor]?.voice,key=profile[1]==='male'?53:60;
+  const profile=voiceProfile(auditionOverride||celebrityVoice,cast)||cast[actor]||celebrityCast[actor]?.voice,key=profile[1]==='male'?53:60;
   const syllables=['ɑ','i','oʊ'].map(ipa=>({text:'la',onset:[{ipa:'l',stress:0}],nucleus:{ipa,stress:1},coda:[],onsetShare:.24,wordEnd:true}));
+  auditionOverride=null;
   w.postMessage({body:profile[1],score:{t0:.08,profile,vibrato:profile[2],notes:[[key,.37],[key+4,.37],[key+7,.85]],syllables}});
  }catch{stopSample();toast('Voice preview unavailable. Please retry.')}
 };
 const requestedActor=new URLSearchParams(location.search).get('performer');
 if(names.includes(requestedActor)){actor=requestedActor;style3d(true)}
-async function generateVideo(){
+async function generateVideo(audioOnly=false){
  if(!selection||busy||!chosen)return;
- busy=true;pause();$('#create').disabled=true;
+ busy=true;pause();$('#songOnly').disabled=$('#create').disabled=true;
  try{
   stopSample();
   const performer=on($('#models'))?actor:null;
@@ -631,9 +717,15 @@ async function generateVideo(){
    if(!band)return;
    selection.a=summary(lead);selection.b=summary(band);
    const profile=singerName?voiceProfile(singerName,cast):null;
-   const result=await job('render',{a:lead,b:band,whole:true,speed,performer,profile:profile||undefined},'Generating your music video');
+   const result=await job('render',{a:lead,b:band,whole:true,speed,performer,profile:profile||undefined},audioOnly?'Synthesizing song in this browser':'Generating your music video',null,audioOnly);
    if(!result)return;
    await openTrack({...result,...selection,whole:true,performer,singerName});
+  }
+  if(audioOnly){
+   dismiss();describe(track);
+   $('#console').scrollIntoView({block:'center'});
+   $('#play').focus({preventScroll:true});
+   return;
   }
   await movie();
  }catch(err){
@@ -648,11 +740,12 @@ async function generateVideo(){
    $('#importMatch').onclick=()=>{side='A';importSong('A',selection.a.title,selection.a.artist,chooseLibrary)};
    return;
   }
-  modal('Couldn’t generate video','<p>'+safe(err.message)+'</p><button id="retry" class="primary">Try again</button>');
-  $('#retry').onclick=generateVideo;
- }finally{busy=false;$('#create').disabled=false}
+  modal(audioOnly?'Couldn’t generate song':'Couldn’t generate video','<p>'+safe(err.message)+'</p><button id="retry" class="primary">Try again</button>');
+  $('#retry').onclick=()=>generateVideo(audioOnly);
+ }finally{busy=false;$('#songOnly').disabled=$('#create').disabled=false}
 }
-$('#create').onclick=generateVideo;
+$('#create').onclick=()=>generateVideo();
+$('#songOnly').onclick=()=>generateVideo(true);
 async function movie(){
  $('.close').hidden=false;
  try{
@@ -725,6 +818,7 @@ function importSong(side,title,artist,select){
  modal('Import a performance',`<form id="importForm">
  <label>Song title<input id="title" maxlength="96" required></label>
  <label>Artist<input id="artist" maxlength="96" required></label>
+ <button type="button" id="openStems" class="outline">Use a soundtrack or separated stems for video</button>
  <label>Melody file<input id="music" type="file" accept=".mid,.midi,.kar,.wav,.mp3,.m4a,.flac,.ogg,audio/*" required></label>
  <p id="fileHelp">Choose MIDI, karaoke (.kar), or isolated singing (WAV, MP3, or another format your browser can decode). A full band can obscure the pitch.</p>
  <label id="midiChoice" hidden>Vocal channel<select id="manual"><option value="">Auto</option>${Array.from({length:16},(_,i)=>i===9?'':'<option value="'+i+'">'+(i+1)+'</option>').join('')}</select></label>
@@ -733,6 +827,7 @@ function importSong(side,title,artist,select){
  <p>Files stay in this tab. Without an LRC or embedded lyrics, Studio searches LRCLIB by title and artist. No API key needed for local files.</p>
  <button class="primary">Use song</button></form><button id="backSearch" class="text">Back to search</button>`);
  $('#title').value=title;$('#artist').value=artist;
+ $('#openStems').onclick=()=>{movieWorkshop(actor);$('#bundleChoice').open=true;$('#bundleChoice').scrollIntoView({block:'center'})};
  const isMidi=f=>/\.(midi?|kar)$/i.test(f.name);
  $('#music').onchange=()=>{
   const f=$('#music').files[0];if(!f)return;
@@ -744,7 +839,7 @@ function importSong(side,title,artist,select){
  $('#backSearch').onclick=()=>picker(side,$('#title').value);
  $('#importForm').onsubmit=async e=>{
   e.preventDefault();
-  const form=e.currentTarget,btn=form.querySelector('button');
+  const form=e.currentTarget,btn=form.querySelector('button.primary');
   const f=$('#music').files[0],l=$('#timed').files[0],m=$('#manual').value;
   const params={title:$('#title').value.trim(),artist:$('#artist').value.trim()};
   if(!params.title||!params.artist){$('#error').textContent='Enter the title and artist.';return}
@@ -853,7 +948,7 @@ function refreshLibrary(){
  $('#artistFilter').textContent=artist+' ×';
  $('#count').textContent=loading?'Opening library…':failed?'Library unavailable · Session songs only':found.length.toLocaleString()+' '+(artists?'artist':single?'song':side==='A'?'vocal track':'backing track')+(found.length===1?'':'s');
  const allow=selection&&(!single||chosen);
- $('#create').disabled=busy||!allow;
+ $('#songOnly').disabled=$('#create').disabled=busy||!allow;
  $('#settings').disabled=!allow;
  $('#sources').classList.toggle('empty',!allow);
  if(!allow)document.title='Chimera · Music library';
@@ -974,18 +1069,55 @@ function wave(v,b,seconds=Infinity,stems=buffers){
 let downloadUrl;
 function releaseDownload(){if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=null}}
 window.addEventListener('pagehide',releaseDownload);
+// Send bounded PCM blocks with backpressure so long exports stay responsive.
+function encodeMp3(v,b,status,[lead,band]=buffers){
+ const worker=new Worker('mp3-worker.js?v=1',{type:'module'});
+ const rate=lead.sampleRate;
+ let at=0;
+ return new Promise((resolve,reject)=>{
+  function finish(blob,error){
+   worker.terminate();pending=null;
+   if(error)reject(error);else resolve(blob);
+  }
+  pending={cancel:()=>finish(null)};
+  worker.onerror=()=>finish(null,Error('MP3 encoding failed. Try WAV.'));
+  function send(){
+   const count=Math.min(1152*32,lead.length-at);
+   function channel(c){
+    const x=lead.getChannelData(c),y=band?band.getChannelData(c):x,pcm=new Int16Array(count);
+    for(let i=0;i<count;i++)pcm[i]=Math.round(32767*Math.max(-1,Math.min(1,(v*x[at+i]+b*y[at+i])/100)));
+    return pcm;
+   }
+   const left=channel(0),right=channel(1);
+   at+=count;
+   status.textContent='Encoding MP3 · '+Math.floor(at/lead.length*100)+'%';
+   worker.postMessage({rate,left,right,end:at===lead.length},[left.buffer,right.buffer]);
+  }
+  worker.onmessage=({data})=>data?finish(data):send();
+  send();
+ });
+}
 $('#download').onclick=()=>{
  if(!track)return;
  const t=track,[v,b]=volumes();
  const choices=[...(v||b?[['Current mix','Vocals '+v+'% · Backing '+b+'%','',v,b]]:[]),['Vocals','Full level','mint',100,0],['Backing','Full level','amber',0,100]];
- modal('Download audio','<p>'+safe(summarize(t))+' · '+timeText(t.duration)+' · 24-bit stereo WAV · '+Math.ceil(buffers[0].length*6/1e6)+' MB per file</p><div class="list">'+choices.map(([name,sub,tone])=>row(name,sub,'download',tone)).join('')+'</div>');
- all('#content .list button').forEach((button,i)=>button.onclick=()=>{
-  const [name,,,vg,bg]=choices[i];
+ modal('Download audio','<p>'+safe(summarize(t))+' · '+timeText(t.duration)+' · Encoded on this device</p><label>Format<select id="audioFormat"><option value="mp3">MP3 · 192 kbps stereo</option><option value="wav">WAV · 24-bit stereo</option></select></label><p role="status" id="encodeStatus"></p><div class="list">'+choices.map(([name,sub,tone])=>row(name,sub,'download',tone)).join('')+'</div>');
+ const format=$('#audioFormat'),status=$('#encodeStatus'),buttons=all('#content .list button');
+ buttons.forEach((button,i)=>button.onclick=async()=>{
+  const [name,,,vg,bg]=choices[i],ext=format.value;
+  let blob;
+  try{
+   for(const el of [...buttons,format])el.disabled=true;
+   blob=ext==='mp3'?await encodeMp3(vg,bg,status):wave(vg,bg);
+   if(!blob||!status.isConnected)return;
+   status.textContent=name+' ready';
+  }catch(err){status.textContent=err.message;return}
+  finally{for(const el of [...buttons,format])el.disabled=false}
   const link=document.createElement('a');
   releaseDownload();
-  downloadUrl=URL.createObjectURL(wave(vg,bg));
+  downloadUrl=URL.createObjectURL(blob);
   link.href=downloadUrl;
-  link.download=(summarize(t)+' - '+name+'.wav').replace(/[^a-z0-9 ._×-]/gi,'_');
+  link.download=(summarize(t)+' - '+name+'.'+ext).replace(/[^a-z0-9 ._×-]/gi,'_');
   document.body.append(link);link.click();link.remove();
   const url=downloadUrl;
   setTimeout(()=>{if(downloadUrl===url)releaseDownload()},120000);
@@ -993,7 +1125,7 @@ $('#download').onclick=()=>{
 };
 $('#recent').onclick=()=>{
  modal('Recent renders','<p>'+(historyList.length?'Select a setup to use it again.':'No renders yet in this tab.')+'</p><div class="list">'+historyList.map(t=>row(summarize(t),timeText(t.duration)+' · '+(t.performer||'Chimera')+' · '+Math.round(t.bpm)+' BPM',t.a.id===t.b.id?'disc':'mix')).join('')+'</div>');
- all('#content .list button').forEach((btn,i)=>btn.onclick=()=>{let t=historyList[i];editor();if(t.performer)actor=t.performer;style3d(!!t.performer);selectSetup(t.a.id,t.b.id,t.speed)});
+ all('#content .list button').forEach((btn,i)=>btn.onclick=()=>{let t=historyList[i];editor();showActor(t.performer||actor);if(t.singerName){celebrityVoice=t.singerName;showSinger(t.singerName)}style3d(!!t.performer);selectSetup(t.a.id,t.b.id,t.speed)});
 };
 $('#details').onclick=()=>{
  if(!track)return;

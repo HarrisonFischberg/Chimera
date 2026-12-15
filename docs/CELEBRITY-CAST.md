@@ -1,5 +1,11 @@
 # Chimera Studio · cast and video
 
+## Generate a song
+
+Choose **Generate song** to synthesize the selected score in the browser and open the mixer without rendering video. Select **Download** for a 192 kbps stereo MP3 or 24-bit WAV of the current mix, vocals or backing. The MP3 encoder loads on demand in a separate worker. The portrait strip selects an impression voice. The stage animal remains visible in the singer status. Choose **Default** to restore its normal voice.
+
+[Import files and mix stems](../skills/youtube-stem-video/README.md) for the locked renderer. File preparation uses a local helper. Browser song synthesis is separate from Wan video diffusion, which still runs on the GPU server.
+
 ## Render a clip
 
 Open [Studio](https://harrisonfischberg.com/chimera/), choose a song, select 3D performers and open **Choose a performer → Create a Wan clip**. Pick an animal first to change the default deer. The scene is editable. Original creatures also have their own clip button. For other profiles supply your own reference photo. Studio never sends a catalog portrait to Wan.

@@ -68,3 +68,7 @@ Reprojected, softened and converted to WebP for Chimera.
 https://polyhaven.com/a/autumn_forest_04
 https://polyhaven.com/a/kiara_1_dawn
 https://polyhaven.com/a/venice_sunset
+
+MP3 export uses LAME (https://lame.sourceforge.net/) through the unmodified,
+separately loaded @breezystack/lamejs 1.2.7 (LGPL).
+Source and license: https://www.npmjs.com/package/@breezystack/lamejs/v/1.2.7

@@ -33,3 +33,4 @@ await build({entryPoints:['sequence.ts'],bundle:true,minify:true,format:'esm',ta
  outfile:out+'wan-sequence.js',plugins:[externalAudio]})
 await build({entryPoints:['locked.ts'],bundle:true,minify:true,format:'esm',target:'es2022',
  outfile:out+'wan-locked.js'})
+await copyFile('node_modules/@breezystack/lamejs/dist/lamejs.js',out+'lamejs.js')
