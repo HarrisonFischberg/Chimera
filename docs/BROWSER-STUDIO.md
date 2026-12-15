@@ -1,6 +1,19 @@
 # Import, direct and render in Chimera
 
-Go directly to the [music video workshop](https://harrisonfischberg.com/chimera/?workshop=1) or open [Chimera Studio](https://harrisonfischberg.com/chimera/). Choose **Import / URL → YouTube link, soundtrack or separated stems**. You can also go through **3D performers → Choose a performer → Create a Wan clip**. Use **Locked 3D** for the tools below. Wan draws scenery and the browser composites one animal or your own rig over every shot.
+## Generate one music video
+
+In [Chimera](https://harrisonfischberg.com/chimera/), choose **Chimera** or **Celebrity**, choose a library track or a YouTube URL, then select **30 seconds**, **2 minutes** or **Full song**. Press **Generate video** once. Short cuts start at the beginning. A shorter source ends when the song ends. The guided YouTube path accepts up to six minutes. The library supports up to twelve minutes. Keep the page open until the GPU confirms submission.
+
+- The score renderer sings a library track directly. A YouTube link runs through the local Mac helper. Demucs separates the vocal from five instruments. Chimera measures pitch and synthesizes a new carrier in its WASM engine, then transfers speech-band envelopes in a worker. This is a vocoder effect and may sound synthetic, especially on harmonies.
+- Celebrity mode requires the matching locally installed RVC checkpoint. The model changes the lead before it is mixed with the accompaniment. The names describe AI voice models. The site does not bundle their weights or imply endorsement.
+- Wildlife scenes use the soundtrack energy and, when available, sampled light and color from the source video. They depict a journey in a habitat. This does not recognize the story of the original video. **My performance photo** is available in celebrity mode and requires a supplied image. The image is reused for each take. Wan can vary in appearance and mouth timing. There is no production lip-sync model included.
+- Once submitted, the pod renders all shots and encodes the movie. The browser remembers the job ID locally. Reopen Studio on the same device and browser, then select **View video status**. Download the result within an hour of completion, while the server is running. Closing the tab after submission does not stop usage or billing. Stopping the pod or restarting ComfyUI interrupts the job.
+- Wildlife videos can use an optional 240p WebGPU preview when RunPod cannot be reached. This downloads about 5 GB on the first run and needs the page to stay open.
+
+## Advanced studio
+
+
+Go directly to the [music video workshop](https://harrisonfischberg.com/chimera/?advanced=1&workshop=1) or open [Advanced](https://harrisonfischberg.com/chimera/?advanced=1). Choose **Import / URL → YouTube link, soundtrack or separated stems**. You can also go through **3D performers → Choose a performer → Create a Wan clip**. Use **Locked 3D** for the tools below. Wan draws scenery and the browser composites one animal or your own rig over every shot.
 
 ## Import
 

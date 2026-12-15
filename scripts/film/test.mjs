@@ -7,7 +7,7 @@ for(const engine of [webkit,chromium]){
   const page=await browser.newPage(engine===webkit?devices['iPhone 14']:{viewport:{width:1440,height:900}})
   const errors=[],jobs=[]
   page.on('request',r=>{if(/auditions|render\.js|film\.js/.test(r.url()))jobs.push(r.url())})
-  await page.goto(base+'/chimera/')
+  await page.goto(base+'/chimera/?advanced=1')
   await page.waitForSelector('#sources.single')
   assert.equal(await page.locator('#one').getAttribute('aria-pressed'),'true')
   assert.equal(await page.locator('.siteHome').getAttribute('href'),'/')
@@ -69,7 +69,7 @@ for(const engine of [webkit,chromium]){
   await page.click('#cancel')
   await page.waitForSelector('#create:enabled')
   if(process.env.FULL&&engine===chromium){
-   await page.goto(base+'/chimera/?song=chop-suey')
+   await page.goto(base+'/chimera/?advanced=1&song=chop-suey')
    await page.click('#create')
    await page.waitForFunction(()=>document.querySelector('#film').src.startsWith('blob:')&&document.querySelector('#film').readyState>=1,null,{timeout:600000})
    assert(Math.abs(await page.locator('#film').evaluate(v=>v.duration)-210.45)<.2)

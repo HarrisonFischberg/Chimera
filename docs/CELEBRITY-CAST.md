@@ -71,6 +71,16 @@ Nothing is filtered. Lyrics go through the vocal engine exactly as written:
 
 The only limits are musical: a line may use at most 55 syllables per phrase and text must be English (a-z, apostrophes).
 
+## Guided video and GPU worker
+
+The [guided studio](https://harrisonfischberg.com/chimera/) uses one action for a finished music video. See [the workflow](BROWSER-STUDIO.md) for source limits and recovery. The older controls below are under [Advanced](https://harrisonfischberg.com/chimera/?advanced=1).
+
+The private worker is a ComfyUI extension in `mcp/chimera_jobs.py`. A CUDA pod needs Python 3.12, torch, git, curl, ffmpeg with libx264 and drawtext, a font, and disk space for the Wan weights. Use `bash mcp/setup-pod.sh` on a fresh pod. For an existing installation use `bash mcp/install-movies.sh` then restart ComfyUI when idle. Verify `curl -fsS http://127.0.0.1:8188/chimera/health` through the private SSH tunnel. Keep port 8188 on loopback. After a container replacement, check the new TCP port and host fingerprint through the authenticated console before restoring the tunnel. Stopping an ephemeral pod discards the installation, media and SSH configuration. A persistent volume and startup hook are needed to avoid cold setup on each restart.
+
+The worker accepts a stereo PCM24 WAV, a list of five-second prompts and an optional supplied portrait in one multipart POST to `/chimera/jobs`. Poll `/chimera/jobs/{id}` and fetch the MP4 with `?download=1`. Only one guided render runs at a time. No raw media goes to GitHub. The job folder is removed one hour after completion on the running service. ComfyUI history and interrupted jobs can remain on the pod.
+
+The [Trump voice checkpoint](https://huggingface.co/0x3e9/Trump_RVC/tree/e6b9761e786c37c787078b1821da093fb434f51c) has no declared license at the tested revision. The local preview does not establish commercial rights. Do not distribute the archive with Studio.
+
 ## Local voice conversion
 
 Select a voice under **3D performers**, generate sound, then choose **Convert voice**. The new lead plays with the original backing. Download the mix or individual stems as WAV or MP3. **Restore impression** brings back the original vocal. Both results are synthetic. Missing models, decoding failures and silent responses leave the original mix intact.

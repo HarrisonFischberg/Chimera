@@ -75,6 +75,32 @@ def extract(url, directory, frames=False):
     return json.loads(result.stdout.strip().splitlines()[-1])[:160]
 
 
+def melody(directory):
+    """Sample the isolated lead on the same 10 ms clock as Studio's carrier."""
+    import numpy as np
+    import parselmouth
+    pcm = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(directory / "vocals.mp3"),
+                          "-ar", "16000", "-ac", "1", "-f", "f32le", "-"],
+                         capture_output=True, check=True, timeout=60).stdout
+    audio = np.frombuffer(pcm, dtype="<f4")
+    pitch = parselmouth.Sound(audio, sampling_frequency=16000).to_pitch_ac(
+        time_step=.01, pitch_floor=60, pitch_ceiling=1000, voicing_threshold=.5)
+    hz = np.interp(np.arange(0, len(audio), 160)/16000, pitch.xs(),
+                   pitch.selected_array["frequency"], left=0, right=0)
+    return hz.round(1).tolist()
+
+
+def excerpt(directory, seconds):
+    # Keep a fixed clip from spending minutes separating unused stems.
+    if seconds not in (30, 120):
+        raise ValueError("Choose 30 seconds, two minutes or the full song.")
+    source = directory / "soundtrack.mp3"
+    target = directory / "excerpt.mp3"
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(source), "-t", str(int(seconds)),
+                    "-c:a", "copy", str(target)], check=True, timeout=45)
+    target.replace(source)
+
+
 def direct(prompt):
     if not isinstance(prompt, str) or not 1 <= len(prompt) <= 10000:
         raise ValueError("Invalid director prompt.")
@@ -145,14 +171,20 @@ class Handler(BaseHTTPRequestHandler):
                 directory = Path(work)
                 title = extract(data["url"], directory)
                 shots, cues = extract(data["url"], directory, True) if data.get("storyboard") is True else ([], [])
+                if data.get("seconds"):
+                    excerpt(directory, data["seconds"])
+                    cues, shots = cues[:int(data["seconds"])//5], shots[:int(data["seconds"])//5]
                 names = ["soundtrack"]
                 if data.get("separate") is True:
                     local_stems(directory / "soundtrack.mp3")
                     names.extend(STEMS)
+                pitch = melody(directory) if data.get("melody") is True and "vocals" in names else None
                 boundary = secrets.token_hex(20)
                 self.start(200, "multipart/form-data; boundary=" + boundary)
                 self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\n{title}\r\n'.encode())
                 self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="cues"\r\n\r\n{json.dumps(cues)}\r\n'.encode())
+                if pitch is not None:
+                    self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="pitch"\r\n\r\n{json.dumps(pitch)}\r\n'.encode())
                 for shot in shots:
                     self.wfile.write((f'--{boundary}\r\nContent-Disposition: form-data; name="frames"; filename="{shot.name}"\r\n'
                                       'Content-Type: image/jpeg\r\n\r\n').encode())

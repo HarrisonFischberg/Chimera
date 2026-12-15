@@ -1,9 +1,10 @@
 import {cast} from './performers.js?v=21';
 import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=4';
-import * as castApi from './cast-api.js?v=8';
+import * as castApi from './cast-api.js?v=9';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
+const guided=new URLSearchParams(location.search).get('advanced')!=='1';
 const paths={
  lyrics:'<path d="M6 17H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-6 4zM7 8h10M7 12h7"/>',
  disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.7"/><path d="M6 12a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6"/>',
@@ -68,7 +69,7 @@ async function job(type,params,title,status,standalone=false){
  const levels=type==='film'?volumes():null;
  const step=busy&&!standalone?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  if(!status)$('progress').value=step[0];
- const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=20'):'render.js?v=24',{type:'module'});
+ const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=20'):'render.js?v=25',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
   pending={cancel:()=>finish(resolve,null)};
@@ -1079,6 +1080,7 @@ function refreshLibrary(){
  $('#count').textContent=loading?'Opening library…':failed?'Library unavailable · Session songs only':found.length.toLocaleString()+' '+(artists?'artist':single?'song':side==='A'?'vocal track':'backing track')+(found.length===1?'':'s');
  const allow=selection&&(!single||chosen);
  $('#songOnly').disabled=$('#create').disabled=busy||!allow;
+ if(guided)refreshMovie();
  $('#settings').disabled=!allow;
  $('#sources').classList.toggle('empty',!allow);
  if(!allow)document.title='Chimera · Music library';
@@ -1096,7 +1098,7 @@ function refreshLibrary(){
   return '<button class="entry" '+(artists?'':'aria-pressed="'+selected+'"')+'><span class="tile '+(artists?'round':'')+'" data-shade="'+shade+'">'+art+'</span><span class="entryText"><strong>'+safe(s.title)+'</strong><small>'+safe(artists?s.count+' song'+(s.count===1?'':'s'):s.artist||'Unknown artist')+'</small></span>'+(selected?icon('wave'):icon('right'))+'</button>';
  }).join('');
  options.querySelectorAll('[data-shade]').forEach(tile=>tile.style.setProperty('--h',tile.dataset.shade));
- if(!list.length&&!loading)options.innerHTML='<p>No matches. Try another search or import a file.</p>';
+ if(!list.length&&!loading)options.innerHTML='<p>No matches. Try another song or artist.</p>';
  options.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
   if(artists){artist=list[i].title;changeView('songs',true);options.querySelector('button')?.focus({preventScroll:true})}
   else chooseLibrary(list[i]);
@@ -1303,11 +1305,22 @@ $('#remix').onclick=e=>{
  const id=new URL(e.currentTarget.href).searchParams.get('song');
  editor();selectSetup(id,id);
 };
+let refreshMovie=()=>{};
+if(guided){
+ document.body.classList.add('guided');
+ $('#movieSetup').hidden=$('#movieCut').hidden=false;
+ $('#one').textContent='Studio';
+ const {setup}=await import('./music-video.js?v=1');
+ refreshMovie=setup({$,all,pressed,on,cast,celebrityCast,job,prepare,modal,wave,mixWav,
+  getSong:()=>chosen?selection?.a:null,stop:()=>{if(pending){pending.cancel();pending=null}}});
+}else{
+ $('#advancedLink').textContent='Video studio';$('#advancedLink').href='./';
+}
 picker('A');
 window.addEventListener('hashchange',()=>route());
 route();
 
-if(location.hash===''&&new URLSearchParams(location.search).get('workshop')==='1'){
+if(!guided&&location.hash===''&&new URLSearchParams(location.search).get('workshop')==='1'){
  style3d(true)
  movieWorkshop(actor)
  $('#ytChoice').open=true

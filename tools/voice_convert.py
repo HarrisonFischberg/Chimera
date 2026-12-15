@@ -11,6 +11,7 @@ import zipfile
 HOME = Path(__file__).resolve().parents[1]
 BANK = HOME.parent / "Community-Voices"
 MODELS = {
+    "Donald Trump": "0x3e9--Trump_RVC.zip",
     "Morgan Freeman": "DeputyRipper--Morgan_Freeman_RVCV2.zip",
     "Freddie Mercury": "bowlql--FreddieMercuryInnuendoRVC.zip",
     "Bob Ross": "rayzox57--BobRoss_RVC.zip",
@@ -66,8 +67,8 @@ def convert(character, raw):
     with wave.open(io.BytesIO(raw)) as reader:
         hz, length = reader.getframerate(), reader.getnframes()
         if (reader.getnchannels() != 1 or reader.getsampwidth() != 2 or hz not in (24000, 32000, 44100, 48000)
-                or not hz//4 <= length <= 360*hz):
-            raise ValueError("Expected a mono PCM16 lead up to six minutes long.")
+                or not hz//4 <= length <= min(720*hz, 360*48000)):
+            raise ValueError("Expected a mono PCM16 lead up to six minutes at 48 kHz or twelve at 24 kHz.")
         x = torch.from_numpy(np.frombuffer(reader.readframes(length), dtype="<i2").astype("float32")) / 32768
     if len(x) != length or x.abs().max() < .0001:
         raise ValueError("The vocal is incomplete or silent.")

@@ -1,3 +1,4 @@
+import {guidedTest} from "./guided-test.mjs"
 import {audioTest} from "./audio-test.mjs"
 import {workshop} from './workshop-test.mjs'
 import assert from 'node:assert/strict'
@@ -10,6 +11,7 @@ execFileSync('python3',[fileURLToPath(new URL('../../tools/test_studio_bridge.py
 const base=process.env.BASE_URL||'http://127.0.0.1:8743'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--disable-audio-output',...(process.env.SWIFT?['--enable-unsafe-swiftshader','--use-angle=swiftshader']:[])]})
 try{
+ await guidedTest(browser)
  await workshop(browser)
  await audioTest(browser)
  const page=await browser.newPage({viewport:{width:390,height:844}})
@@ -23,7 +25,7 @@ try{
   a.start=22;a.end=34
   await page.route('**/mahna.gzdata',route=>route.fulfill({body:gzipSync(JSON.stringify(a))}))
  }
- await page.goto(base+'/chimera/?song=mahna')
+ await page.goto(base+'/chimera/?advanced=1&song=mahna')
  await page.click('#models')
  await page.click('#chooseCast')
  // 20 animal rigs plus the celebrity cast; original singers were retired.

@@ -14,7 +14,7 @@ export async function audioTest(browser){
   score.start=22;score.end=34
   await page.route('**/mahna.gzdata',route=>route.fulfill({body:gzipSync(JSON.stringify(score))}))
  }
- await page.goto((process.env.BASE_URL||'http://127.0.0.1:8743')+'/chimera/?song=mahna')
+ await page.goto((process.env.BASE_URL||'http://127.0.0.1:8743')+'/chimera/?advanced=1&song=mahna')
  await page.click('#models')
  assert.equal(await page.locator('#starStrip [data-pick]').count(),21)
  await page.click('[data-pick="Luna Moth"]')
