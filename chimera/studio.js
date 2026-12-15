@@ -293,6 +293,7 @@ function showActor(name){
  $('#chooseCast b').textContent=name;
  $('#chooseCast small').textContent=cast[name][0];
  const i=$('#chooseCast i');i.className='portrait face'+names.indexOf(name);i.style.cssText='';
+ updateSingerState();markStrip();
 }
 // Mirror a celebrity into the performer slot: portrait, name and timbre.
 function showSinger(name){
@@ -303,12 +304,41 @@ function showSinger(name){
  const i=$('#chooseCast i'),url=s.photo?'cast/celebrities/'+s.photo+'.jpg':null;
  if(url){i.className='portrait face0';i.style.cssText="background-image:url('"+url+"');background-size:cover;background-position:center top"}
  else{i.className='portrait face'+(Math.max(0,names.indexOf(actor)));i.style.cssText=''}
+ updateSingerState();markStrip();
+}
+// One-tap celebrity selection from the strip inside 3D performers.
+function pickSinger(name){
+ stopSample();auditionOverride=null;
+ celebrityVoice=name;showSinger(name);
+ toast('★ '+name+' will sing your song. Press Create.');
+}
+function updateSingerState(){
+ const el=$('#singerState');if(!el)return;
+ if(celebrityVoice){el.textContent='★ '+celebrityVoice+' sings your song in their voice';el.classList.remove('plain')}
+ else{el.textContent=on($('#models'))?actor+' — animal rig with the Chimera voice. Tap a celebrity below to change the singer.':'Singing with the default Chimera voice.';el.classList.add('plain')}
+}
+// Celebrities right in your face: a scrollable portrait strip inside 3D performers.
+function renderStarStrip(){
+ const strip=$('#starStrip');if(!strip||strip.childElementCount)return;
+ strip.innerHTML=Object.keys(celebrityCast).map(name=>{
+  const s=celebrityCast[name],url=s.photo?'cast/celebrities/'+s.photo+'.jpg':null;
+  const face=url
+   ?'<i class="portrait face" style="background-image:url(\''+url+'\');background-size:cover;background-position:center top"></i>'
+   :'<i class="portrait face" style="display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700">'+initialsOf(name)+'</i>';
+  return '<button type="button" data-pick="'+name+'" aria-pressed="false">'+face+'<span>'+name+'</span></button>';
+ }).join('');
+ all('#starStrip [data-pick]').forEach(b=>b.onclick=()=>pickSinger(b.dataset.pick));
+ markStrip();
+}
+function markStrip(){
+ all('#starStrip [data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===celebrityVoice)));
 }
 function style3d(active){
  stopSample();
  pressed($('#models'),active);pressed($('#classic'),!active);
  $('#original').hidden=active;$('#casting').hidden=!active;
- if(active)showActor(actor);
+ const help=$('#modelsHelp');if(help)help.hidden=!active;
+ if(active){renderStarStrip();showActor(actor)}else updateSingerState();
 }
 $('#classic').onclick=()=>style3d(false);
 $('#models').onclick=()=>style3d(true);
@@ -326,6 +356,7 @@ $('#chooseCast').onclick=()=>{
 // reference info and voice-clone models are found live through cast-api.js.
 let auditionOverride=null;
 let celebrityVoice=null;
+updateSingerState();
 const initialsOf=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 // Bundled screenshot when available, initials otherwise. Celebrities open their detail sheet.
 function starCard(name){
