@@ -34,3 +34,14 @@ await build({entryPoints:['sequence.ts'],bundle:true,minify:true,format:'esm',ta
 await build({entryPoints:['locked.ts'],bundle:true,minify:true,format:'esm',target:'es2022',
  outfile:out+'wan-locked.js'})
 await copyFile('node_modules/@breezystack/lamejs/dist/lamejs.js',out+'lamejs.js')
+
+// ORT loads the WebGPU companion from the same origin. Keep each asset below
+// the site's single-file size limit, without a CDN script or blob worker.
+const runtime='node_modules/onnxruntime-web/dist/'
+const runtimeName='ort-wasm-simd-threaded.asyncify'
+for(const file of ['ort.webgpu.min.mjs',runtimeName+'.mjs'])await copyFile(runtime+file,out+file)
+const wasm=await readFile(runtime+runtimeName+'.wasm')
+const {writeFile}=await import('node:fs/promises')
+for(let i=0;i<2;i++)await writeFile(out+'wan-runtime-'+i+'.bin',wasm.subarray(i*16000000,i?undefined:16000000))
+await build({entryPoints:['wan-browser.ts'],bundle:true,minify:true,format:'esm',target:'es2022',
+ outfile:out+'wan-browser.js',external:['./ort.webgpu.min.mjs']})

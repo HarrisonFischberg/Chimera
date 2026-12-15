@@ -76,7 +76,8 @@ def stage(site):
             rules = policy.split("; ")
             origins = {
                 "img-src": ["blob:", "https://upload.wikimedia.org"],
-                "connect-src": ["http://127.0.0.1:8188", "https://en.wikipedia.org",
+                "connect-src": ["http://127.0.0.1:8188", "http://127.0.0.1:8189",
+                                "https://*.cdn.hf.co", "https://cdn-lfs.huggingface.co", "https://en.wikipedia.org",
                                 "https://huggingface.co", "https://api.sketchfab.com",
                                 "https://media.sketchfab.com", "https://sketchfab-prod-media.s3.amazonaws.com",
                                 "https://api.elevenlabs.io", "https://litterbox.catbox.moe",

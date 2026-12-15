@@ -29,6 +29,24 @@ export async function workshop(browser){
  await page.click('#wanWorkshop')
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#content').scrollWidth<=document.querySelector('#content').clientWidth+1))
  assert.equal(await page.inputValue('#vstyle'),'locked')
+ await page.selectOption('#vdevice','gpu')
+ assert.equal(await page.inputValue('#vres'),'240p')
+ assert(await page.isVisible('#gpuHint'))
+ await page.selectOption('#vdevice','pod')
+ assert.equal(await page.inputValue('#vres'),'480p')
+ const timeline=await page.evaluate(async()=>{
+  const {direct}=await import('./director.js?v=1')
+  const audio=new AudioBuffer({sampleRate:8000,length:80500})
+  audio.getChannelData(0).fill(.4,40000,80000)
+  const args={prompt:'Forest',director:'session',ask:async()=>JSON.stringify([
+   {scene:'Fog in the pines',camera:'Left'},{scene:'Sunbeams',camera:'Close'},{scene:'Starlight',camera:'Wide'}
+  ])}
+  const plan={duration:audio.duration,shots:3,audio}
+  const scripted=await direct(args,plan,()=>{})
+  const fallback=await direct({...args,ask:async()=>'{bad'},plan,()=>{})
+  return [scripted.list.map(s=>[s.start,s.end,s.camera,s.power]),fallback.fallback]
+ })
+ assert.deepEqual(timeline,[[[0,5,1,0],[5,10,3,100],[10,10.0625,0,0]],3])
  if(process.env.FULL){
   const [before,other,again,open]=await page.evaluate(async()=>{
    const {performance}=await import('./wan-locked.js?v=1')

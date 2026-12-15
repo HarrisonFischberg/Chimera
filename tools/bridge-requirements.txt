@@ -1,0 +1,3 @@
+-r ../skills/youtube-stem-video/scripts/requirements.txt
+yt-dlp[default]==2026.12.12
+mlx-lm==0.32.2

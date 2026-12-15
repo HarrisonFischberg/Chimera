@@ -130,7 +130,7 @@ async function upload(file){
  return (await json(local+'/upload/image',{method:'POST',body:form})).name;
 }
 function wanSize(resolution,aspectRatio){
- const [w,h]=resolution==='720p'?[1280,704]:[832,480];
+ const [w,h]=resolution==='240p'?[416,240]:resolution==='720p'?[1280,704]:[832,480];
  return [aspectRatio==='16:9'?w:h,aspectRatio==='9:16'?w:h];
 }
 export async function submitVideo({prompt,image,file,audioUrl,duration,aspectRatio,resolution}){
@@ -213,6 +213,22 @@ export function validateModel(bytes){
  return bytes;
 }
 
+function deviceShot(worker,params,report,signal){
+ return new Promise((resolve,reject)=>{
+  const stop=()=>reject(Error('Render stopped.'))
+  if(signal?.aborted)return stop()
+  signal?.addEventListener('abort',stop,{once:true})
+  function finish(cb,value){signal?.removeEventListener('abort',stop);cb(value)}
+  worker.onerror=()=>finish(reject,Error('WebGPU worker stopped. Try a smaller resolution or RunPod.'))
+  worker.onmessage=({data})=>{
+   if(data.message)report(data.message)
+   else if(data.bytes)finish(resolve,new Blob([data.bytes],{type:'video/mp4'}))
+   else finish(reject,Error(data.error||'GPU render failed.'))
+  }
+  worker.postMessage(params)
+ })
+}
+
 // Keep completed shots and the active job ID while the workshop stays open.
 // A retry after a network dropout can pick up the same render.
 export async function sequence(args,state,report){
@@ -221,23 +237,36 @@ export async function sequence(args,state,report){
  await engine.checkEncoder(width,height);
  state.plan??=await engine.plan(args.file,args.audioUrl,args.duration);
  const {duration,audio,shots}=state.plan;
- const actor=args.rig?await (await import('./wan-locked.js?v=1')).performance(args,audio,duration,width,height):null;
+ if(args.director&&!state.directed){
+  state.directed=await (await import('./director.js?v=1')).direct(args,state.plan,report)
+  return null
+ }
+ const list=state.directed?.list
+ if(list?.some(shot=>!shot.scene))throw Error('Describe every scene.')
+ args.angles=list?.map(shot=>shot.camera)
+ const actor=args.rig?await (await import('./wan-locked.js?v=2')).performance(args,audio,duration,width,height):null;
+ let worker;
  try{
   const scenes=args.rig?args.prompt.split(/\n+/).map(x=>x.trim()).filter(Boolean):[];
   if(args.rig&&!scenes.length)throw Error('Describe the background for the performer.')
   const clips=state.clips;
-  while(clips.length<shots){
-   const i=clips.length;
+  for(let i=0;i<shots;i++){
+   if(clips[i])continue;
    const section=Math.floor(i/9)+1;
    const label=(shots>9?'Section '+section+' of '+Math.ceil(shots/9)+' · ':'')+'Shot '+(i+1)+' of '+shots+' · ';
    report(label+'preparing');
    if(!state.job){
     const cut=args.image&&args.cutEvery&&i%args.cutEvery===0;
-    const sceneChange=scenes.length>1;
+    const sceneChange=!!list||args.device||scenes.length>1;
     const image=i===0||cut||sceneChange?args.image:await engine.boundary(clips[i-1]);
-    const prompt=actor?'Empty cinematic background, unoccupied, no people or animals, empty foreground. '+scenes[i%scenes.length]+'. Gentle camera drift and soft depth of field.':args.prompt;
+    const prompt=actor?'Empty cinematic background, unoccupied, no people or animals, empty foreground. '+(list?.[i].scene||scenes[i%scenes.length])+'. Gentle camera drift and soft depth of field.':args.prompt;
     report(label+'submitting');
     const seconds=Math.min(5,Math.ceil(duration-i*5));
+    if(args.device){
+     worker??=new Worker('wan-browser.js?v=1',{type:'module'})
+     clips[i]=await deviceShot(worker,{width,height,prompt,seconds},m=>report(label+m),args.signal)
+     continue
+    }
     state.job=await submitVideo({...args,image,prompt,duration:seconds,file:null,audioUrl:''});
    }
    const deadline=Date.now()+3600000;
@@ -251,10 +280,10 @@ export async function sequence(args,state,report){
    report(label+'downloading');
    const response=await fetch(state.job.videoUrl);
    if(!response.ok)throw Error('Cannot retrieve shot '+(i+1));
-   clips.push(await response.blob());
+   clips[i]=await response.blob();
    state.job=null;
   }
   report('Stitching '+shots+' shots…');
   return await engine.assemble(clips,duration,audio,f=>report('Stitching · '+Math.floor(f*100)+'%'),actor);
- }finally{actor?.dispose()}
+ }finally{worker?.terminate();actor?.dispose()}
 }

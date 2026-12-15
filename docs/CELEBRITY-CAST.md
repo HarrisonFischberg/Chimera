@@ -1,5 +1,7 @@
 # Chimera Studio · cast and video
 
+[Browser Wan, YouTube import and AI director](BROWSER-STUDIO.md)
+
 ## Generate a song
 
 Choose **Generate song** to synthesize the selected score in the browser and open the mixer without rendering video. Select **Download** for a 192 kbps stereo MP3 or 24-bit WAV of the current mix, vocals or backing. The MP3 encoder loads on demand in a separate worker. The portrait strip selects an impression voice. The stage animal remains visible in the singer status. Choose **Default** to restore its normal voice.
