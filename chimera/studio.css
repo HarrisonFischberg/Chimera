@@ -429,24 +429,24 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 @media(max-width:700px){footer:has(#convertVoice:not([hidden])){flex-wrap:wrap}#convertVoice{order:5;width:100%;margin-top:6px}}
 
 /* The default studio keeps the entire music video on one screen. */
-.guided :is(#two,#recent,#key,.libhead,.visuals,#songOnly,#console,.under),
+.guided :is(#advancedLink,#two,#recent,#key,.libhead,.visuals,#songOnly,#console,.under),
 .guided.linkMode :is(.searchbar,.caption,#options,#sources){display:none!important}
 #advancedLink{font-size:14px;color:#bec3c9}
 .guided main{margin-top:clamp(20px,4vh,44px)}
-.movieFields,#movieCut{display:grid;grid-template-columns:1fr 1fr;gap:16px 26px}
+.movieFields,#movieCut{display:grid;grid-template-columns:1fr;gap:16px 26px}
 .movieFields{margin:24px 0 18px}
 #movieSetup h2,#movieCut h2,#linkBox label{font-size:14px;font-weight:600;color:#ced2d7;margin-bottom:9px}
 .switches{display:flex;padding:4px;gap:3px;background:#101215;border:1px solid #32363c;border-radius:13px}
 .switches button{flex:1;min-height:38px;color:#b6bbc4;border-radius:9px;font-size:14px;font-weight:550}
 .switches [aria-pressed=true]{background:#213d39;color:var(--mint);box-shadow:inset 0 0 0 1px #39615a}
 .guided :is(#movieSetup,#movieCut,#linkBox) :is(select,input){width:100%;min-width:0;padding:10px 12px;border-radius:11px;background:#101215;border:1px solid #363b41;color:var(--ink);min-height:48px;font:inherit}
-#voiceName{margin-top:9px}
+
 #movieCut,#linkBox{padding:18px 24px;border-top:1px solid var(--line)}
-#movieCut{grid-template-columns:1.45fr 1fr;row-gap:10px}
+#movieCut{row-gap:10px}
 #movieCut>*,.movieFields>*{min-width:0}
-#videoHint,#portraitField{grid-column:1/-1}
+
 #linkBox input{margin:8px 0}
-#videoHint,#linkBox p,#portraitField{font-size:13px}
+#linkBox p{font-size:13px}
 .guided #options{height:clamp(156px,calc(100svh - 633px),340px)}
 .guided .createActions{grid-template-columns:1fr}
 .linkMode .createActions{width:100%}

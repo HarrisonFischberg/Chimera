@@ -2,7 +2,7 @@
 // changing spectral envelope of the words in overlapping speech bands.
 import {loadVoice,sing} from './synth.js?v=23'
 
-function carrier(pitch,n){
+function carrier(pitch,n,voices){
  const output=new Float32Array(n)
  const vowel={text:'ah',onset:[],nucleus:{ipa:'ɑ',stress:1},coda:[],onsetShare:0,wordEnd:true}
  let voiced=0
@@ -19,7 +19,9 @@ function carrier(pitch,n){
   }
   if(!syllables.length)continue
   voiced+=syllables.length
-  const {y,gain}=sing('male',{t0:0,vibrato:3,notes,syllables})
+  const frames=[]
+  const {y,gain}=sing('male',{t0:0,vibrato:3,notes,syllables},frames)
+  voices.push({t:start/100,body:'male',frames:frames.slice(0,120)})
   for(let j=0;j<120000&&j+start*240<n&&j*2+1<y.length;j++){
    output[start*240+j]=(y[2*j]+y[2*j+1])*.5*gain*Math.min(1,j/150,(120000-j)/150)
   }
@@ -55,7 +57,8 @@ function articulate(input,source){
 self.onmessage=async({data:{pitch,input}})=>{
  try{
   await loadVoice()
-  const output=articulate(input,carrier(pitch,input.length))
-  postMessage({output},[output.buffer])
+  const voices=[]
+  const output=articulate(input,carrier(pitch,input.length,voices))
+  postMessage({output,voices},[output.buffer,...voices.flatMap(v=>v.frames.map(f=>f.buffer))])
  }catch(e){postMessage({error:e.message})}
 }

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {initChimera} from './chimera/src/wasm/chimera.ts'
 import {decodeTelemetry} from './chimera/src/worklet/telemetry.ts'
 export async function stage(canvas,scene,lines,title,artist,bpm,params){
-const ctx=canvas.getContext('2d',{alpha:false}),notes=Array.from({length:16},()=>[])
+const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true}),notes=Array.from({length:16},()=>[])
 for(const [t,d,p,v,c,bend] of scene.events){
  const pr=scene.programs[c],id=pr<0?9:pr>=24&&pr<32?2:pr>=32&&pr<40?6:0
  const tuning=id===6?[28,33,38,43]:[40,45,50,55,59,64]
@@ -26,7 +26,7 @@ const models=['male','female'].map((_,i)=>new VoiceModel({female:i,child:0},4800
 const heads=[0,1,2,3].map(()=>{let h=new Anatomy3D();h.centred=true;h.resize(600,600);return h})
 const V=T.Vector3
 const image=ctx.createImageData(W,H),pix=image.data
-const small=new OffscreenCanvas(160,90),glow=small.getContext('2d')
+const small=new OffscreenCanvas(160,90),glow=small.getContext('2d',{willReadFrequently:true})
 function paint(B,camera,g,x,y,size,gain,tint,dist,w=1){
  camera.updateMatrixWorld();g.updateMatrixWorld()
  const m=new T.Matrix4().set(size/2,0,0,x,0,-size/2/(camera.aspect||1),0,y,0,0,1,0,0,0,0,1).multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse).multiply(g.matrixWorld)

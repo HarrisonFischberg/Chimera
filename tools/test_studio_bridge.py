@@ -19,6 +19,13 @@ def fixture(url, directory, frames=False):
 
 
 class StudioBridgeTest(unittest.TestCase):
+    def test_recording_sources(self):
+        for url in ("http://example.org/song.mp3", "https://127.0.0.1/song.mp3",
+                    "https://192.168.1.1/song.mp3", "https://user@example.org/song.mp3",
+                    "https://example.org/song.mp3.exe", "https://example.org:8189/song.mp3"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                bridge.download_recording(url)
+
     @patch.object(bridge, "extract", fixture)
     def test_storyboard(self):
         with bridge.HTTPServer(("127.0.0.1", 0), bridge.Handler) as server:
