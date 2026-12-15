@@ -1,6 +1,6 @@
 import {cast} from './performers.js?v=21';
 import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=4';
-import * as castApi from './cast-api.js?v=7';
+import * as castApi from './cast-api.js?v=8';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
@@ -68,7 +68,7 @@ async function job(type,params,title,status,standalone=false){
  const levels=type==='film'?volumes():null;
  const step=busy&&!standalone?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  if(!status)$('progress').value=step[0];
- const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=20'):'render.js?v=23',{type:'module'});
+ const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=20'):'render.js?v=24',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
   pending={cancel:()=>finish(resolve,null)};
@@ -213,6 +213,8 @@ function summarize(t){
 }
 function describe(t){
  const single=t.a.id===t.b.id;
+ $('#convertVoice').hidden=!t.whole||!t.singerName;
+ $('#convertVoice').textContent=t.originalLead?'Restore impression':'Convert voice';
  document.title=chosen?'Chimera · '+summarize(t):'Chimera · Music library';
  $('#sources').classList.toggle('single',single);
  pressed($('#one'),single);pressed($('#two'),!single);
@@ -232,7 +234,7 @@ function describe(t){
  $('#shift').textContent=single?'':(t.shift>0?'+':'')+t.shift+' st';
  $('#total').textContent=timeText(t.duration);
  $('#seek').max=t.duration;
- $('#edition').textContent=(t.singerName?'★ '+t.singerName:t.performer?t.performer+' · '+cast[t.performer][0]:'Chimera Vocal Synth')+'  ·  '+t.hz/1000+' kHz';
+ $('#edition').textContent=(t.singerName?'★ '+t.singerName+(t.originalLead?' · AI conversion':' · impression'):t.performer?t.performer+' · '+cast[t.performer][0]:'Chimera Vocal Synth')+'  ·  '+t.hz/1000+' kHz';
  $('#download').setAttribute('aria-label','Download audio');$('#lyrics').hidden=!t.lines.length;
 }
 async function openTrack(t){
@@ -466,6 +468,7 @@ function movieWorkshop(name){
  const selectedVoice=s?name:celebrityVoice;
  const canMix=track&&track.a.id===song.id&&(track.singerName||null)===(selectedVoice||null)&&buffers[0];
  modal('Wan · Music video',
+  (canMix&&track.singerName?'<p>Current vocal · '+safe(track.singerName)+(track.originalLead?' · AI conversion':' · impression')+'. Choose the on-screen performer separately.</p>':'')+
   '<p>RunPod uses your private tunnel and bills for uptime. Locked 3D also supports local rendering.</p>'+
   '<form id="vidForm">'+
   (s?'':'<label>Performer<select id="vstyle"><option value="locked">Locked 3D · '+safe(name)+'</option>'+(glb?'<option value="model">Locked 3D · loaded GLB</option>':'')+'<option value="wan">Wan · generated performer</option></select></label>')+
@@ -479,6 +482,7 @@ function movieWorkshop(name){
   '<label id="vphoto">Reference photo '+(needsPhoto?'(required)':'(optional)')+'<input id="vimg" type="file" accept=".png,.jpg,.jpeg,.webp" '+(needsPhoto?'required':'')+'></label>'+
   '<details id="ytChoice"><summary>Import YouTube audio</summary><label>Video link<input id="ytUrl" type="text" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label>'+
   '<label><input type="checkbox" checked id="ytSeparate"> Separate six stems for mixing and lip timing</label><small>Use a track you can process, up to six minutes. Your local <a href="https://github.com/HarrisonFischberg/Chimera/blob/main/docs/BROWSER-STUDIO.md" target="_blank" rel="noopener">Chimera helper</a> contacts YouTube. Separation runs on this computer.</small>'+
+  '<label><input type="checkbox" id="ytBoard"> Review video frames every 5 seconds</label><small>Frames stay local. The director gets lighting and color cues for each shot.</small><div id="storyFrames"></div>'+
   '<button type="button" id="ytLoad" class="outline">Import audio</button><p id="ytInfo" role="status"></p></details>'+
   '<label>Soundtrack<input id="vfile" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a"></label>'+
   '<label id="stemChoice" hidden>Separate vocals for timing (optional)<input type="file" id="vstem" accept="audio/*"><small>Use an isolated vocal starting at the same point as the soundtrack. It stays in this browser.</small></label>'+
@@ -504,7 +508,24 @@ function movieWorkshop(name){
  $('#vprompt').value=prompts[previous];
  const controller=new AbortController(),signal=controller.signal
  panel.addEventListener('close',()=>controller.abort(),{once:true})
- let state=null,output=null,device=false;
+ let state=null,output=null,device=false,storyboard=[],frameURLs=[];
+ function clearBoard(){
+  frameURLs.forEach(url=>URL.revokeObjectURL(url));frameURLs=[];storyboard=[];
+  form.querySelector('#storyFrames').replaceChildren();
+ }
+ signal.addEventListener('abort',clearBoard);
+ function showBoard(result){
+  clearBoard();
+  storyboard=JSON.parse(result.get('cues')||'[]');
+  result.getAll('frames').forEach((file,i)=>{
+   const card=document.createElement('figure'),img=new Image(),label=document.createElement('figcaption');
+   img.src=URL.createObjectURL(file);frameURLs.push(img.src);
+   img.alt='Frame at '+i*5+' seconds';label.textContent=i*5+'s · '+storyboard[i];
+   card.append(img,label);$('#storyFrames').append(card);
+  });
+  if(storyboard.length&&!$('#vdir').value)$('#vdir').value='auto';
+  reset();
+ }
  function reset(e){
   if(e?.target?.closest('#shotPlan'))return
   $('#shotPlan').replaceChildren()
@@ -567,6 +588,7 @@ function movieWorkshop(name){
   note.textContent='Soundtrack and vocal timing attached. Choose Full song to use the entire track.';
  }
  bundle.onchange=async()=>{
+  clearBoard();
   if(preview){assign($('#vfile'));assign($('#vstem'))}
   parts.replaceChildren();clearPreview();note.textContent='';
   if(!bundle.files.length)return;
@@ -600,8 +622,8 @@ function movieWorkshop(name){
   controls.forEach(el=>el.disabled=true)
   info.textContent=separate?'Downloading and separating six stems locally…':'Fetching audio locally…'
   try{
-   const {local}=await import('./director.js?v=1')
-   const result=await (await local('youtube',{url,separate},signal)).formData()
+   const {local}=await import('./director.js?v=2')
+   const result=await (await local('youtube',{url,separate,storyboard:$('#ytBoard').checked},signal)).formData()
    if(signal.aborted||!form.isConnected)return
    const files=result.getAll('files')
    if(!files[0]||files[0].name!=='soundtrack.mp3'||(separate&&files.length!==7))throw Error('Incomplete audio import.')
@@ -618,11 +640,13 @@ function movieWorkshop(name){
     $('#bundleChoice').open=true
     note.textContent='Soundtrack attached. Timing is estimated from the full mix.'
    }
-   info.textContent=$('#vtitle').value+' · ready'
+   if(!form.isConnected)return
+   showBoard(result)
+   info.textContent=$('#vtitle').value+' · ready'+(storyboard.length?' · '+storyboard.length+' frames':$('#ytBoard').checked?' · frames unavailable, using audio only':'')
   }catch(err){info.textContent=err.message}
   finally{controls.forEach(el=>el.disabled=false)}
  }
- $('#vfile').onchange=()=>{if(preview)assign($('#vstem'));clearPreview();note.textContent=''};
+ $('#vfile').onchange=()=>{clearBoard();if(preview)assign($('#vstem'));clearPreview();note.textContent=''};
  panel.addEventListener('close',()=>{clearPreview();if(output)URL.revokeObjectURL(output)},{once:true});
  $('#vshare').onclick=async()=>{
   const file=$('#vfile').files[0],target=$('#sharedLink');
@@ -644,6 +668,7 @@ function movieWorkshop(name){
     args.device=device
     args.signal=signal
     args.director=$('#vdir').value
+    args.storyboard=storyboard
     args.style=$('#vstyleNote').value
     args.song=(title+' '+artist).slice(0,200)
     if(args.director==='session')args.ask=async prompt=>(await import('./discover.js?v=32')).ask(provider,apiKey,prompt)
@@ -693,7 +718,7 @@ function movieWorkshop(name){
     const bytes=await castApi.sequence(state.args,state,report);
     if(!form.isConnected)return;
     if(!bytes){
-     const {review}=await import('./director.js?v=1')
+     const {review}=await import('./director.js?v=2')
      review($('#shotPlan'),state.directed,i=>{
       delete state.clips[i]
       if(state.job)state.job=null
@@ -770,6 +795,41 @@ $('#audition').onclick=async()=>{
 };
 const requestedActor=new URLSearchParams(location.search).get('performer');
 if(names.includes(requestedActor)){actor=requestedActor;style3d(true)}
+export function mixWav(frames){
+ const hz=frames.sampleRate,left=frames.getChannelData(0),right=frames.numberOfChannels>1?frames.getChannelData(1):left;
+ const n=frames.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const tag=(p,s)=>[...s].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+ tag(0,'RIFF');v.setUint32(4,36+n*2,true);tag(8,'WAVEfmt ');v.setUint32(16,16,true);
+ v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,hz,true);v.setUint32(28,hz*2,true);
+ v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)v.setInt16(44+2*i,32767*Math.max(-1,Math.min(1,(left[i]+right[i])*.5)),true);
+ return new Blob([buf],{type:'audio/wav'});
+}
+
+$('#convertVoice').onclick=async()=>{
+ if(!track?.singerName||!buffers[0])return;
+ const t=track,source=buffers[0];
+ if(t.originalLead){
+  pause();buffers[0]=t.originalLead;delete t.originalLead;describe(t);draw();update();return;
+ }
+ const controller=new AbortController();
+ modal('Convert vocal · '+t.singerName,'<p id="conversion" role="status">Converting your isolated vocal with the local RVC helper. The backing stays in your browser.</p><a href="https://github.com/HarrisonFischberg/Chimera/blob/main/docs/CELEBRITY-CAST.md#local-voice-conversion" target="_blank" rel="noopener">Voice helper setup</a>');
+ const note=$('#conversion');
+ panel.addEventListener('close',()=>controller.abort(),{once:true});
+ const timer=setTimeout(()=>controller.abort(),900000);
+ try{
+  const blob=await castApi.convertVocal(mixWav(source),t.singerName,controller.signal);
+  const decoded=await new OfflineAudioContext(2,1,source.sampleRate).decodeAudioData(await blob.arrayBuffer());
+  if(!note.isConnected||track!==t||controller.signal.aborted)return;
+  if(Math.abs(decoded.duration-source.duration)>.25)throw Error('The converted vocal has a different length.');
+  const lead=ctx.createBuffer(2,source.length,source.sampleRate);
+  for(let i=0;i<2;i++)lead.copyToChannel(decoded.getChannelData(i%decoded.numberOfChannels).subarray(0,source.length),i);
+  if(!lead.getChannelData(0).some(v=>Math.abs(v)>.0001))throw Error('The converted vocal was silent.');
+  pause();t.originalLead=source;buffers[0]=lead;describe(t);draw();update();dismiss();
+  toast('AI vocal applied. Play, download or create a video with this mix.');
+ }catch(e){if(note.isConnected)note.textContent=(controller.signal.aborted?'Conversion stopped.':e.message)+' Your impression is unchanged.'}
+ finally{clearTimeout(timer)}
+};
 async function generateVideo(audioOnly=false){
  if(!selection||busy||!chosen)return;
  busy=true;pause();$('#songOnly').disabled=$('#create').disabled=true;
@@ -796,6 +856,7 @@ async function generateVideo(audioOnly=false){
    $('#play').focus({preventScroll:true});
    return;
   }
+  if(singerName){movieWorkshop(actor);return}
   await movie();
  }catch(err){
   if(err.code==='tempo'){

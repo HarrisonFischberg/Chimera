@@ -35,13 +35,15 @@ export async function workshop(browser){
  await page.selectOption('#vdevice','pod')
  assert.equal(await page.inputValue('#vres'),'480p')
  const timeline=await page.evaluate(async()=>{
-  const {direct}=await import('./director.js?v=1')
+  const {direct}=await import('./director.js?v=2')
   const audio=new AudioBuffer({sampleRate:8000,length:80500})
   audio.getChannelData(0).fill(.4,40000,80000)
   const args={prompt:'Forest',director:'session',ask:async()=>JSON.stringify([
    {scene:'Fog in the pines',camera:'Left'},{scene:'Sunbeams',camera:'Close'},{scene:'Starlight',camera:'Wide'}
   ])}
   const plan={duration:audio.duration,shots:3,audio}
+  const board=await direct({...args,director:'auto',storyboard:['warm daylight','cool low light']},plan,()=>{})
+  if(!board.list[1].scene.includes('cool low light')||board.list[2].scene.includes('Reference lighting'))throw Error('Wrong storyboard timing')
   const scripted=await direct(args,plan,()=>{})
   const fallback=await direct({...args,ask:async()=>'{bad'},plan,()=>{})
   return [scripted.list.map(s=>[s.start,s.end,s.camera,s.power]),fallback.fallback]

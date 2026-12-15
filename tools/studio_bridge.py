@@ -1,4 +1,6 @@
 """Loopback-only helper for Studio. One foreground job, no saved media or credentials."""
+from email.parser import BytesParser
+from email.policy import default
 import argparse
 import json
 from pathlib import Path
@@ -36,7 +38,7 @@ def video_id(url):
     return value
 
 
-def extract(url, directory):
+def extract(url, directory, frames=False):
     vid = video_id(url)
     cmd = [sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-playlist",
            "--js-runtimes", "node", "--no-cache-dir", "--match-filters", "duration <= 360 & !is_live",
@@ -44,6 +46,29 @@ def extract(url, directory):
            "-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "0",
            "--print", "after_move:%(title)j", "-o", "soundtrack.%(ext)s", "--",
            "https://www.youtube.com/watch?v=" + vid]
+    if frames:
+        cmd[cmd.index("-f"):-2] = ["-f", "bestvideo[height<=360]/best[height<=480]/worst",
+                                    "-o", "video.%(ext)s"]
+        try:
+            subprocess.run(cmd, cwd=directory, capture_output=True, timeout=160, check=True)
+            video = next(directory.glob("video.*"))
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(video),
+                            "-vf", "fps=1/5:start_time=0:round=up,scale=160:90", "-frames:v", "72",
+                            "shot%03d.jpg"], cwd=directory, capture_output=True, timeout=90, check=True)
+            shots = sorted(directory.glob("shot*.jpg"))
+            pixels = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", "shot%03d.jpg",
+                                     "-vf", "scale=1:1:flags=area", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
+                                    cwd=directory, capture_output=True, timeout=30, check=True).stdout
+            cues = []
+            for r, g, b in zip(pixels[::3], pixels[1::3], pixels[2::3]):
+                light = (r*3 + g*6 + b)/10
+                tone = "warm" if r>b+15 else "cool" if b>r+15 else "neutral"
+                cues.append(tone + (" low light" if light<80 else " daylight" if light>160 else " soft light"))
+            if len(shots) == len(cues):
+                return shots, cues
+        except (OSError, StopIteration, subprocess.SubprocessError):
+            pass
+        return [], []
     result = subprocess.run(cmd, cwd=directory, capture_output=True, text=True, timeout=360)
     if result.returncode or not (directory / "soundtrack.mp3").is_file():
         raise ValueError("YouTube could not provide this track. Choose an accessible recording up to six minutes long or import a file.")
@@ -67,7 +92,7 @@ class Handler(BaseHTTPRequestHandler):
     def allowed(self):
         return (self.headers.get("Host") == f"127.0.0.1:{PORT}"
                 and self.headers.get("Origin") == self.server.origin
-                and self.path in ("/youtube", "/director"))
+                and self.path in ("/youtube", "/director", "/convert"))
 
     def start(self, status, kind, size=None):
         self.send_response(status)
@@ -93,10 +118,24 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if (not self.allowed() or self.headers.get("X-Chimera") != "1"
-                or self.headers.get_content_type() != "application/json"):
+                or self.headers.get_content_type() != ("multipart/form-data" if self.path == "/convert" else "application/json")):
             return self.send_error(403)
         try:
             size = int(self.headers.get("Content-Length", "0"))
+            if self.path == "/convert":
+                if not 0 < size <= 35_000_000:
+                    return self.send_error(413)
+                from voice_convert import convert
+                header = ("Content-Type: " + self.headers["Content-Type"] + "\r\n\r\n").encode()
+                msg = BytesParser(policy=default).parsebytes(header + self.rfile.read(size))
+                fields = {part.get_param("name", header="content-disposition"): part.get_payload(decode=True)
+                          for part in msg.iter_parts()}
+                if set(fields) != {"audio", "character"}:
+                    return self.reply(400, {"error": "Missing vocal or character."})
+                wav = convert(fields["character"].decode(), fields["audio"])
+                self.start(200, "audio/wav", len(wav))
+                self.wfile.write(wav)
+                return
             if not 0 < size <= 40000:
                 return self.send_error(413)
             data = json.loads(self.rfile.read(size))
@@ -105,6 +144,7 @@ class Handler(BaseHTTPRequestHandler):
             with tempfile.TemporaryDirectory(prefix="chimera-") as work:
                 directory = Path(work)
                 title = extract(data["url"], directory)
+                shots, cues = extract(data["url"], directory, True) if data.get("storyboard") is True else ([], [])
                 names = ["soundtrack"]
                 if data.get("separate") is True:
                     local_stems(directory / "soundtrack.mp3")
@@ -112,6 +152,11 @@ class Handler(BaseHTTPRequestHandler):
                 boundary = secrets.token_hex(20)
                 self.start(200, "multipart/form-data; boundary=" + boundary)
                 self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\n{title}\r\n'.encode())
+                self.wfile.write(f'--{boundary}\\r\\nContent-Disposition: form-data; name="cues"\\r\\n\\r\\n{json.dumps(cues)}\\r\\n'.encode())
+                for shot in shots:
+                    self.wfile.write((f'--{boundary}\\r\\nContent-Disposition: form-data; name="frames"; filename="{shot.name}"\\r\\n'
+                                      'Content-Type: image/jpeg\\r\\n\\r\\n').encode())
+                    self.wfile.write(shot.read_bytes() + b"\\r\\n")
                 for name in names:
                     self.wfile.write((f'--{boundary}\r\nContent-Disposition: form-data; name="files"; filename="{name}.mp3"\r\n'
                                       'Content-Type: audio/mpeg\r\n\r\n').encode())
