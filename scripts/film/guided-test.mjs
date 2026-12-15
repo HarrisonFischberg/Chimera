@@ -26,7 +26,14 @@ export async function guidedTest(browser){
   }
   return route.fulfill({json:++status===1?{state:'running',message:'Shot 1'}:{state:'done',message:'Ready'},headers})
  })
- await page.goto(base+'/chimera/?song=mahna')
+ let release
+ const hold=new Promise(resolve=>{release=resolve})
+ await page.route('**/music-video.js*',async r=>{await hold;await r.continue()})
+ await page.goto(base+'/chimera/?song=mahna',{waitUntil:'domcontentloaded'})
+ await page.waitForFunction(()=>document.querySelector('#one').textContent==='Studio')
+ assert(!await page.isVisible('#useStar'))
+ release()
+ await page.waitForSelector('#useStar:visible')
  assert(!await page.isVisible('#songOnly'))
  assert(!await page.isVisible('#casting'))
  assert.deepEqual(await page.locator('[data-seconds]').allTextContents(),['30 seconds','2 minutes','Full song'])

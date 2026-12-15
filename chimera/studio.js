@@ -1308,12 +1308,13 @@ $('#remix').onclick=e=>{
 let refreshMovie=()=>{};
 if(guided){
  document.body.classList.add('guided');
- $('#movieSetup').hidden=$('#movieCut').hidden=false;
  $('#one').textContent='Studio';
  const {setup}=await import('./music-video.js?v=1');
  refreshMovie=setup({$,all,pressed,on,cast,celebrityCast,job,prepare,modal,wave,mixWav,
   getSong:()=>chosen?selection?.a:null,stop:()=>{if(pending){pending.cancel();pending=null}}});
+ $('#movieSetup').hidden=$('#movieCut').hidden=false;
 }else{
+ document.body.classList.remove('guided');
  $('#advancedLink').textContent='Video studio';$('#advancedLink').href='./';
 }
 picker('A');
