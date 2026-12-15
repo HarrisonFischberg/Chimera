@@ -4,7 +4,8 @@ import * as castApi from './cast-api.js?v=9';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
-const guided=new URLSearchParams(location.search).get('advanced')!=='1';
+// The retired workshop is only available to local development and regression tests.
+const guided=!['localhost','127.0.0.1'].includes(location.hostname)||new URLSearchParams(location.search).get('advanced')!=='1';
 const paths={
  lyrics:'<path d="M6 17H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-6 4zM7 8h10M7 12h7"/>',
  disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.7"/><path d="M6 12a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6"/>',
@@ -61,15 +62,15 @@ const examples=[
 ];
 const scores=new Map(examples.map(s=>[s.id,s]));
 function summary({id,title,artist,credit,backingOnly}){return {id,title,artist,credit,backingOnly}}
-async function job(type,params,title,status,standalone=false){
+async function job(type,params,title,status,standalone=false,mix=null){
  if(!status){
  modal(title,'<div class="progress"><div class="spinner"></div><p role="status">Preparing your session…</p><progress max="1" value=".01" aria-label="Progress"></progress></div><p>Keep this tab open while Chimera renders.</p><button class="outline" id="cancel">Cancel</button>');
  $('#cancel').onclick=abort;
  }
- const levels=type==='film'?volumes():null;
+ const levels=type==='film'?(mix?.levels||volumes()):null;
  const step=busy&&!standalone?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  if(!status)$('progress').value=step[0];
- const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=20'):'render.js?v=25',{type:'module'});
+ const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=21'):'render.js?v=26',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
   pending={cancel:()=>finish(resolve,null)};
@@ -77,7 +78,8 @@ async function job(type,params,title,status,standalone=false){
    if(levels&&Number.isInteger(d.offset)){
     const n=Math.min(params.hz,params.frames-d.offset),pcm=new Float32Array(n*2);
     for(let c=0;c<2;c++){
-     const a=buffers[0].getChannelData(c),z=buffers[1].getChannelData(c);
+     const [lead,band]=mix?.stems||buffers;
+     const a=lead.getChannelData(c),z=band.getChannelData(c);
      for(let i=0;i<n;i++){
       const j=d.offset+i;
       pcm[i*2+c]=Math.max(-1,Math.min(1,(a[j]*levels[0]+z[j]*levels[1])/100));
@@ -470,10 +472,10 @@ function movieWorkshop(name){
  const canMix=track&&track.a.id===song.id&&(track.singerName||null)===(selectedVoice||null)&&buffers[0];
  modal('Wan · Music video',
   (canMix&&track.singerName?'<p>Current vocal · '+safe(track.singerName)+(track.originalLead?' · AI conversion':' · impression')+'. Choose the on-screen performer separately.</p>':'')+
-  '<p>RunPod uses your private tunnel and bills for uptime. Locked 3D also supports local rendering.</p>'+
+  '<p>Remote rendering uses your private tunnel. Locked 3D also supports local rendering.</p>'+
   '<form id="vidForm">'+
   (s?'':'<label>Performer<select id="vstyle"><option value="locked">Locked 3D · '+safe(name)+'</option>'+(glb?'<option value="model">Locked 3D · loaded GLB</option>':'')+'<option value="wan">Wan · generated performer</option></select></label>')+
-  '<div id="localOptions"><label>Render scenery<select id="vdevice"><option value="pod">RunPod · Wan 2.2</option><option value="gpu">This device · Wan 2.1 WebGPU (beta)</option></select></label>'+
+  '<div id="localOptions"><label>Render scenery<select id="vdevice"><option value="pod">Remote · Wan 2.2</option><option value="gpu">This device · Wan 2.1 WebGPU (beta)</option></select></label>'+
   '<p id="gpuHint" hidden>Desktop Chrome · About 5 GB of model files on first use. Allow 16 GB of memory or more. Downloads begin only when you render. The browser caches weights when space permits. Even a two-second clip can take several minutes. <button type="button" class="text" id="clearWan">Clear models</button></p>'+
   '<label>Shot director<select id="vdir"><option value="">Manual · one location per line</option><option value="auto">Automatic · follow the music</option><option value="mac">Local AI · Mac helper</option><option value="browser">Browser AI · compatible devices</option>'+(apiKey?'<option value="session">AI · '+safe(provider)+' session key</option>':'')+'</select></label>'+
   '<label id="dirStyle" hidden>Visual style<select id="vstyleNote"><option>Cinematic</option><option>Dreamlike</option><option>Surreal and playful</option><option>Documentary</option></select><small>Review every five-second shot before rendering. AI gets your vision, song title and energy levels. Session providers may charge. Automatic cuts fill gaps if AI is unavailable.</small></label></div>'+
@@ -1309,9 +1311,45 @@ let refreshMovie=()=>{};
 if(guided){
  document.body.classList.add('guided');
  $('#one').textContent='Studio';
- const {setup}=await import('./music-video.js?v=1');
- refreshMovie=setup({$,all,pressed,on,cast,celebrityCast,job,prepare,modal,wave,mixWav,
-  getSong:()=>chosen?selection?.a:null,stop:()=>{if(pending){pending.cancel();pending=null}}});
+ const {setup}=await import('./music-video.js?v=3');
+ refreshMovie=setup({$,all,pressed,on,getSong:()=>chosen?selection?.a:null,
+  generate:async(url,seconds,prepareLink)=>{
+   if(busy)return;
+   busy=true;pause();stopSample();refreshMovie();
+   try{
+    let mix,frames,hz,scene,lines=[],bpm=120,title,artist;
+    if(url){
+     const controller=new AbortController();
+     pending={cancel:()=>controller.abort()};
+     modal('Preparing your recording','<div class="progress"><div class="spinner"></div><p role="status"></p></div><button class="outline" id="cancel">Cancel</button>');
+     $('#cancel').onclick=abort;
+     const status=$('.progress p');
+     const audio=await prepareLink(url,seconds,message=>status.textContent=message,controller.signal);
+     if(controller.signal.aborted)return;
+     ({mix,frames,hz,scene,title,artist,lines}=audio);
+    }else{
+     const score=await prepare(selection.a.id);
+     if(!score)return;
+     const audio=await job('render',{a:score,b:score,whole:true,speed:100,clipSeconds:seconds},'Synthesizing your song');
+     if(!audio)return;
+     ({hz,scene,lines,bpm}=audio);
+     ({title,artist}=selection.a);
+     frames=audio.audio[0][0].length;
+     mix={levels:[90,86],stems:audio.audio.map(channels=>({getChannelData:i=>channels[i]}))};
+    }
+    const video=await job('film',{frames,hz,scene,lines,bpm,title,artist},'Animating Chimera',null,false,mix);
+    if(!video)return;
+    publish(video,title,artist,frames/hz);
+    dismiss();
+    history.pushState(null,'','#videos/generated');
+    route(true);
+   }catch(err){
+    if(panel.open||pending){
+     modal('Couldn’t create video','<p>'+safe(err.message)+'</p><button class="outline" id="backToStudio">Back to Studio</button>');
+     $('#backToStudio').onclick=dismiss;
+    }
+   }finally{pending=null;busy=false;refreshMovie()}
+  },isBusy:()=>busy});
  $('#movieSetup').hidden=$('#movieCut').hidden=false;
 }else{
  document.body.classList.remove('guided');

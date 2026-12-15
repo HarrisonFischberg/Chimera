@@ -6,9 +6,12 @@ export async function local(path,body,signal){
    headers:{'Content-Type':'application/json','X-Chimera':'1'},body:JSON.stringify(body),signal})
  }catch(error){
   if(signal?.aborted)throw error
-  throw Error('Start the Chimera helper on this computer and allow local network access, or use file import and automatic cuts.')
+  throw Error('Start the Chimera helper on this computer and allow local network access, or choose a library song.')
  }
- if(!response.ok)throw Error((await response.json()).error||'The local helper could not complete the request.')
+ if(!response.ok){
+  const result=await response.json().catch(()=>null)
+  throw Error(result?.error||(path==='mp3'?'Update the Chimera audio helper for MP3 links.':'The local helper could not complete the request.'))
+ }
  return response
 }
 

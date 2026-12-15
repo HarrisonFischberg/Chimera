@@ -2,6 +2,10 @@
 from email.parser import BytesParser
 from email.policy import default
 import argparse
+from http.client import HTTPSConnection
+import ipaddress
+import socket
+import ssl
 import json
 from pathlib import Path
 import re
@@ -19,6 +23,42 @@ from download_mp3 import local_stems, STEMS
 SITE = "https://harrisonfischberg.com"
 PORT = 8189
 MODEL = "mlx-community/Qwen2.5-1.5B-Instruct-4bit"
+
+
+class RecordingConnection(HTTPSConnection):
+    """Pin the public address we validated, preserving TLS hostname checks."""
+    def connect(self):
+        addresses = socket.getaddrinfo(self.host, 443, socket.AF_INET, socket.SOCK_STREAM)
+        if not addresses or any(not ipaddress.ip_address(a[4][0]).is_global
+                                or ipaddress.ip_address(a[4][0]).is_multicast for a in addresses):
+            raise ValueError("Use a public HTTPS MP3 URL.")
+        raw = socket.create_connection(addresses[0][4], timeout=self.timeout)
+        try:
+            self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=self.host)
+        except Exception:
+            raw.close()
+            raise
+
+
+def download_recording(url):
+    u = urlsplit(url)
+    if (u.scheme != "https" or not u.hostname or u.username is not None or u.password is not None
+            or u.port not in (None, 443) or not u.path.lower().endswith(".mp3")
+            or not re.fullmatch(r"[a-zA-Z0-9.-]+", u.hostname)):
+        raise ValueError("Enter a direct HTTPS MP3 link.")
+    connection = RecordingConnection(u.hostname, timeout=20)
+    try:
+        connection.request("GET", u.path + ("?" + u.query if u.query else ""))
+        response = connection.getresponse()
+        if response.status != 200:
+            raise ValueError("Use a public link to the MP3 file without redirects or sign-in.")
+        limit = 32_000_000
+        payload = response.read(limit + 1)
+        if not 0 < len(payload) <= limit:
+            raise ValueError("Choose an MP3 up to 32 MB.")
+        return payload
+    finally:
+        connection.close()
 
 
 def video_id(url):
@@ -90,6 +130,36 @@ def melody(directory):
     return hz.round(1).tolist()
 
 
+def instrument_events(directory):
+    """Estimate visual cues only. The film audio uses the actual stereo stems."""
+    import numpy as np
+    events = []
+    for channel, name in enumerate(("piano", "guitar", "bass", "drums")):
+        pcm = subprocess.check_output([
+            "ffmpeg", "-nostdin", "-v", "error", "-i", str(directory / (name + ".mp3")),
+            "-ar", "8000", "-ac", "1", "-f", "f32le", "-"], timeout=60)
+        samples = np.frombuffer(pcm, dtype="<f4")
+        blocks = samples[:len(samples)//800*800].reshape(-1, 800)
+        if not len(blocks):
+            continue
+        power = np.mean(blocks**2, axis=1)
+        threshold = max(0.00001, float(power.max()) * 0.015)
+        window = np.hanning(800)
+        for i in np.flatnonzero(power > threshold):
+            spectrum = np.abs(np.fft.rfft(blocks[i] * window, n=2048))
+            hz = (8 + int(spectrum[8:].argmax())) * 8000 / 2048
+            if name == "drums":
+                if i and power[i] < power[i-1] * 1.35:
+                    continue
+                key = 36 if hz < 130 else 38 if hz < 1500 else 42
+            else:
+                key = round(69 + 12 * float(np.log2(hz / 440)))
+                if not (21, 40, 28)[channel] <= key <= (108, 88, 67)[channel]:
+                    continue
+            events.append([int(i)/10, .1, key, 90, channel])
+    return events
+
+
 def excerpt(directory, seconds):
     # Keep a fixed clip from spending minutes separating unused stems.
     if seconds not in (30, 120):
@@ -118,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
     def allowed(self):
         return (self.headers.get("Host") == f"127.0.0.1:{PORT}"
                 and self.headers.get("Origin") == self.server.origin
-                and self.path in ("/youtube", "/director", "/convert"))
+                and self.path in ("/youtube", "/director", "/convert", "/mp3"))
 
     def start(self, status, kind, size=None):
         self.send_response(status)
@@ -143,8 +213,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_POST(self):
+        mp3 = self.path == "/mp3"
+        kind = "multipart/form-data" if self.path == "/convert" else "application/json"
         if (not self.allowed() or self.headers.get("X-Chimera") != "1"
-                or self.headers.get_content_type() != ("multipart/form-data" if self.path == "/convert" else "application/json")):
+                or self.headers.get_content_type() != kind):
             return self.send_error(403)
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -165,11 +237,30 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 40000:
                 return self.send_error(413)
             data = json.loads(self.rfile.read(size))
+            v2 = data.get("vocalVersion") == 2
+            if mp3:
+                data = {"url": data["url"], "seconds": data.get("seconds"), "melody": True, "separate": True}
             if self.path == "/director":
                 return self.reply(200, {"text": direct(data["prompt"])})
             with tempfile.TemporaryDirectory(prefix="chimera-") as work:
                 directory = Path(work)
-                title = extract(data["url"], directory)
+                if mp3:
+                    payload = download_recording(data["url"])
+                    # Force the MP3 demuxer and read only stdin, even for mislabeled files.
+                    result = subprocess.run([
+                        "ffmpeg", "-nostdin", "-v", "error", "-f", "mp3", "-i", "pipe:0",
+                        "-t", "361", "-map", "0:a:0", "-map_metadata", "-1", "-c:a", "copy",
+                        str(directory / "soundtrack.mp3")], input=payload, capture_output=True, timeout=45)
+                    if result.returncode:
+                        raise ValueError("The link did not return a playable MP3.")
+                    duration = subprocess.check_output([
+                        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                        "-of", "csv=p=0", str(directory / "soundtrack.mp3")], timeout=10)
+                    if not 0 < float(duration) <= 360.1:
+                        raise ValueError("Choose a recording up to six minutes long.")
+                    title = "Imported recording"
+                else:
+                    title = extract(data["url"], directory)
                 shots, cues = extract(data["url"], directory, True) if data.get("storyboard") is True else ([], [])
                 if data.get("seconds"):
                     excerpt(directory, data["seconds"])
@@ -178,13 +269,26 @@ class Handler(BaseHTTPRequestHandler):
                 if data.get("separate") is True:
                     local_stems(directory / "soundtrack.mp3")
                     names.extend(STEMS)
-                pitch = melody(directory) if data.get("melody") is True and "vocals" in names else None
+                performance = pitch = None
+                if data.get("melody") is True and "vocals" in names:
+                    if v2:
+                        from vocal_score import analyze
+                        performance = analyze(directory)
+                        # Only instrumental media crosses the bridge in V2.
+                        names = [name for name in STEMS if name != "vocals"]
+                    else:
+                        pitch = melody(directory)
+                events = instrument_events(directory) if performance or pitch is not None else []
                 boundary = secrets.token_hex(20)
                 self.start(200, "multipart/form-data; boundary=" + boundary)
                 self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\n{title}\r\n'.encode())
                 self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="cues"\r\n\r\n{json.dumps(cues)}\r\n'.encode())
+                if performance:
+                    performance["events"] = events
+                    self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="performance"\r\n\r\n{json.dumps(performance)}\r\n'.encode())
                 if pitch is not None:
                     self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="pitch"\r\n\r\n{json.dumps(pitch)}\r\n'.encode())
+                    self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="events"\r\n\r\n{json.dumps(events)}\r\n'.encode())
                 for shot in shots:
                     self.wfile.write((f'--{boundary}\r\nContent-Disposition: form-data; name="frames"; filename="{shot.name}"\r\n'
                                       'Content-Type: image/jpeg\r\n\r\n').encode())
