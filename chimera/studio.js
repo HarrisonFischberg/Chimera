@@ -459,7 +459,7 @@ function movieWorkshop(name){
  const song=selection?.a||track?.a||{};
  const canMix=track&&track.a.id===song.id&&buffers[0];
  modal('Wan · Music video',
-  '<p>ComfyUI on this Mac’s private tunnel · RunPod compute is billed hourly. The song becomes the soundtrack. Mouth movement is approximate.</p>'+
+  '<p>ComfyUI on this Mac’s private tunnel · RunPod compute is billed hourly. The song becomes the soundtrack. Mouth movement is approximate.'+(capturedYoutube()?' <b>YouTube captured:</b> '+safe(capturedYoutube().replace(/^https?:\/\//,''))+' — the server downloads it and separates stems with StemDeck before generation.':'')+'</p>'+
   '<form id="vidForm"><label>Scene<textarea required id="vprompt" rows="3"></textarea></label>'+
   '<label>Song<input id="vtitle" value="'+safe(song.title||'')+'"></label>'+
   '<label>Artist<input id="vertist" value="'+safe(song.artist||'')+'"></label>'+
@@ -943,6 +943,23 @@ $('#details').onclick=()=>{
  let parts=[t.a,...(single?[]:[t.b])].map((s,i)=>'<h3>'+(single?'Song':i?'Instrumental & style':'Vocals & melody')+'</h3><p><strong>'+safe(s.title)+' · '+safe(s.artist)+'</strong><br>'+safe(s.credit)+'</p>').join('');
  modal('Session details',parts+'<p>'+safe(single?'Chimera sings the syllables against the original score.':'The vocal notes shift by '+t.shift+' semitones. The backing follows the vocal song’s chord changes with the other score’s rhythm and instruments.')+'</p><p>Automatic alignments are estimates. The original seven scores retain their studio timing. Mahna Mahna follows the 1976 television performance.</p><p>Press Space to play or pause and the arrow keys to seek. Use M to mute a track or S to play it solo.</p><p>Built with <a href="https://github.com/jamesondh/chimera-vocal-synth" target="_blank" rel="noopener noreferrer">Chimera Vocal Synth</a> by Jameson Hodge. <a href="credits.txt" target="_blank" rel="noopener noreferrer">Credits and licenses</a></p>');
 };
+// Capture a YouTube link as an alternative song source. Downloading and
+// StemDeck separation happen server-side; this stores the captured URL so the
+// performer choice (Chimera vs Celebrity) and Generate steps can use it.
+const YT_KEY='chimera-youtube';
+function capturedYoutube(){try{return localStorage.getItem(YT_KEY)||''}catch{return ''}}
+function showYtState(){
+ const el=$('#ytState');if(!el)return;
+ el.textContent=capturedYoutube()?'✓ Captured — next: pick Chimera or a Celebrity, then Generate.':'';
+}
+$('#ytOk').onclick=()=>{
+ const input=$('#ytUrl'),u=(input.value||'').trim();
+ if(!/^(https?:\/\/)?(www\.)?(youtube\.com\/(watch\?v=|shorts\/)|youtu\.be\/)\S+/i.test(u)){toast('Paste a YouTube link first.');input.focus();return}
+ try{localStorage.setItem(YT_KEY,u)}catch{}
+ input.value='';showYtState();
+ toast('YouTube captured. Choose Chimera or a Celebrity below, then Generate.');
+};
+showYtState();
 songs=examples.slice();
 volumes();
 const requested=new URLSearchParams(location.search).get('song');

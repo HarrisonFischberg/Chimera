@@ -2,6 +2,15 @@
 
 You are continuing work on **Chimera** (HarrisonFischberg/Chimera, branch `bionic/celebrity-cast-engine`). Much is already done; do not redo it.
 
+## Canonical UX flow (Harrison's exact words, distilled — build the backend to match)
+1. **Music library:** pick a song from the 5,000+ catalog OR paste a YouTube link and press OK — the app captures it (stored as `chimera-youtube` in localStorage; the shipped UI does this already).
+2. **Next step is an explicit performer choice: "Chimera or Celebrity?"** The mode toggle + celebrity strip implement this today; make the choice feel like the obvious next step after song capture.
+3. **If Celebrity — behind the scenes, automatically:** (a) gather reference images of the character from the web (Google/Wikipedia via `scanPeople()` and the glebis google-image-search skill), (b) find their REAL voice (RVC checkpoint per NEXT-MISSION job 2; bundled clips as instant preview), (c) map that voice onto the song: StemDeck separates the captured/selected track, RVC converts the vocal stem into the celebrity's timbre, and the remix replaces the lead vocals — full band intact.
+4. **Then two buttons: Generate sound / Generate video.**
+   - *Generate sound* → the celebrity-voiced full mix (downloadable).
+   - *Generate video with Chimera selected* → the current renderer/Wan flow unchanged.
+   - *Generate video with a Celebrity selected* → if the song came from YouTube, REVIEW the original YouTube video itself (frames/scenes via yt-dlp + vision), build the director storyboard from that review plus the shot-list rules in job 3, and produce the music video featuring the celebrity AND every person associated with them (scanPeople references, continuity-locked).
+
 ## The north-star user flow (everything below serves this)
 
 1. The user pastes a **YouTube link** into Chimera.

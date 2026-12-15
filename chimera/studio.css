@@ -327,6 +327,10 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 .castGrid button{display:block;padding:6px 6px 10px;border:1px solid #383b42;border-radius:14px;background:#202226}
 .castGrid button:hover,.castGrid [aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
 .castGrid .portrait{width:100%;height:auto;aspect-ratio:1;margin-bottom:6px}
+.ytbar{display:flex;gap:8px;align-items:center;margin:6px 0}
+.ytbar label{flex:1;min-width:0}
+.ytbar input{width:100%}
+#ytState{font-size:12px;color:var(--mint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
 .singerState{flex-basis:100%;margin:2px 0 0;font-size:13px;color:var(--mint);font-weight:650}
 .singerState.plain{color:var(--faint);font-weight:450}
 #starStrip{display:flex;gap:8px;flex-basis:100%;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
