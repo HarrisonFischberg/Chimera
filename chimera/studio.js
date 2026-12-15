@@ -1,6 +1,6 @@
 import {cast} from './performers.js?v=21';
 import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=4';
-import * as castApi from './cast-api.js?v=7';
+import * as castApi from './cast-api.js?v=8';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
@@ -233,6 +233,8 @@ function describe(t){
  $('#total').textContent=timeText(t.duration);
  $('#seek').max=t.duration;
  $('#edition').textContent=(t.singerName?'★ '+t.singerName:t.performer?t.performer+' · '+cast[t.performer][0]:'Chimera Vocal Synth')+'  ·  '+t.hz/1000+' kHz';
+ const rv=$('#realVoice');
+ if(rv){rv.hidden=!t.singerName;if(t.singerName)$('#realVoiceLabel').textContent='★ Real voice'}
  $('#download').setAttribute('aria-label','Download audio');$('#lyrics').hidden=!t.lines.length;
 }
 async function openTrack(t){
@@ -494,7 +496,7 @@ function movieWorkshop(name){
   '<label id="libraryChoice" hidden><input type="checkbox" id="useLibrary" checked> Render the selected Studio song if no audio is attached</label>'+
   '<label>Resolution<select id="vres"><option>480p</option><option>720p</option></select></label>'+
   '<label>Frame<select id="var"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>'+
-  '<div id="shotPlan"></div><button class="primary" type="submit">Generate clip</button></form><p role="status" id="vidStatus"></p>');
+  '<div id="vrefs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div><div id="shotPlan"></div><button class="primary" type="submit">Generate clip</button></form><p role="status" id="vidStatus"></p>');
  const originalPrompt=needsPhoto?'The subject in my uploaded photo singing on a warmly lit stage.':
   singingPrompt(name,{background:s?'':'sunlit forest'});
  const form=$('#vidForm'),box=$('#vidStatus'),length=$('#vdur'),button=form.querySelector('button.primary');
@@ -717,6 +719,16 @@ function movieWorkshop(name){
     else{state=null;button.textContent='Generate again'}
     return;
    }
+   // Scan the scene/vision text for every named person and attach their
+   // Wikipedia portraits as reference context (key-free).
+   try{
+    const refs=await castApi.scanPeople(args.prompt).catch(()=>[]);
+    if(refs.length){
+     args.prompt+=' Reference photos, in order: '+refs.map((r,i)=>'Image'+(i+2)+' is '+r.name+' ('+r.portrait+')').join('; ')+'. Keep every person\u2019s appearance identical across shots.';
+     const box2=$('#vrefs');
+     if(box2)box2.innerHTML=refs.map(r=>'<a href="'+r.portrait+'" target="_blank" rel="noopener" title="'+safe(r.page)+'"><img src="'+r.portrait+'" alt="'+safe(r.name)+'" width="56" height="56" style="border-radius:8px;object-fit:cover;display:block"><span style="font-size:11px">'+safe(r.name)+'</span></a>').join('');
+    }
+   }catch{}
    let clip=await castApi.submitVideo(args);
    const deadline=Date.now()+3600000;
    while(!clip.videoUrl){
@@ -796,6 +808,14 @@ async function generateVideo(audioOnly=false){
    $('#play').focus({preventScroll:true});
    return;
   }
+  // Celebrity selected → build the video through the celebrity workshop
+  // (director, reference photos, full song). Chimera selection keeps the
+  // current renderer untouched.
+  if(singerName){
+   dismiss();movieWorkshop(singerName);prefillSingerPhoto(singerName);
+   toast('★ '+singerName+' — finish the celebrity video setup below.');
+   return;
+  }
   await movie();
  }catch(err){
   if(err.code==='tempo'){
@@ -813,6 +833,40 @@ async function generateVideo(audioOnly=false){
   $('#retry').onclick=()=>generateVideo(audioOnly);
  }finally{busy=false;$('#songOnly').disabled=$('#create').disabled=false}
 }
+// Encode the rendered mix so a voice-conversion service can re-sing it.
+function mixWav(frames,hz){
+ const n=frames.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const tag=(p,s)=>[...s].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+ tag(0,'RIFF');v.setUint32(4,36+n*2,true);tag(8,'WAVEfmt ');v.setUint32(16,16,true);
+ v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,hz,true);v.setUint32(28,hz*2,true);
+ v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)v.setInt16(44+2*i,32767*Math.max(-1,Math.min(1,frames[i]||0)),true);
+ return new Blob([buf],{type:'audio/wav'});
+}
+function realVoiceAttempt(name){
+ if(!castApi.voiceUrl()){voiceServiceModal(name);return}
+ toast('Converting to '+name+'\u2019s real voice…');
+ castApi.convertVocal(mixWav(buffers[0],track.hz),name).then(blob=>{
+  const url=URL.createObjectURL(blob);
+  modal('\u2605 '+safe(name)+' \u2014 real-voice mix','<p>Your RVC service re-sang the render in their voice. Play or download it as the song.</p><audio controls src="'+url+'" style="width:100%"></audio><div class="list"><a href="'+url+'" download="'+name.replace(/\W+/g,'-').toLowerCase()+'-real-voice.wav"><b>Download WAV</b><small>'+Math.max(1,Math.round(blob.size/1024))+' KB</small></a></div>');
+ }).catch(err=>toast('Real voice: '+err.message));
+}
+function voiceServiceModal(name){
+ modal('Real-voice service \u00b7 '+safe(name),'<p>The song above is Chimera singing like '+safe(name)+'. For their real timbre, point Chimera at your RVC conversion endpoint (RunNode box or Mac helper): it receives the rendered mix and returns it in the character\u2019s voice. Contract: POST /convert with multipart audio + character.</p><form id="vsForm"><label>Service URL<input type="url" id="vsUrl" value="'+safe(castApi.voiceUrl()||'')+'" placeholder="http://127.0.0.1:8190" required></label><button class="primary">Save &amp; convert</button></form>');
+ $('#vsForm').onsubmit=e=>{e.preventDefault();castApi.setVoiceUrl($('#vsUrl').value);dismiss();realVoiceAttempt(name)};
+}
+// Give the celebrity workshop its likeness without asking for an upload.
+function prefillSingerPhoto(name){
+ const s=celebrityCast[name];if(!s?.photo)return;
+ fetch('cast/celebrities/'+s.photo+'.jpg').then(r=>r.ok?r.blob():null).then(b=>{
+  if(!b)return;
+  const dt=new DataTransfer();dt.items.add(new File([b],s.photo+'.jpg',{type:'image/jpeg'}));
+  const inp=$('#vimg');
+  if(inp&&document.contains(inp)){inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}
+ }).catch(()=>{});
+}
+// The ★ Real voice button re-sings the current track through the RVC service.
+$('#realVoice').onclick=()=>{if(track?.singerName&&buffers[0])realVoiceAttempt(track.singerName)};
 $('#create').onclick=()=>generateVideo();
 $('#songOnly').onclick=()=>generateVideo(true);
 async function movie(){

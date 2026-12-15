@@ -70,3 +70,13 @@ Nothing is filtered. Lyrics go through the vocal engine exactly as written:
 - Unknown or invented words fall back to letter-to-sound rules in the Rust engine (`vocal-synth/crates/chimera/src/phonetics/english.rs`), so even made-up creature names sing.
 
 The only limits are musical: a line may use at most 55 syllables per phrase and text must be English (a-z, apostrophes).
+
+## Voice conversion service (Generate sound, real timbre)
+
+`cast-api.js convertVocal()` implements the contract Chimera expects from an RVC endpoint:
+
+- **Request:** `POST {serviceUrl}/convert`, multipart form with `audio` (rendered mix WAV) and `character` (registry name).
+- **Response:** audio in that character's timbre (any format a browser can decode).
+- **Configuration:** the Generate-sound flow prompts for the URL when a celebrity is selected and none is stored (`chimera-voice-url` in localStorage).
+
+Without a service, Generate sound still produces the local impression render — the conversion pass is strictly additive. Deploy an RVC WebUI or `rvc-python` FastAPI wrapper on the RunNode box exposing `/convert`, then point Chimera at it.

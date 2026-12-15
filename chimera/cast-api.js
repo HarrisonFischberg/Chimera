@@ -287,3 +287,47 @@ export async function sequence(args,state,report){
   return await engine.assemble(clips,duration,audio,f=>report('Stitching · '+Math.floor(f*100)+'%'),actor);
  }finally{worker?.terminate();actor?.dispose()}
 }
+
+// --- Voice conversion service (RVC on the RunNode box or a local helper) ----
+// Contract: POST {serviceUrl}/convert with multipart fields `audio` (the rendered
+// mix WAV) and `character` (registry name). The service returns audio in that
+// character's timbre. Configure once via the Generate-sound flow; stored locally.
+const voiceUrlStore=()=>{try{return localStorage.getItem('chimera-voice-url')||''}catch{return ''}};
+export function voiceUrl(){return voiceUrlStore()}
+export function setVoiceUrl(url){try{localStorage.setItem('chimera-voice-url',url.trim())}catch{}}
+export async function convertVocal(blob,character){
+ const url=voiceUrlStore();
+ if(!url)throw Error('No voice conversion service configured.');
+ const form=new FormData();
+ form.append('audio',new File([blob],'mix.wav',{type:'audio/wav'}));
+ form.append('character',character);
+ const r=await fetch(url.replace(/\/+$/,'')+'/convert',{method:'POST',body:form});
+ if(!r.ok)throw Error('The voice service answered '+r.status+'.');
+ return r.blob();
+}
+
+// --- Internet image scan -----------------------------------------------------
+// Resolve capitalized names in any text (vision notes, scene descriptions) to
+// Wikipedia portraits so every named person can be attached as a reference.
+// Key-free and CORS-open; agents may go deeper with the glebis/claude-skills
+// google-image-search skill server-side (SerpApi). See docs/CELEBRITY-CAST.md.
+const NAME_STOP=new Set(['Make','The','A','An','In','On','At','It','Its','His','Her','Their','My','Your','And','But','So','Then','With','For','From','Into','Over','Very','Really','Please','Also','Add','Use','Sing','Sings','Wearing','Walking','Standing','Sitting','Dancing','Against','Behind','Beside','Near','While','During','Every','All','Some','Any','Who','That','This','These','Those']);
+export async function scanPeople(text,{max=8}={}){
+ const found=[],seen=new Set();
+ const re=/\b[A-Z][a-zA-Z.]+(?:\s+(?:von|de|van)\s+[A-Za-z]+)?(?:\s+[A-Z][a-zA-Z.]+){0,2}\b/g;
+ for(const m of String(text||'').match(re)||[]){
+  if(found.length>=max)break;
+  const name=m.trim().replace(/\.$/,''),key=name.toLowerCase();
+  if(seen.has(key))continue;seen.add(key);
+  const words=name.split(/\s+/).filter(Boolean);
+  if(words.every(w=>NAME_STOP.has(w)))continue;
+  try{
+   const s=await json('https://en.wikipedia.org/w/rest.php/v1/search/page?q='+encodeURIComponent(name)+'&limit=1');
+   const hit=(s.pages||[])[0];
+   if(!hit)continue;
+   const w=await wikiSummary(hit.title);
+   if(w?.portrait)found.push({name,page:w.title,portrait:w.portrait});
+  }catch{}
+ }
+ return found;
+}
