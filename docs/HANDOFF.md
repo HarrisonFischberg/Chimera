@@ -30,3 +30,7 @@ npm run test:cast          # full cast/video regression (expects 39 picker butto
 - **Native fingerprints:** only WASM inputs matter (`tools/native.json`). JS-only changes need no re-record.
 - **Voice profile shape** is `[timbre, bodyGender, vibratoDepth, presenceBoost, rate]` — see the header comment in `chimera/performers.js`. Keep scores in key.
 - **Keep registries in sync:** a character added to `chimera/casting.js` is automatically loaded by `tools/cast_mcp.py`. Keep the registry literals valid JSON.
+
+## Audio preparation and export
+
+See the [audio workflow](../skills/youtube-stem-video/README.md). The Studio mixer and MP3 encoder run on the client. URL extraction and Demucs separation run separately on the user’s computer. StemDeck is optional.

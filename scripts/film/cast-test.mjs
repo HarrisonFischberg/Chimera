@@ -1,3 +1,4 @@
+import {audioTest} from "./audio-test.mjs"
 import {workshop} from './workshop-test.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
@@ -7,6 +8,7 @@ const base=process.env.BASE_URL||'http://127.0.0.1:8743'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--disable-audio-output',...(process.env.SWIFT?['--enable-unsafe-swiftshader','--use-angle=swiftshader']:[])]})
 try{
  await workshop(browser)
+ await audioTest(browser)
  const page=await browser.newPage({viewport:{width:390,height:844}})
  const errors=[]
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))})

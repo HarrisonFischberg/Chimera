@@ -23,11 +23,11 @@
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="dm.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://harrisonfischberg.com/chimera/">
-<link rel="stylesheet" href="studio.css?v=21">
+<link rel="stylesheet" href="studio.css?v=23">
 <link rel="stylesheet" href="examples.css">
 <link rel="stylesheet" href="cinema.css?v=17">
 <script defer src="/assets/vendor/hls-1.5.20.min.js"></script>
-<script type="module" src="studio.js?v=30"></script>
+<script type="module" src="studio.js?v=31"></script>
 </head>
 <body>
 <header>
@@ -49,14 +49,17 @@
 <div id="options" aria-label="Library results"></div>
 <section class="visuals" aria-label="Video style">
 <div class="styles" role="group" aria-label="Renderer">
-<button id="classic" aria-pressed="true">Chimera</button><button id="models" aria-pressed="false">3D performers</button>
+<button id="classic" aria-pressed="true" title="Wireframe animation with your selected voice">Chimera</button><button id="models" aria-pressed="false" title="Choose a 3D animal and a synthesized voice">3D performers</button>
 </div>
-<p id="original">Wireframe singer &amp; instruments</p>
+<p id="original">Wireframe singer &amp; instruments · Chimera voice</p>
+<p id="modelsHelp" hidden>Choose an animal for the stage and a synthesized voice for the song.</p>
 <div id="casting" hidden>
 <button id="chooseCast" aria-haspopup="dialog"><i class="portrait"></i><span><b>Deer</b><small>Velvet alto</small></span>⌄</button>
 <button class="outline" id="audition">Hear voice</button>
 <select aria-label="Location" id="location"><option value="forest">Autumn woods</option><option value="dawn">Savanna dawn</option><option value="venice">Venice sunset</option></select>
 <select aria-label="Render quality" id="quality"><option value="fast">Fast · 720p</option><option value="full">Full motion · 1080p</option></select>
+<p class="singerState" id="singerState" role="status"></p>
+<div id="starStrip" aria-label="Voice impressions"></div>
 </div>
 </section>
 <div class="tray">
@@ -65,7 +68,8 @@
 <button id="swap" aria-label="Swap songs" title="Swap songs"><i data-i="swap"></i></button>
 <article id="sourceB"><div class="role"><i data-i="guitar"></i><span>Backing</span></div><h2>Free Bird</h2><p>Lynyrd Skynyrd</p><button id="pickB" aria-label="Choose backing"></button></article>
 </section>
-<button class="primary" id="create" disabled><i data-i="wave"></i><span>Generate video</span></button>
+<div class="createActions"><button class="outline" id="songOnly" disabled><i data-i="audio"></i>Generate song</button>
+<button class="primary" id="create" disabled><i data-i="wave"></i><span>Generate video</span></button></div>
 </div></div></section>
 <section hidden id="console" aria-label="Audio mixer">
 <div class="deckhead"><h2 id="decktitle">Song playback</h2><div id="info"><span id="bpm"></span><span id="pitch"></span><span id="shift"></span></div>

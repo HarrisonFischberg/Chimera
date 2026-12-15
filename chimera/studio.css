@@ -317,7 +317,7 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 .styles button{padding:9px 15px;color:var(--faint);border-radius:8px;font-size:14px}
 .styles [aria-pressed=true]{background:#273736;color:var(--mint)}
 .visuals p{font-size:13px}
-#casting{flex:1;flex-wrap:wrap}
+#casting{flex:1;flex-wrap:wrap;min-width:0}
 #casting select{font-size:14px;padding:8px;min-height:40px;width:auto;flex:1}
 #chooseCast{min-width:140px;justify-content:flex-start;text-align:left}
 #chooseCast small,.castGrid small{display:block;color:var(--faint);font-size:12px;font-weight:450}
@@ -327,6 +327,14 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 .castGrid button{display:block;padding:6px 6px 10px;border:1px solid #383b42;border-radius:14px;background:#202226}
 .castGrid button:hover,.castGrid [aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
 .castGrid .portrait{width:100%;height:auto;aspect-ratio:1;margin-bottom:6px}
+.singerState{flex-basis:100%;margin:2px 0 0;font-size:13px;color:var(--mint);font-weight:650}
+.singerState.plain{color:var(--faint);font-weight:450}
+#starStrip{display:flex;min-width:0;max-width:100%;gap:8px;flex-basis:100%;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+#starStrip button{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 5px;border:1px solid #383b42;border-radius:999px;background:#202226;font-size:13px;color:var(--ink)}
+#starStrip button:hover{border-color:var(--mint)}
+#starStrip [aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#273736}
+#starStrip .face{width:30px;height:30px;border-radius:50%;flex:0 0 auto}
+#modelsHelp{flex-basis:100%;margin:0;color:var(--faint)}
 #options{height:clamp(190px,calc(100svh - 487px),440px)}
 @media(max-width:740px){
  .visuals{padding:12px}
@@ -336,7 +344,8 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
  #casting select{flex-basis:45%;min-width:0;font-size:13px}
  .castGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  .castGrid small{font-size:11px}
- .visuals p{display:none}
+ .visuals p:not(.singerState):not(#modelsHelp):not(#original){display:none}
+ #starStrip button span{display:none}
  #options{height:clamp(155px,calc(100svh - 550px),350px)}
 }
 .face0{background-position:0% 0.00000%}
@@ -393,3 +402,14 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 #discoverBox button{min-height:44px}
 #discoverBox .list a{overflow-wrap:anywhere}
 #vidStatus a{color:var(--mint)}
+
+.createActions{display:grid;gap:8px}
+.createActions #songOnly{border-radius:28px;min-height:42px}
+@media(max-width:740px){
+ .createActions{grid-template-columns:1fr 1fr}
+ #browse .createActions button{min-width:0;padding-inline:5px;font-size:13px}
+ #starStrip button{padding:6px}
+}
+@media(max-width:740px){
+ #browse .createActions #create,#browse .createActions #songOnly{min-width:0;white-space:nowrap;min-height:46px}
+}
