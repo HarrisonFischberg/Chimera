@@ -4,6 +4,9 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {gzipSync,gunzipSync} from 'node:zlib'
 import {readFile} from 'node:fs/promises'
+import {execFileSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+execFileSync('python3',[fileURLToPath(new URL('../../tools/test_studio_bridge.py',import.meta.url))],{stdio:'inherit'})
 const base=process.env.BASE_URL||'http://127.0.0.1:8743'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--disable-audio-output',...(process.env.SWIFT?['--enable-unsafe-swiftshader','--use-angle=swiftshader']:[])]})
 try{

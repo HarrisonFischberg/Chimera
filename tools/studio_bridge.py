@@ -152,11 +152,11 @@ class Handler(BaseHTTPRequestHandler):
                 boundary = secrets.token_hex(20)
                 self.start(200, "multipart/form-data; boundary=" + boundary)
                 self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\n{title}\r\n'.encode())
-                self.wfile.write(f'--{boundary}\\r\\nContent-Disposition: form-data; name="cues"\\r\\n\\r\\n{json.dumps(cues)}\\r\\n'.encode())
+                self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="cues"\r\n\r\n{json.dumps(cues)}\r\n'.encode())
                 for shot in shots:
-                    self.wfile.write((f'--{boundary}\\r\\nContent-Disposition: form-data; name="frames"; filename="{shot.name}"\\r\\n'
-                                      'Content-Type: image/jpeg\\r\\n\\r\\n').encode())
-                    self.wfile.write(shot.read_bytes() + b"\\r\\n")
+                    self.wfile.write((f'--{boundary}\r\nContent-Disposition: form-data; name="frames"; filename="{shot.name}"\r\n'
+                                      'Content-Type: image/jpeg\r\n\r\n').encode())
+                    self.wfile.write(shot.read_bytes() + b"\r\n")
                 for name in names:
                     self.wfile.write((f'--{boundary}\r\nContent-Disposition: form-data; name="files"; filename="{name}.mp3"\r\n'
                                       'Content-Type: audio/mpeg\r\n\r\n').encode())
