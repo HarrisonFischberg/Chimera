@@ -1,6 +1,6 @@
 import {cast} from './performers.js?v=21';
 import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=4';
-import * as castApi from './cast-api.js?v=5';
+import * as castApi from './cast-api.js?v=6';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
@@ -68,7 +68,7 @@ async function job(type,params,title,status){
  const levels=type==='film'?volumes():null;
  const step=busy?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  if(!status)$('progress').value=step[0];
- const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=22':'fast-film.js?v=20'):'film.js?v=20'):'render.js?v=21',{type:'module'});
+ const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=20'):'render.js?v=23',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
   pending={cancel:()=>finish(resolve,null)};
@@ -431,16 +431,19 @@ function movieWorkshop(name){
  const song=selection?.a||track?.a||{};
  const canMix=track&&track.a.id===song.id&&buffers[0];
  modal('Wan · Music video',
-  '<p>ComfyUI on this Mac’s private tunnel · RunPod compute is billed hourly. The song becomes the soundtrack. Mouth movement is approximate.</p>'+
-  '<form id="vidForm"><label>Scene<textarea required id="vprompt" rows="3"></textarea></label>'+
+  '<p>ComfyUI on this Mac’s private tunnel · RunPod compute is billed hourly.</p>'+
+  '<form id="vidForm">'+
+  (s?'':'<label>Performer<select id="vstyle"><option value="locked">Locked 3D · '+safe(name)+'</option>'+(glb?'<option value="model">Locked 3D · loaded GLB</option>':'')+'<option value="wan">Wan · generated performer</option></select></label>')+
+  '<p id="vguide"></p><label><span id="vscene">Scene</span><textarea required id="vprompt" rows="3"></textarea></label>'+
   '<label>Song<input id="vtitle" value="'+safe(song.title||'')+'"></label>'+
   '<label>Artist<input id="vertist" value="'+safe(song.artist||'')+'"></label>'+
-  '<label>Reference photo '+(needsPhoto?'(required)':'(optional)')+'<input id="vimg" type="file" accept=".png,.jpg,.jpeg,.webp" '+(needsPhoto?'required':'')+'></label>'+
+  '<label id="vphoto">Reference photo '+(needsPhoto?'(required)':'(optional)')+'<input id="vimg" type="file" accept=".png,.jpg,.jpeg,.webp" '+(needsPhoto?'required':'')+'></label>'+
   '<label>Soundtrack<input id="vfile" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a"></label>'+
+  '<label id="stemChoice" hidden>Separate vocals for timing (optional)<input type="file" id="vstem" accept="audio/*"><small>Use an isolated vocal starting at the same point as the soundtrack. It stays in this browser.</small></label>'+
   '<details><summary>Share audio separately</summary><p>Anyone with the link can download this file for 72 hours. Local rendering does not require sharing.</p><button type="button" id="vshare">Upload selected audio to Litterbox</button><p id="sharedLink"></p></details>'+
   '<label>Or use a Litterbox audio URL<input type="url" id="vaudio" placeholder="https://litter.catbox.moe/…"></label>'+
   (canMix?'<label><input type="checkbox" id="vmix" checked> Use current mix if no audio selected</label>':'')+
-  '<label><input id="vwiki" type="checkbox" checked> Look up song context on Wikipedia</label>'+
+  '<label id="wikiChoice"><input id="vwiki" type="checkbox" checked> Look up song context on Wikipedia</label>'+
   '<label>Length<select id="vdur"><option value="2">2 seconds</option><option value="5">5 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="0">Full song</option></select></label>'+
   '<p id="shotNote" hidden></p>'+
   '<label id="referenceCuts" hidden>Return to reference photo<select id="vcut"><option value="3">Every 15 seconds</option><option value="9" selected>Every 45 seconds</option><option value="0">Continuous shot</option></select></label>'+
@@ -448,23 +451,40 @@ function movieWorkshop(name){
   '<label>Resolution<select id="vres"><option>480p</option><option>720p</option></select></label>'+
   '<label>Frame<select id="var"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>'+
   '<button class="primary" type="submit">Generate clip</button></form><p role="status" id="vidStatus"></p>');
- $('#vprompt').value=needsPhoto?'The subject in my uploaded photo singing on a warmly lit stage.':
+ const originalPrompt=needsPhoto?'The subject in my uploaded photo singing on a warmly lit stage.':
   singingPrompt(name,{background:s?'':'sunlit forest'});
  const form=$('#vidForm'),box=$('#vidStatus'),length=$('#vdur'),button=form.querySelector('button.primary');
+ const locked=()=>!!$('#vstyle')&&$('#vstyle').value!=='wan';
+ const prompts={locked:'Sunlit forest clearing with drifting golden leaves',wan:originalPrompt};
+ let previous=locked()?'locked':'wan';
+ $('#vprompt').value=prompts[previous];
  let state=null,output=null;
  function reset(){
   state=null;
   const seconds=Number(length.value);
-  const long=!seconds||seconds>5;
+  const long=!seconds||seconds>5,rig=locked();
+  const style=rig?'locked':'wan';
+  if(style!==previous){
+   prompts[previous]=$('#vprompt').value;
+   $('#vprompt').value=prompts[style];
+   previous=style;
+  }
+  $('#vguide').textContent=rig?'One 3D model throughout. Studio songs use the singer’s mouth timing. Uploads use approximate audio timing.':'Wan generates the subject anew. Appearance and mouth timing can vary.';
+  $('#vscene').textContent=rig?'Scenery · one location per line, switching every 5 seconds':'Scene';
+  $('#vphoto').hidden=$('#wikiChoice').hidden=rig;
+  $('#stemChoice').hidden=!rig;
   button.textContent=long?'Generate music video':'Generate clip';
   $('#shotNote').hidden=!long;
-  $('#referenceCuts').hidden=!long||!$('#vimg').files.length;
-  $('#libraryChoice').hidden=!long||!!canMix||!selection;
+  $('#referenceCuts').hidden=rig||!long||!$('#vimg').files.length;
+  $('#libraryChoice').hidden=(!rig&&!long)||!!canMix||!selection;
   $('#shotNote').textContent=(seconds?seconds/5+' shots':'Up to 9 shots per 45-second section')+' · Keep this tab and dialog open. Closing stops future shots. Each shot continues from the previous frame unless you set a cut to the reference photo.';
+  if(rig)$('#shotNote').textContent='Keep this dialog open. Camera angles change every five seconds. Locations repeat in order.';
   box.replaceChildren();
   if(output)URL.revokeObjectURL(output);
   output=null;
  }
+ reset();
+ if($('#vstyle'))$('#vstyle').onchange=reset;
  form.oninput=reset;
  $('#vimg').onchange=reset;
  length.onchange=reset;
@@ -484,8 +504,19 @@ function movieWorkshop(name){
    const duration=Number($('#vdur').value);
    const args={duration,cutEvery:Number($('#vcut').value),aspectRatio:$('#var').value,resolution:$('#vres').value,
     prompt:$('#vprompt').value.trim(),file:$('#vfile').files[0],image:$('#vimg').files[0],audioUrl:$('#vaudio').value.trim()};
+   if(locked()){
+    args.rig=name;
+    args.glb=$('#vstyle').value==='model'?glb:null;
+    args.stem=$('#vstem').files[0];
+    args.image=null;
+   }
    if(!state&&!args.file&&!args.audioUrl){
-    if($('#vmix')?.checked)args.file=new File([wave(...volumes(),duration||Infinity)],'mix.wav');
+    if($('#vmix')?.checked){
+     args.file=new File([wave(...volumes(),duration||Infinity)],'mix.wav');
+     if(args.rig&&!args.mouth&&!args.stem)args.stem=wave(100,0,duration||Infinity);
+     args.mouth=volumes()[0]?track.scene?.mouth:new Uint8Array(2);
+     args.bpm=track.bpm;
+    }
     else if(!$('#libraryChoice').hidden&&$('#useLibrary').checked){
      const {a,b,speed}=selection;
      const lead=await prepare(a.id,box);
@@ -494,21 +525,24 @@ function movieWorkshop(name){
      if(!band||!form.isConnected)return;
      const mix=await job('render',{a:lead,b:band,whole:true,speed,performer:s?null:name,profile:s?.voice},'',box);
      if(!mix||!form.isConnected)return;
+     args.mouth=volumes()[0]?mix.scene?.mouth:new Uint8Array(2);
+     args.bpm=mix.bpm;
      const stems=mix.audio.map(channels=>({
       length:channels[0].length,sampleRate:mix.hz,getChannelData:c=>channels[c]
      }));
      args.file=new File([wave(...volumes(),duration||Infinity,stems)],'mix.wav');
+     if(args.rig&&!args.mouth&&!args.stem)args.stem=wave(100,0,duration||Infinity,stems);
     }
    }
-   if(title)args.prompt+=' Music: '+title+' '+artist+'.';
-   if(!state&&title&&$('#vwiki').checked){
+   if(!args.rig&&title)args.prompt+=' Music: '+title+' '+artist+'.';
+   if(!args.rig&&!state&&title&&$('#vwiki').checked){
     box.textContent='Looking up song context…';
     const wiki=await castApi.wikiSummary(title).catch(()=>null);
     if(wiki?.extract)args.prompt+=' '+wiki.extract.slice(0,200);
    }
    if(!form.isConnected)return;
    box.textContent='Sending to ComfyUI…';
-   if(duration===0||duration>5){
+   if(args.rig||duration===0||duration>5){
     state??={args,clips:[]};
     box.scrollIntoView({block:'nearest'});
     const report=message=>{
@@ -554,7 +588,7 @@ $('#audition').onclick=async()=>{
  if(sampleWorker||sampleNode)return stopSample();
  pause();
  try{
-  const w=sampleWorker=new Worker('singer.js?v=20',{type:'module'});
+  const w=sampleWorker=new Worker('singer.js?v=23',{type:'module'});
   $('#audition').textContent='Stop sample';
   const fail=()=>{if(sampleWorker===w){stopSample();toast('Voice preview unavailable. Please retry.')}};
   w.onerror=fail;

@@ -3,7 +3,7 @@ import {Input,MP4,BlobSource,VideoSampleSink,Output,Mp4OutputFormat,StreamTarget
  CanvasSource,AudioSampleSource,AudioSample,canEncodeVideo,canEncodeAudio} from 'mediabunny'
 import {registerAacEncoder} from '@mediabunny/aac-encoder'
 
-const fps=16,rate=48000
+const rate=48000
 let registered=false
 export async function plan(file:Blob|undefined,url:string,duration:number){
  if(!file&&url){
@@ -47,7 +47,8 @@ export async function boundary(blob:Blob){
 export async function checkEncoder(width:number,height:number){
  if(!await canEncodeVideo('avc',{width,height,bitrate:6000000}))throw Error('MP4 stitching requires an H.264 encoder. Try desktop Chrome.')
 }
-export async function assemble(clips:Blob[],duration:number,audio:AudioBuffer|undefined,progress:(n:number)=>void){
+export async function assemble(clips:Blob[],duration:number,audio:AudioBuffer|undefined,progress:(n:number)=>void,actor?:{paint:(ctx:OffscreenCanvasRenderingContext2D,t:number)=>void}){
+ const fps=actor?32:16
  let bytes=new Blob()
  const target=new StreamTarget(new WritableStream({
   write({position,data}){
@@ -73,24 +74,31 @@ export async function assemble(clips:Blob[],duration:number,audio:AudioBuffer|un
     const end=Math.min(frames,frame+5*fps)
     const ctx=canvas.getContext('2d')!
     for await(const sample of sink.samples()){
-     try{sample.draw(ctx,0,0)}finally{sample.close()}
-     const t=frame/fps
-     if(frame%fps===0){
-      progress(t/duration)
-      if(audio&&sound){
-       const offset=t*rate
-       const count=Math.min(rate,Math.round(duration*rate)-offset,audio.length-offset)
-       const pcm=new Float32Array(count*2)
-       for(let c=0;c<2;c++){
-        const channel=audio.getChannelData(c%audio.numberOfChannels)
-        for(let i=0;i<count;i++)pcm[2*i+c]=channel[offset+i]
+     try{
+      // Wan footage is 16 Hz. Sample the rig twice per background frame.
+      for(let sub=0;sub<fps/16;sub++){
+       sample.draw(ctx,0,0)
+       const t=frame/fps
+       if(frame%fps===0){
+        progress(t/duration)
+        if(audio&&sound){
+         const offset=t*rate
+         const count=Math.min(rate,Math.round(duration*rate)-offset,audio.length-offset)
+         const pcm=new Float32Array(count*2)
+         for(let c=0;c<2;c++){
+          const channel=audio.getChannelData(c%audio.numberOfChannels)
+          for(let i=0;i<count;i++)pcm[2*i+c]=channel[offset+i]
+         }
+         const a=new AudioSample({data:pcm,format:'f32',sampleRate:rate,numberOfChannels:2,timestamp:t})
+         try{await sound.add(a)}finally{a.close()}
+        }
        }
-       const a=new AudioSample({data:pcm,format:'f32',sampleRate:rate,numberOfChannels:2,timestamp:t})
-       try{await sound.add(a)}finally{a.close()}
+       actor?.paint(ctx,t)
+       await video.add(t,Math.min(1/fps,duration-t))
+       if(++frame===end)break
       }
-     }
-     await video.add(t,Math.min(1/fps,duration-t))
-     if(++frame===end)break
+     }finally{sample.close()}
+     if(frame===end)break
     }
     if(frame!==end)throw Error('Incomplete Wan shot.')
    }finally{input.dispose()}

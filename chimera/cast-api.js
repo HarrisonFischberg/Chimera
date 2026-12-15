@@ -216,38 +216,45 @@ export function validateModel(bytes){
 // Keep completed shots and the active job ID while the workshop stays open.
 // A retry after a network dropout can pick up the same render.
 export async function sequence(args,state,report){
- const engine=await import('./wan-sequence.js?v=1');
+ const engine=await import('./wan-sequence.js?v=2');
  const [width,height]=wanSize(args.resolution,args.aspectRatio);
  await engine.checkEncoder(width,height);
  state.plan??=await engine.plan(args.file,args.audioUrl,args.duration);
  const {duration,audio,shots}=state.plan;
- const clips=state.clips;
- while(clips.length<shots){
-  const i=clips.length;
-  const section=Math.floor(i/9)+1;
-  const label=(shots>9?'Section '+section+' of '+Math.ceil(shots/9)+' · ':'')+'Shot '+(i+1)+' of '+shots+' · ';
-  report(label+'preparing');
-  if(!state.job){
-   const cut=args.image&&args.cutEvery&&i%args.cutEvery===0;
-   const image=i===0||cut?args.image:await engine.boundary(clips[i-1]);
-   report(label+'submitting');
-   const seconds=Math.min(5,Math.ceil(duration-i*5));
-   state.job=await submitVideo({...args,image,duration:seconds,file:null,audioUrl:''});
+ const actor=args.rig?await (await import('./wan-locked.js?v=1')).performance(args,audio,duration,width,height):null;
+ try{
+  const scenes=args.rig?args.prompt.split(/\n+/).map(x=>x.trim()).filter(Boolean):[];
+  if(args.rig&&!scenes.length)throw Error('Describe the background for the performer.')
+  const clips=state.clips;
+  while(clips.length<shots){
+   const i=clips.length;
+   const section=Math.floor(i/9)+1;
+   const label=(shots>9?'Section '+section+' of '+Math.ceil(shots/9)+' · ':'')+'Shot '+(i+1)+' of '+shots+' · ';
+   report(label+'preparing');
+   if(!state.job){
+    const cut=args.image&&args.cutEvery&&i%args.cutEvery===0;
+    const sceneChange=scenes.length>1;
+    const image=i===0||cut||sceneChange?args.image:await engine.boundary(clips[i-1]);
+    const prompt=actor?'Empty cinematic background, unoccupied, no people or animals, empty foreground. '+scenes[i%scenes.length]+'. Gentle camera drift and soft depth of field.':args.prompt;
+    report(label+'submitting');
+    const seconds=Math.min(5,Math.ceil(duration-i*5));
+    state.job=await submitVideo({...args,image,prompt,duration:seconds,file:null,audioUrl:''});
+   }
+   const deadline=Date.now()+3600000;
+   while(!state.job.videoUrl){
+    report(label+state.job.status);
+    if(Date.now()>deadline)throw Error('Check the ComfyUI queue for '+state.job.requestId);
+    await new Promise(r=>setTimeout(r,2200));
+    try{state.job=await pollVideo(state.job.requestId)}
+    catch(error){if(error.failed)state.job=null;throw error}
+   }
+   report(label+'downloading');
+   const response=await fetch(state.job.videoUrl);
+   if(!response.ok)throw Error('Cannot retrieve shot '+(i+1));
+   clips.push(await response.blob());
+   state.job=null;
   }
-  const deadline=Date.now()+3600000;
-  while(!state.job.videoUrl){
-   report(label+state.job.status);
-   if(Date.now()>deadline)throw Error('Check the ComfyUI queue for '+state.job.requestId);
-   await new Promise(r=>setTimeout(r,2200));
-   try{state.job=await pollVideo(state.job.requestId)}
-   catch(error){if(error.failed)state.job=null;throw error}
-  }
-  report(label+'downloading');
-  const response=await fetch(state.job.videoUrl);
-  if(!response.ok)throw Error('Cannot retrieve shot '+(i+1));
-  clips.push(await response.blob());
-  state.job=null;
- }
- report('Stitching '+shots+' shots…');
- return engine.assemble(clips,duration,audio,f=>report('Stitching · '+Math.floor(f*100)+'%'));
+  report('Stitching '+shots+' shots…');
+  return await engine.assemble(clips,duration,audio,f=>report('Stitching · '+Math.floor(f*100)+'%'),actor);
+ }finally{actor?.dispose()}
 }

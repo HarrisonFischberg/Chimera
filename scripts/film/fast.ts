@@ -1,3 +1,4 @@
+import {pose} from './mouth'
 // Mesh poses are baked by bake.mjs. A 4x4 sheet holds six open vowels,
 // four rounded vowels and four blink poses. No GPU context is required.
 async function load(name){
@@ -13,12 +14,9 @@ export async function stage(canvas,scene,lines,title,artist,bpm,params){
  const gradient=ctx.createLinearGradient(0,530,0,720)
  gradient.addColorStop(0,'#08061000');gradient.addColorStop(1,'#080610e0')
  const mouth=scene.mouth
- let open=0,width=1,cue=-1
+ let cue=-1
  return (t,energy)=>{
-  const i=Math.round(t*24)*2
-  const goal=mouth[i]/255||0
-  open+=(goal-open)*(goal>open?.82:.72)
-  width+=((goal?.62+.72*mouth[i+1]/255:1)-width)*.65
+  const {open,width}=pose(mouth,t)
   const step=Math.round(open*5)
   const blink=(t+1.24)%3.71<.095
   const narrow=width<.93&&step>0&&step<5
