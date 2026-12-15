@@ -61,6 +61,7 @@ Stems available from Demucs `htdemucs_6s`: vocals, drums, bass, guitar, piano, o
 ## Step 3 — Build the music video with Wan local + reference images
 
 1. Pick the character from the Chimera registry (`chimera/casting.js` or the `get_celebrity` MCP tool) — its `video` field is the appearance prompt, and `cast/celebrities/<photo>.jpg` (or a fresh Wikipedia portrait URL) is the likeness reference.
+   **Collect every named person's photo:** the app already scans scene descriptions for names via `cast-api.js scanPeople()` (Wikipedia, key-free). For richer or non-Wikipedia subjects run server-side with the [glebis/claude-skills google-image-search](https://github.com/glebis/claude-skills/tree/main/google-image-search) skill (`SERPAPI_API_KEY` required): batch-config one query per named person, `--urls-only`, and attach the selected image URLs alongside the reference list so Wan keeps everyone's appearance consistent.
 2. Host any input files at public URLs if using MuAPI (`chimera/cast-api.js hostFile()` does this via litterbox); ComfyUI on the same box can read local paths directly.
 3. Submit through whichever backend Chimera is set to (see `cast-api.js` provider switch): reference-to-video with `images_list=[likeness]`, `audios_list=[vocals.mp3 or full song]`, prompt = character appearance + "lip-syncing and singing" + song context from Wikipedia (`get_character_reference`).
 4. Poll for the result and save the MP4 next to the stems.

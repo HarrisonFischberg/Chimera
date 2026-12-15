@@ -51,6 +51,32 @@ export async function wikiPortrait(title){
  try{return (await wikiSummary(title)).portrait}catch{return null}
 }
 
+// --- Internet image scan: find reference photos for every name mentioned -----
+// Resolves capitalized names in a vision note through Wikipedia (key-free, CORS-open)
+// and returns each person's portrait URL. Agents can go deeper with the
+// glebis/claude-skills google-image-search skill (SerpApi) on the server side;
+// this built-in pass keeps the browser flow useful with zero keys.
+const NAME_STOP=new Set(['Make','The','A','An','In','On','At','It','Its','His','Her','Their','My','Your','And','But','So','Then','With','For','From','Into','Over','Very','Really','Please','Also','Add','Use','Sing','Sings','Wearing','Walking','Standing','Sitting','Dancing','Against','Behind','Beside','Near','While','During','Every','All','Some','Any','Who','That','This','These','Those']);
+export async function scanPeople(text,{max=8}={}){
+ const found=[],seen=new Set();
+ const re=/\b[A-Z][a-zA-Z.]+(?:\s+(?:von|de|van)\s+[A-Za-z]+)?(?:\s+[A-Z][a-zA-Z.]+){0,2}\b/g;
+ for(const m of String(text||'').match(re)||[]){
+  if(found.length>=max)break;
+  const name=m.trim().replace(/\.$/,''),key=name.toLowerCase();
+  if(seen.has(key))continue;seen.add(key);
+  const words=name.split(/\s+/).filter(Boolean);
+  if(words.every(w=>NAME_STOP.has(w)))continue;
+  try{
+   const s=await json('https://en.wikipedia.org/w/rest.php/v1/search/page?q='+encodeURIComponent(name)+'&limit=1');
+   const hit=(s.pages||[])[0];
+   if(!hit)continue;
+   const w=await wikiSummary(hit.title);
+   if(w?.portrait)found.push({name,page:w.title,portrait:w.portrait});
+  }catch{}
+ }
+ return found;
+}
+
 // --- Ready Player Me ---------------------------------------------------------
 const rpmKey=()=>{try{return localStorage.getItem('chimera-rpm-key')||''}catch{return ''}};
 export function setRpmKey(key){try{localStorage.setItem('chimera-rpm-key',key.trim())}catch{}}

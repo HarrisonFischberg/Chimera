@@ -1,6 +1,6 @@
 import {cast} from './performers.js?v=21';
 import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=4';
-import * as castApi from './cast-api.js?v=4';
+import * as castApi from './cast-api.js?v=5';
 import {catalog,matches,combine} from './catalog.js?v=19';
 import {publish,showFilm} from './queue.js?v=17';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
@@ -472,7 +472,7 @@ function movieWorkshop(name){
   '<label>Length<select id="vdur"><option value="2">2 seconds</option><option value="5">5 seconds</option></select></label>'+
   '<label>Resolution<select id="vres"><option>480p</option><option>720p</option></select></label>'+
   '<label>Frame<select id="var"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>'+
-  '<button class="primary" type="submit">Generate clip</button></form><p role="status" id="vidStatus"></p>');
+  '<button class="primary" type="submit">Generate clip</button></form><div id="vrefs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div><p role="status" id="vidStatus"></p>');
  $('#vprompt').value=needsPhoto?'The subject in my uploaded photo singing on a warmly lit stage.':
   singingPrompt(name,{background:s?'':'sunlit forest'});
  const form=$('#vidForm'),box=$('#vidStatus');
@@ -497,6 +497,14 @@ function movieWorkshop(name){
     box.textContent='Looking up song context…';
     const wiki=await castApi.wikiSummary(title).catch(()=>null);
     if(wiki?.extract)args.prompt+=' '+wiki.extract.slice(0,200);
+   }
+   // Scan the scene description for every person named and pull their photo from
+   // the internet so downstream generation can reference each of them.
+   box.textContent='Scanning the description for people…';
+   const refs=await castApi.scanPeople($('#vprompt').value).catch(()=>[]);
+   if(refs.length){
+    args.prompt+=' Reference photos, in order: '+refs.map((r,i)=>'Image'+(i+2)+' is '+r.name+' ('+r.portrait+')').join('; ')+'. Keep every person\u2019s appearance identical across shots.';
+    $('#vrefs').innerHTML=refs.map(r=>'<a href="'+r.portrait+'" target="_blank" rel="noopener" title="'+safe(r.page)+'"><img src="'+r.portrait+'" alt="'+safe(r.name)+'" width="56" height="56" style="border-radius:8px;object-fit:cover;display:block"><span style="font-size:11px">'+safe(r.name)+'</span></a>').join('');
    }
    if(!form.isConnected)return;
    box.textContent='Sending to ComfyUI…';
