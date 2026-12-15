@@ -17,6 +17,7 @@ The end state: link in → finished music video out, in a handful of clicks, at 
 - Shared registry: `tools/cast_mcp.py` loads characters straight from `chimera/casting.js`; keep the literal valid JSON.
 - Wan 2.2 video generation on a private RunPod A100 tunnel via ComfyUI, with a Studio "Create Wan clip" flow (reference photo upload, Wikipedia song context, litterbox sharing). Full runbook: `docs/CELEBRITY-CAST.md`.
 - Self-contained GLB loading in the film worker; browser renderer works without any backend.
+- Streamlined performer UI: 3D-performers panel shows a one-tap celebrity portrait strip, an always-visible status line stating exactly who sings (default Chimera voice vs animal rig vs "★ Name sings your song"), descriptive mode tooltips and help copy. Keep this behavior when you touch studio.js/index.html.
 
 Read first: `docs/HANDOFF.md` (constraints + CI rules), `docs/CELEBRITY-CAST.md` (runbook). Baseline tests before touching anything:
 ```bash
