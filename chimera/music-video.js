@@ -1,6 +1,3 @@
-import {local} from './director.js?v=3'
-import {mix as mixInstruments} from './stem-mixer.js?v=1'
-
 // Only the latest recording and its score stay in this tab. No account or disk cache.
 let cached
 function synthesize(record,frames,hz,report,signal){
@@ -52,71 +49,151 @@ function review(record,signal){
  })
 }
 
-function songLink(value){
+function parse(value){
  try{
   const url=new URL(value)
-  if(url.protocol!=='https:'||url.username||url.password)return null
-  if(['youtube.com','www.youtube.com','music.youtube.com','m.youtube.com','youtu.be'].includes(url.hostname))return 'youtube'
-  if(/\.mp3$/i.test(url.pathname))return 'mp3'
+  if(url.protocol!=='https:'||url.username||url.password)return
+  if(['youtube.com','www.youtube.com','music.youtube.com','m.youtube.com','youtu.be','www.youtube-nocookie.com'].includes(url.hostname)){
+   const id=url.hostname==='youtu.be'?url.pathname.split('/')[1]:url.pathname==='/watch'?url.searchParams.get('v'):url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]
+   if(/^[\w-]{11}$/.test(id||''))return {id}
+  }else if(/\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(url.pathname))return {source:value}
  }catch{}
- return null
 }
 
-export async function prepareLink(url,seconds,report,signal){
- const key=JSON.stringify([url,seconds])
- if(cached?.key!==key){
-  cached=null
-  report('Separating instruments and transcribing the vocal on this Mac…')
-  const form=await (await local(songLink(url),{url,seconds,melody:true,separate:true,vocalVersion:2},signal)).formData()
-  signal.throwIfAborted()
-  const performance=JSON.parse(form.get('performance')||'null')
-  if(!performance)throw Error('Update the Chimera audio helper on this Mac to use V2.')
-  const files=form.getAll('files')
-  const instruments=['drums','bass','guitar','piano','other'].map(k=>files.find(f=>f.name===k+'.mp3'))
-  if(instruments.some(x=>!x))throw Error('The audio helper returned an incomplete backing track.')
-  cached={key,performance,instruments,title:form.get('title')}
+function read(request,signal){
+ signal.throwIfAborted()
+ return new Promise((resolve,reject)=>{
+  const worker=new Worker('/chimera-videos/audio-source-v3.js')
+  const stop=()=>finish(reject,signal.reason)
+  const timer=setTimeout(()=>finish(reject,Error('Link timed out. Try an audio file or the library.')),request.id?15000:120000)
+  function finish(cb,value){
+   clearTimeout(timer);signal.removeEventListener('abort',stop);worker.terminate();cb(value)
+  }
+  signal.addEventListener('abort',stop,{once:true})
+  worker.onmessage=({data})=>data.error?finish(reject,Error(data.error)):finish(resolve,data.result)
+  worker.onerror=()=>finish(reject,Error('Could not open the link. Try an audio file or the library.'))
+  worker.postMessage(request)
+ })
+}
+
+function arrangements(rows,{title,author}){
+ const clean=s=>s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+ const name=title.replace(/[\[(][^\])]*(?:official|video|lyrics|audio|remaster|hd|4k)[^\])]*[\])]/gi,'')
+ const parts=name.split(/\s*[-–—|:]\s*/).map(clean)
+ const whole=' '+clean(name)+' ',credit=clean(author+' '+name).replaceAll(' ','')
+ const ranked=[]
+ for(const song of rows){
+  const t=clean(song.title),a=clean(song.artist||'').replaceAll(' ','')
+  const exact=parts.includes(t),artist=a.length>=2&&credit.includes(a)
+  if(!t||!(exact||artist&&whole.includes(' '+t+' ')))continue
+  ranked.push({song,rank:(artist?100:0)+(exact?50:0)+Math.min(40,t.length)})
  }
- const record=cached,{performance,instruments}=record
+ return ranked.sort((a,b)=>b.rank-a.rank).slice(0,20)
+}
+
+async function decode(source,seconds,signal){
+ const file=typeof source==='string'?await read({source},signal):source
+ if(file.size>96*1024*1024)throw Error('Choose a recording under 96 MB.')
+ const ctx=new OfflineAudioContext(2,1,48000)
+ const audio=await ctx.decodeAudioData(await file.arrayBuffer()).catch(()=>{throw Error('Could not decode this recording. Try an MP3 or WAV file.')})
+ signal.throwIfAborted()
+ if(!seconds&&audio.duration>360.1)throw Error('Full recordings can be up to six minutes. Select a shorter clip.')
+ const length=Math.min(audio.length,(seconds||360)*48000)
+ if(length<24000)throw Error('Choose a longer recording.')
+ if(length===audio.length&&audio.numberOfChannels<=2)return audio
+ const clip=ctx.createBuffer(Math.min(2,audio.numberOfChannels),length,48000)
+ for(let i=0;i<clip.numberOfChannels;i++)clip.copyToChannel(audio.getChannelData(i).subarray(0,length),i)
+ return clip
+}
+
+async function processRecording(source,seconds,report,signal){
+ report('Reading your recording…')
+ const {separate}=await import('./separate-v3.js?v=1')
+ const {lead,band}=await separate(await decode(source,seconds,signal),report,signal)
+ const {analyze}=await import('./analysis-v3.js?v=1')
+ const performance=await analyze(lead,band,report,signal)
+ const {transcribe}=await import('./transcribe-v3.js?v=1')
+ performance.words=performance.pitch.some(Boolean)?await transcribe(lead,report,signal):[]
+ signal.throwIfAborted()
+ return {source,seconds,performance,band}
+}
+
+export async function prepareLink(source,seconds,report,signal){
+ if(cached?.source!==source||cached.seconds!==seconds){
+  cached=null
+  cached=await processRecording(source,seconds,report,signal)
+ }
+ const record=cached,{performance,band}=record
  if(!performance.words.length&&performance.pitch.some(Boolean)){
   const first=performance.pitch.findIndex(Boolean)/100,last=performance.pitch.findLastIndex(Boolean)/100
   for(let at=first;at<=last;at+=2)performance.words.push([at,Math.min(last+.05,at+2),'',0])
  }
  if(performance.words.length&&(document.querySelector('#reviewWords').checked||!performance.words.some(w=>w[2])))
   await review(record,signal)
- const {sum:band,gain}=await mixInstruments(instruments,message=>{signal.throwIfAborted();report(message)})
  const hz=band.sampleRate,frames=Math.min(band.length,(seconds||360)*hz)
  report('Planning Chimera vocals and harmonies…')
  const {audio,voices,lines}=await synthesize(record,frames,hz,report,signal)
  const vocal={getChannelData:channel=>audio[channel]}
  // Retain the original stereo balance while matching the library mix's loudness.
- let power=0,count=0
+ let power=0,count=0,peak=1
  for(let c=0;c<2;c++){
   const samples=band.getChannelData(c)
-  for(let i=0;i<frames;i+=13){power+=samples[i]**2;count++}
+  for(let i=0;i<frames;i+=13){peak=Math.max(peak,Math.abs(samples[i]));power+=samples[i]**2;count++}
  }
- const bandLevel=Math.min(gain*.54,180,9/Math.max(.001,Math.sqrt(power/count)))
+ const bandLevel=Math.min(54/peak,180,9/Math.max(.001,Math.sqrt(power/count)))
  const mix={levels:[90,bandLevel],stems:[vocal,band]}
- const title=songLink(url)==='mp3'?new URL(url).pathname.split('/').pop().slice(0,-4):record.title
+ const title=(source.name??new URL(source).pathname.split("/").pop()).replace(/\.\w+$/,"")
  return {mix,frames,hz,lines,scene:{voices,events:performance.events||[],programs:[0,24,32,-1]},title:title||'Imported recording',artist:'Chimera'}
 }
 
-export function setup({$,all,on,pressed,getSong,generate,isBusy}){
- const url=$('#songUrl'),create=$('#create')
+export function setup({$,all,on,pressed,getSong,generate,isBusy,library}){
+ const url=$('#songUrl'),create=$('#create'),file=$('#recording'),select=$('#arrangement'),status=$('#linkError')
+ let timer,controller,choices=[]
  function refresh(){
-  const link=on($('#useLink'))
-  $('#linkBox').hidden=!link
-  document.body.classList.toggle('linkMode',link)
-  const valid=songLink(url.value.trim())
-  $('#linkError').hidden=!link||!url.value.trim()||!!valid
-  create.disabled=isBusy()||!(link?valid:getSong())
+  const link=on($('#useLink')),local=on($('#useFile')),valid=parse(url.value.trim())
+  $('#linkBox').hidden=!link&&!local
+  $('#urlSource').hidden=!link
+  $('#fileSource').hidden=!local
+  $('#audioInfo').hidden=!local&&!valid?.source
+  $('#matchBox').hidden=!choices.length
+  status.hidden=!status.textContent
+  document.body.classList.toggle('linkMode',link||local)
+  create.disabled=isBusy()||!(link?valid?.source||choices[select.value]:local?file.files.length:getSong())
  }
  for(const group of all('.switches'))for(const button of group.querySelectorAll('button'))button.onclick=()=>{
   for(const item of group.querySelectorAll('button'))pressed(item,item===button)
   refresh()
   if(button.id==='useLink')url.focus()
  }
- url.oninput=refresh
- create.onclick=()=>generate(on($('#useLink'))?url.value.trim():'',Number($('[data-seconds][aria-pressed=true]').dataset.seconds),prepareLink)
+ file.onchange=select.onchange=refresh
+ url.oninput=()=>{
+  clearTimeout(timer);controller?.abort()
+  choices=[];select.replaceChildren()
+  const value=url.value.trim(),request=parse(value)
+  status.textContent=value&&!request?'Enter an HTTPS YouTube video or a direct audio link ending in .mp3, .wav, .m4a, .aac, .ogg or .flac.':''
+  if(request?.id){
+   status.textContent='Finding the song in the library…'
+   controller=new AbortController()
+   const {signal}=controller
+   timer=setTimeout(async()=>{
+    try{
+     const [info,rows]=await Promise.all([read(request,signal),library()])
+     if(signal.aborted)return
+     const ranked=arrangements(rows,info)
+     choices=ranked.map(r=>r.song)
+     if(ranked.length&&(ranked[0].rank<100||ranked[0].rank===ranked[1]?.rank))select.add(new Option('Choose an arrangement',''))
+     choices.forEach(({title,artist},i)=>select.add(new Option(title+' — '+artist,i)))
+     status.textContent='YouTube · '+info.title+(choices.length?'':' · No match found. Search the library or choose an audio file.')
+    }catch(e){if(!signal.aborted)status.textContent=e.message}
+    refresh()
+   },300)
+  }
+  refresh()
+ }
+ create.onclick=()=>{
+  const link=on($('#useLink')),source=link?parse(url.value.trim())?.source:on($('#useFile'))?file.files[0]:null
+  generate(source,Number($('[data-seconds][aria-pressed=true]').dataset.seconds),prepareLink,link?choices[select.value]:null)
+ }
  refresh()
  return refresh
 }

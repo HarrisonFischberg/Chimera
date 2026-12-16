@@ -469,3 +469,9 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 .lyricReview label{display:grid;grid-template-columns:50px 1fr;align-items:center;margin:5px 0;font-variant-numeric:tabular-nums}
 .lyricReview .uncertain input{border-color:#dba960}
 .lyricReview input{width:100%;min-width:0;font-size:16px}
+#linkBox [hidden]{display:none!important}
+#linkBox,#linkBox>div,.switches button{min-width:0}
+#linkBox p{line-height:1.55;overflow-wrap:anywhere}
+#linkBox #linkError{color:var(--mint)}
+#recording::file-selector-button{background:#213d39;color:var(--mint);border:0;border-radius:6px;padding:6px 10px;margin-right:10px;cursor:pointer}
+#arrangement{margin-top:8px;max-width:100%}

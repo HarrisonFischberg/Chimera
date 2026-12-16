@@ -1,3 +1,4 @@
+import "../../tools/test-analysis-v3.mjs"
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {gunzipSync,gzipSync} from 'node:zlib'
@@ -17,42 +18,45 @@ export async function guidedTest(browser){
  const page=await browser.newPage({viewport:{width:390,height:844}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- page.on('request',r=>{if(r.url().includes(':8188'))errors.push('Unexpected remote renderer')})
+ page.on('request',r=>{if(/:818[89]/.test(r.url()))errors.push('Unexpected remote renderer')})
  const base=process.env.BASE_URL||'http://127.0.0.1:8743'
  const score=JSON.parse(gunzipSync(await readFile('../../chimera/mahna.gzdata')))
  score.start=22;score.end=34
  await page.route('**/mahna.gzdata',r=>r.fulfill({body:gzipSync(JSON.stringify(score))}))
  const headers={'Access-Control-Allow-Origin':base}
  let requests=0
- await page.route('http://127.0.0.1:8189/**',async route=>{
-  const req=route.request()
-  if(req.url().endsWith('/youtube')){
-   assert.deepEqual(req.postDataJSON(),{url:'https://youtu.be/testtest123',seconds:120,melody:true,separate:true,vocalVersion:2})
-  }else{
-   assert(req.url().endsWith('/mp3'))
-   assert.deepEqual(req.postDataJSON(),{url:'https://example.org/demo.mp3',seconds:0,melody:true,separate:true,vocalVersion:2})
-  }
-  requests++
-  const form=new FormData()
-  form.append('title','Test song')
-  form.append('performance',JSON.stringify({pitch:Array(200).fill(220),level:Array(200).fill(.65),words:[[0,1,'sun',.5],[1,2,'shine',.95]],harmony:Array(200).fill(0)}))
-  for(const name of ['drums','bass','guitar','piano','other'])
-   form.append('files',new Blob([tone(name==='bass'?110:0)]),name+'.mp3')
-  const response=new Response(form)
-  await route.fulfill({body:Buffer.from(await response.arrayBuffer()),contentType:response.headers.get('content-type'),headers})
- })
- for(const [seconds,link] of [[30,''],[120,'https://youtu.be/testtest123'],[0,'https://example.org/demo.mp3']]){
+ await page.route('https://www.youtube.com/oembed**',route=>route.fulfill({headers,json:{title:'The Muppets (The Muppet Show) - Mahna Mahna',author_name:'The Muppets'}}))
+ await page.route('https://example.org/demo.mp3',route=>route.fulfill({headers,body:tone(110),contentType:'audio/wav'}))
+ // Stub only the two heavyweight model calls. Exercise real decoding, analysis,
+ // synthesis, editing, mixing and video export without a model download in CI.
+ await page.route('**/separate-v3.js*',route=>route.fulfill({contentType:'text/javascript',body:`
+ export async function separate(lead){
+  console.debug('separator invoked')
+  const band=new AudioBuffer({sampleRate:48000,length:lead.length,numberOfChannels:2})
+  return {lead,band}
+ }`}))
+ page.on('console',m=>{if(m.text()==='separator invoked')requests++})
+ await page.route('**/transcribe-v3.js*',route=>route.fulfill({contentType:'text/javascript',body:`
+ export async function transcribe(){return [[0,1,'sun',.5],[1,2,'shine',.95]]}`}))
+ for(const [seconds,link] of [[30,''],[120,'https://youtu.be/testtest123'],[30,'file'],[0,'https://example.org/demo.mp3']]){
   await page.goto(base+'/chimera/?song=mahna')
   await page.waitForSelector('#useLink:visible')
   assert(!await page.isVisible('#advancedLink'))
   assert(!await page.isVisible('#casting'))
   assert.doesNotMatch(await page.innerText('body'),/celebrity|wildlife|on screen|runpod/i)
   assert.deepEqual(await page.locator('[data-seconds]').allTextContents(),['30 seconds','2 minutes','Full song'])
-  if(link){
+  if(link==='file'){
+   await page.click('#useFile')
+   await page.setInputFiles('#recording',{name:'song.wav',mimeType:'audio/wav',buffer:tone(220)})
+  }else if(link){
    await page.click('#useLink')
    await page.fill('#songUrl','https://example.org/not-a-song')
    assert(await page.isDisabled('#create'))
    await page.fill('#songUrl',link)
+   if(seconds===120){
+    await page.waitForSelector('#matchBox:visible')
+    assert.match(await page.innerText('#arrangement'),/Mahna Mahna/)
+   }
   }
   await page.click('[data-seconds="'+seconds+'"]')
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -66,7 +70,7 @@ export async function guidedTest(browser){
   await page.waitForFunction(()=>location.hash==='#videos/generated'||document.querySelector('#backToStudio'),null,{timeout:90000})
   assert.equal(new URL(page.url()).hash,'#videos/generated',await page.innerText('#content'))
   await page.waitForFunction(()=>document.querySelector('#film').duration>0)
-  if(link)assert(Math.abs(await page.locator('#film').evaluate(v=>v.duration)-2)<.15)
+  if(link&&seconds!==120)assert(Math.abs(await page.locator('#film').evaluate(v=>v.duration)-2)<.15)
  }
  // Reuse the corrected, already synthesized score without fetching another separation.
  await page.click('#one')

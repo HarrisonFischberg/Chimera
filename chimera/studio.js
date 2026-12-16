@@ -1311,9 +1311,10 @@ let refreshMovie=()=>{};
 if(guided){
  document.body.classList.add('guided');
  $('#one').textContent='Studio';
- const {setup}=await import('./music-video.js?v=3');
+ const {setup}=await import('./music-video.js?v=4');
  refreshMovie=setup({$,all,pressed,on,getSong:()=>chosen?selection?.a:null,
-  generate:async(url,seconds,prepareLink)=>{
+  library:async()=>combine(examples,await catalog('A').catch(()=>[])),
+  generate:async(url,seconds,prepareLink,matchedSong)=>{
    if(busy)return;
    busy=true;pause();stopSample();refreshMovie();
    try{
@@ -1328,12 +1329,13 @@ if(guided){
      if(controller.signal.aborted)return;
      ({mix,frames,hz,scene,title,artist,lines}=audio);
     }else{
-     const score=await prepare(selection.a.id);
+     const song=matchedSong||selection.a;
+     const score=await prepare(song.refs?stage(song,'A'):song.id);
      if(!score)return;
      const audio=await job('render',{a:score,b:score,whole:true,speed:100,clipSeconds:seconds},'Synthesizing your song');
      if(!audio)return;
      ({hz,scene,lines,bpm}=audio);
-     ({title,artist}=selection.a);
+     ({title,artist}=song);
      frames=audio.audio[0][0].length;
      mix={levels:[90,86],stems:audio.audio.map(channels=>({getChannelData:i=>channels[i]}))};
     }

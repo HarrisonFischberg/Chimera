@@ -23,12 +23,12 @@
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="dm.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://harrisonfischberg.com/chimera/">
-<link rel="stylesheet" href="studio.css?v=29">
+<link rel="stylesheet" href="studio.css?v=30">
 <link rel="stylesheet" href="examples.css">
 <link rel="stylesheet" href="cinema.css?v=17">
 <script defer src="/assets/vendor/hls-1.5.20.min.js"></script>
-<link rel="modulepreload" href="music-video.js?v=3">
-<script type="module" src="studio.js?v=39"></script>
+<link rel="modulepreload" href="music-video.js?v=4">
+<script type="module" src="studio.js?v=40"></script>
 </head>
 <body class="guided">
 <header>
@@ -43,7 +43,7 @@
 <div id="movieSetup" hidden>
  <h1>Create a music video</h1>
  <div class="movieFields">
-   <div class="switches" role="group" aria-label="Song source"><button id="useLibrarySong" aria-pressed="true">Chimera library</button><button id="useLink" aria-pressed="false">Paste URL</button></div>
+   <div class="switches" role="group" aria-label="Song source"><button id="useLibrarySong" aria-pressed="true">Chimera library</button><button id="useLink" aria-pressed="false">Paste URL</button><button id="useFile" aria-pressed="false">Audio file</button></div>
 
  </div>
 </div>
@@ -51,7 +51,16 @@
 <button id="online">Search online</button><button id="local">Import / URL</button>
 <button id="settings" title="Render settings" aria-label="Render settings"><i data-i="sliders"></i></button></div></div>
 <div class="shelf">
-<div id="linkBox" hidden><label for="songUrl">YouTube or direct MP3 URL</label><input type="url" inputmode="url" autocomplete="off" id="songUrl" placeholder="https://youtu.be/…"><p>Chimera V2 sings the English lyrics over the original instruments. Use a recording up to six minutes long. Requires the Chimera audio helper on this Mac.</p><label class="reviewWords"><input id="reviewWords" type="checkbox">Review lyrics before rendering</label><p id="linkError" role="alert" hidden>Enter an HTTPS YouTube link or a direct link ending in .mp3.</p></div>
+<div id="linkBox" hidden>
+ <div id="urlSource"><label for="songUrl">YouTube or direct audio URL</label><input type="url" inputmode="url" autocomplete="off" id="songUrl" placeholder="https://youtu.be/…">
+ <p>YouTube links find a Chimera library arrangement. For the original backing track, choose Audio file or paste a direct MP3 link.</p>
+ <p id="linkError" role="status" hidden></p>
+ <div id="matchBox" hidden><label for="arrangement">Chimera library arrangement</label><select id="arrangement"></select></div></div>
+ <div id="fileSource" hidden><label for="recording">Choose a recording</label><input type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg" id="recording"></div>
+ <div id="audioInfo" hidden><p>Chimera V3 sings the English lyrics over your recording’s instruments. Audio stays on this device. Up to 6 minutes and 96 MB.</p>
+ <p>First use downloads about 260 MB of models and tools. Keep this tab open while it processes.</p>
+ <label class="reviewWords"><input id="reviewWords" type="checkbox">Review lyrics before rendering</label></div>
+</div>
 <div class="searchbar"><label><i data-i="search"></i><input type="search" id="filterSongs" placeholder="Search songs or artists" aria-label="Search songs or artists" maxlength="140" autocomplete="off" enterkeyhint="search"></label>
 <div class="facets"><button id="bySong" aria-pressed="true">Songs</button><button id="byArtist" aria-pressed="false">Artists</button></div></div>
 <div class="caption"><button id="artistFilter" hidden></button><span id="count" role="status">Opening library…</span></div>
