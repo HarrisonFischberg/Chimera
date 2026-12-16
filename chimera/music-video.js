@@ -91,31 +91,47 @@ function arrangements(rows,{title,author}){
  return ranked.sort((a,b)=>b.rank-a.rank).slice(0,20)
 }
 
+function trim(audio,seconds){
+ if(!seconds&&audio.duration>360.1)throw Error('Full recordings can be up to six minutes. Select a shorter clip.')
+ const length=Math.min(audio.length,(seconds||360)*48000)
+ if(length<24000)throw Error('Choose a longer recording.')
+ if(length===audio.length&&audio.numberOfChannels<=2)return audio
+ const clip=new OfflineAudioContext(2,Math.min(2,audio.numberOfChannels),length,48000)
+ for(let i=0;i<clip.numberOfChannels;i++)clip.copyToChannel(audio.getChannelData(i).subarray(0,length),i)
+ return clip
+}
+
 async function decode(source,seconds,signal){
  const file=typeof source==='string'?await read({source},signal):source
  if(file.size>96*1024*1024)throw Error('Choose a recording under 96 MB.')
  const ctx=new OfflineAudioContext(2,1,48000)
  const audio=await ctx.decodeAudioData(await file.arrayBuffer()).catch(()=>{throw Error('Could not decode this recording. Try an MP3 or WAV file.')})
  signal.throwIfAborted()
- if(!seconds&&audio.duration>360.1)throw Error('Full recordings can be up to six minutes. Select a shorter clip.')
- const length=Math.min(audio.length,(seconds||360)*48000)
- if(length<24000)throw Error('Choose a longer recording.')
- if(length===audio.length&&audio.numberOfChannels<=2)return audio
- const clip=ctx.createBuffer(Math.min(2,audio.numberOfChannels),length,48000)
- for(let i=0;i<clip.numberOfChannels;i++)clip.copyToChannel(audio.getChannelData(i).subarray(0,length),i)
- return clip
+ return trim(audio,seconds)
+}
+
+// YouTube links extract in the visitor's browser (youtube-v3.js), so pasting a
+// link gets the same on-device vocal/instrument breakout as an uploaded file.
+async function readYouTube(id,report){
+ report('Extracting the YouTube audio in this browser…')
+ const {extract}=await import('./youtube-v3.js?v=1')
+ return extract('https://www.youtube.com/watch?v='+id,{report})
 }
 
 async function processRecording(source,seconds,report,signal){
  report('Reading your recording…')
  const {separate}=await import('./separate-v3.js?v=2')
- const {lead,band}=await separate(await decode(source,seconds,signal),report,signal)
+ let audio,name=''
+ if(source?.id){const video=await readYouTube(source.id,report);audio=trim(video.buffer,seconds);name=video.title}
+ else audio=await decode(source,seconds,signal)
+ signal.throwIfAborted()
+ const {lead,band}=await separate(audio,report,signal)
  const {analyze}=await import('./analysis-v3.js?v=1')
  const performance=await analyze(lead,band,report,signal)
  const {transcribe}=await import('./transcribe-v3.js?v=1')
  performance.words=performance.pitch.some(Boolean)?await transcribe(lead,report,signal):[]
  signal.throwIfAborted()
- return {source,seconds,performance,band}
+ return {source,seconds,performance,band,name}
 }
 
 export async function prepareLink(source,seconds,report,signal){
@@ -142,7 +158,7 @@ export async function prepareLink(source,seconds,report,signal){
  }
  const bandLevel=Math.min(54/peak,180,9/Math.max(.001,Math.sqrt(power/count)))
  const mix={levels:[90,bandLevel],stems:[vocal,band]}
- const title=(source.name??new URL(source).pathname.split("/").pop()).replace(/\.\w+$/,"")
+ const title=(record.name||(source.name||'')||new URL(source).pathname.split('/').pop()).replace(/\.\w+$/,'')
  return {mix,frames,hz,lines,scene:{voices,events:performance.events||[],programs:[0,24,32,-1]},title:title||'Imported recording',artist:'Chimera'}
 }
 
@@ -158,7 +174,7 @@ export function setup({$,all,on,pressed,getSong,generate,isBusy,library}){
   $('#matchBox').hidden=!choices.length
   status.hidden=!status.textContent
   document.body.classList.toggle('linkMode',link||local)
-  create.disabled=isBusy()||!(link?valid?.source||choices[select.value]:local?file.files.length:getSong())
+  create.disabled=isBusy()||!(link?!!(valid?.id||valid?.source):local?file.files.length:getSong())
  }
  for(const group of all('.switches'))for(const button of group.querySelectorAll('button'))button.onclick=()=>{
   for(const item of group.querySelectorAll('button'))pressed(item,item===button)
@@ -179,11 +195,10 @@ export function setup({$,all,on,pressed,getSong,generate,isBusy,library}){
     try{
      const [info,rows]=await Promise.all([read(request,signal),library()])
      if(signal.aborted)return
-     const ranked=arrangements(rows,info)
-     choices=ranked.map(r=>r.song)
-     if(ranked.length&&(ranked[0].rank<100||ranked[0].rank===ranked[1]?.rank))select.add(new Option('Choose an arrangement',''))
-     choices.forEach(({title,artist},i)=>select.add(new Option(title+' — '+artist,i)))
-     status.textContent='YouTube · '+info.title+(choices.length?'':' · No match found. Search the library or choose an audio file.')
+     choices=arrangements(rows,info).map(r=>r.song)
+     select.replaceChildren(new Option('Split vocals and instruments in this browser',''))
+     choices.forEach(({title,artist},i)=>select.add(new Option('Library arrangement · '+title+' — '+artist,String(i))))
+     status.textContent='YouTube · '+info.title+(choices.length?' · '+(choices.length===1?'One library match':choices.length+' library matches')+'. Splitting runs on this device.':' · No library match. Splitting runs on this device.')
     }catch(e){if(!signal.aborted)status.textContent=e.message}
     refresh()
    },300)
@@ -191,8 +206,15 @@ export function setup({$,all,on,pressed,getSong,generate,isBusy,library}){
   refresh()
  }
  create.onclick=()=>{
-  const link=on($('#useLink')),source=link?parse(url.value.trim())?.source:on($('#useFile'))?file.files[0]:null
-  generate(source,Number($('[data-seconds][aria-pressed=true]').dataset.seconds),prepareLink,link?choices[select.value]:null)
+  const seconds=Number($('[data-seconds][aria-pressed=true]').dataset.seconds)
+  if(on($('#useLink'))){
+   const request=parse(url.value.trim())
+   const song=select.value!==''?choices[Number(select.value)]||null:null
+   generate(song?null:(request?.id?request:request?.source)??null,seconds,prepareLink,song)
+  }else{
+   const source=on($('#useFile'))?file.files[0]:null
+   generate(source,seconds,prepareLink,null)
+  }
  }
  refresh()
  return refresh
