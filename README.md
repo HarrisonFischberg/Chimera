@@ -1,10 +1,10 @@
 # Chimera Studio
 
-[Chimera V3 browser studio and audio import](docs/BROWSER-STUDIO.md)
+[Chimera V3.1 browser studio and audio import](docs/BROWSER-STUDIO.md)
 
 [Open the studio](https://harrisonfischberg.com/chimera/) · [Publishing runs](https://github.com/HarrisonFischberg/Chimera/actions/workflows/publish.yml) · [Live revision](https://harrisonfischberg.com/chimera/build.json)
 
-Chimera V3 synthesizes the music library, matches YouTube titles to arrangements and turns local recordings or direct audio URLs into wireframe music videos. Audio processing and video encoding run on the visitor’s device. See [music-video.js](chimera/music-video.js) for the public workflow. Older workshop features are restricted to local development.
+Chimera V3.1 synthesizes the music library, extracts YouTube audio directly in the visitor's browser, matches YouTube titles to arrangements and turns local recordings or direct audio URLs into wireframe music videos. Audio processing and video encoding run on the visitor’s device. See [music-video.js](chimera/music-video.js) for the public workflow. Older workshop features are restricted to local development.
 
 [Generate a song, download MP3 or WAV, and prepare separate stems](skills/youtube-stem-video/README.md)
 

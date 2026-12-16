@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: 24
       - run: python3 tools/native.py
+      - run: node tools/test-youtube-v3.mjs
       - name: Rebuild the three video workers
         working-directory: scripts/film
         run: |
