@@ -52,7 +52,11 @@ self.onmessage=async({data:[left,right]})=>{
   }))
   ort.env.wasm.wasmBinary=await new Blob(binary).arrayBuffer()
   const graph=await model()
-  const gpu=await navigator.gpu?.requestAdapter().catch(()=>null)
+  // WebKit crashes inside GPUDevice::contextDestroyed when a busy
+  // dedicated worker is retired, even after session.release(). Use SIMD
+  // there, including on iOS browsers that share the WebKit engine.
+  const webkit=/AppleWebKit/.test(navigator.userAgent)&&!/(?:Chrome|Chromium)\//.test(navigator.userAgent)
+  const gpu=!webkit&&await navigator.gpu?.requestAdapter().catch(()=>null)
   let useGPU=!!gpu&&!/swiftshader/i.test(gpu.info?.description||'')
   const load=()=>ort.InferenceSession.create(graph,{executionProviders:useGPU?['webgpu','wasm']:['wasm']})
   report('Loading the vocal separator…')

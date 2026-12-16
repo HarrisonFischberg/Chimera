@@ -17,7 +17,7 @@ export async function separate(audioBuffer,report=()=>{},signal){
  signal?.throwIfAborted()
  const channels=[0,1].map(i=>samples.getChannelData(i%samples.numberOfChannels).slice())
  const parts=await new Promise((resolve,reject)=>{
-  const worker=new Worker(new URL('./demucs-worker.js?v=1',import.meta.url),{type:'module'})
+  const worker=new Worker(new URL('./demucs-worker.js?v=2',import.meta.url),{type:'module'})
   function finish(cb,value){
    signal?.removeEventListener('abort',stop)
    worker.terminate()

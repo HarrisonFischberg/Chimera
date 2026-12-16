@@ -1311,7 +1311,7 @@ let refreshMovie=()=>{};
 if(guided){
  document.body.classList.add('guided');
  $('#one').textContent='Studio';
- const {setup}=await import('./music-video.js?v=4');
+ const {setup}=await import('./music-video.js?v=5');
  refreshMovie=setup({$,all,pressed,on,getSong:()=>chosen?selection?.a:null,
   library:async()=>combine(examples,await catalog('A').catch(()=>[])),
   generate:async(url,seconds,prepareLink,matchedSong)=>{
