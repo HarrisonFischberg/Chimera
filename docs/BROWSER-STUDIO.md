@@ -1,9 +1,10 @@
-# Chimera Studio V3
+# Chimera Studio V3.1
 
 Select a song, choose 30 seconds, 2 minutes or Full song, then press **Generate video**. A shorter recording ends at its original length. Keep the tab open until Videos appears.
 
 - **Chimera library** synthesizes both vocals and accompaniment. No separation or transcription models are needed.
-- **Paste URL** accepts public YouTube video links and direct HTTPS audio links. YouTube oEmbed supplies the title and channel. Chimera matches them to the library on the device and shows the arrangement before rendering. Check the match, especially for covers. Unavailable videos, private videos and titles outside the catalog may have no match. The [YouTube player](https://developers.google.com/youtube/iframe_api_reference) does not expose the recording for remixing.
+- **Paste URL** accepts public YouTube video links and direct HTTPS audio links. YouTube oEmbed supplies the title and channel. Chimera matches them to the library on the device and shows the arrangement before rendering. Check the match, especially for covers. Unavailable videos, private videos and titles outside the catalog may have no match.
+- **Import YouTube audio** extracts the recording itself in V3.1 with no helper or backend. A sandboxed null-origin iframe asks the InnerTube player API — its `Origin: null` passes YouTube's cross-origin gate and matches YouTube's own `access-control-allow-origin` response — using the ANDROID client, which serves plain stream URLs; IOS and MWEB are retries. Audio bytes then download through the first transport that works: a direct read of the googlevideo URL, public CORS relays or community Invidious/Piped instances that mirror the stream on their own cross-origin domain. The best audio-only stream your browser can decode is preferred (WebM/Opus where supported, otherwise MP4/AAC), decoded locally and encoded to a 192 kbps stereo MP3 with LAME in this tab. Vocal isolation uses the same on-device Demucs as recorded imports. If every reader is blocked for a particular video, Studio falls back to the optional local helper described below.
 - **Audio file** lets you use a recording you have permission to process, with its original backing. Direct links need a supported file extension and a host permitting cross-origin reads without authentication. File decoding depends on the browser. Use MP3 or WAV if in doubt. The limit is 96 MB, with up to six minutes for a full recording.
 
 ## Browser vocals
@@ -27,9 +28,9 @@ Go directly to the local music video workshop at `/chimera/?advanced=1&workshop=
 
 ## Import
 
-Use a single HTTPS YouTube link for a recording you can process, up to six minutes. Click **Import audio**. The local helper contacts YouTube. Live streams, inaccessible tracks, some regional restrictions and sign-in requirements can prevent extraction. Chimera does not read browser cookies. A file upload or a Studio library track also works.
+Use a single HTTPS YouTube link for a recording you can process, up to six minutes. Click **Import audio**. V3.1 extracts the audio in the visitor's browser without any server; see **Import YouTube audio** above. Live streams, inaccessible tracks, some regional restrictions and sign-in requirements can still prevent extraction, and then Studio retries through the local helper when it is running. Chimera does not read browser cookies. A file upload or a Studio library track also works.
 
-The six-stem option separates vocals, drums, bass, guitar, piano and other with Demucs. The intact soundtrack is attached first. Uncheck instruments and press **Mix selected stems** for a different backing. The vocal file controls mouth timing independently of its level in the mix. You can download the mix or use it for the full video. YouTube imports do not convert a recorded singer into a different voice.
+The vocal-isolation option separates the lead voice from the mix with on-device Demucs; the helper path additionally offers six stems (vocals, drums, bass, guitar, piano and other). The intact soundtrack is attached first. Uncheck instruments and press **Mix selected stems** for a different backing. The vocal file controls mouth timing independently of its level in the mix. You can download the mix or use it for the full video. YouTube imports do not convert a recorded singer into a different voice.
 
 ## Plan the shots
 

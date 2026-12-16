@@ -484,7 +484,7 @@ function movieWorkshop(name){
   '<label>Artist<input id="vertist" value="'+safe(song.artist||'')+'"></label>'+
   '<label id="vphoto">Reference photo '+(needsPhoto?'(required)':'(optional)')+'<input id="vimg" type="file" accept=".png,.jpg,.jpeg,.webp" '+(needsPhoto?'required':'')+'></label>'+
   '<details id="ytChoice"><summary>Import YouTube audio</summary><label>Video link<input id="ytUrl" type="text" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label>'+
-  '<label><input type="checkbox" checked id="ytSeparate"> Separate six stems for mixing and lip timing</label><small>Use a track you can process, up to six minutes. Your local <a href="https://github.com/HarrisonFischberg/Chimera/blob/main/docs/BROWSER-STUDIO.md" target="_blank" rel="noopener">Chimera helper</a> contacts YouTube. Separation runs on this computer.</small>'+
+  '<label><input type="checkbox" checked id="ytSeparate"> Isolate vocals for mixing and lip timing</label><small>The audio is extracted in this browser — no server, no downloads. Vocal isolation also runs here (the first use saves a separator model). An optional local <a href="https://github.com/HarrisonFischberg/Chimera/blob/main/docs/BROWSER-STUDIO.md" target="_blank" rel="noopener">Chimera helper</a> is only used if every reader is blocked.</small>'+
   '<label><input type="checkbox" id="ytBoard"> Review video frames every 5 seconds</label><small>Frames stay local. The director gets lighting and color cues for each shot.</small><div id="storyFrames"></div>'+
   '<button type="button" id="ytLoad" class="outline">Import audio</button><p id="ytInfo" role="status"></p></details>'+
   '<label>Soundtrack<input id="vfile" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a"></label>'+
@@ -623,30 +623,65 @@ function movieWorkshop(name){
   if(!url){info.textContent='Paste a YouTube link.';return}
   const controls=form.querySelectorAll('input,select,button,textarea')
   controls.forEach(el=>el.disabled=true)
-  info.textContent=separate?'Downloading and separating six stems locally…':'Fetching audio locally…'
+  const status=text=>{if(form.isConnected&&!signal.aborted)info.textContent=text}
   try{
-   const {local}=await import('./director.js?v=2')
-   const result=await (await local('youtube',{url,separate,storyboard:$('#ytBoard').checked},signal)).formData()
+   const {extract}=await import('./youtube-v3.js?v=1')
+   status(separate?'Extracting audio in this browser, then isolating vocals…':'Extracting audio in this browser…')
+   const video=await extract(url,{signal,report:status})
    if(signal.aborted||!form.isConnected)return
-   const files=result.getAll('files')
-   if(!files[0]||files[0].name!=='soundtrack.mp3'||(separate&&files.length!==7))throw Error('Incomplete audio import.')
-   $('#vtitle').value=result.get('title')||'YouTube audio'
+   $('#vtitle').value=video.title||'YouTube audio'
    $('#vertist').value=''
    length.value='0'
+   status('Encoding MP3 on this device…')
+   const mp3=await encodeMp3(100,0,info,[video.buffer])
+   if(!mp3)throw Error('MP3 encoding failed.')
+   const file=new File([mp3],'soundtrack.mp3',{type:'audio/mpeg'})
    if(separate){
+    const {separate:split}=await import('./separate-v3.js?v=2')
+    const {lead}=await split(video.buffer,status,signal)
+    if(signal.aborted||!form.isConnected)return
+    status('Encoding the vocal stem…')
+    const vocal=await encodeMp3(100,0,info,[lead])
+    if(!vocal)throw Error('MP3 encoding failed.')
     const transfer=new DataTransfer()
-    files.forEach(f=>transfer.items.add(f));bundle.files=transfer.files
+    transfer.items.add(file);transfer.items.add(new File([vocal],'vocals.mp3',{type:'audio/mpeg'}))
+    bundle.files=transfer.files
     $('#bundleChoice').open=true
     await bundle.onchange()
    }else{
-    assign(bundle);parts.replaceChildren();attach(files[0],null)
+    assign(bundle);parts.replaceChildren();attach(file,null)
     $('#bundleChoice').open=true
     note.textContent='Soundtrack attached. Timing is estimated from the full mix.'
    }
    if(!form.isConnected)return
-   showBoard(result)
-   info.textContent=$('#vtitle').value+' · ready'+(storyboard.length?' · '+storyboard.length+' frames':$('#ytBoard').checked?' · frames unavailable, using audio only':'')
-  }catch(err){info.textContent=err.message}
+   info.textContent=$('#vtitle').value+' · ready'
+  }catch(err){
+   if(signal.aborted||!form.isConnected)return
+   try{
+    status('This browser could not extract the audio ('+err.message+') Retrying with the local helper…')
+    const {local}=await import('./director.js?v=2')
+    const result=await (await local('youtube',{url,separate,storyboard:$('#ytBoard').checked},signal)).formData()
+    if(signal.aborted||!form.isConnected)return
+    const files=result.getAll('files')
+    if(!files[0]||files[0].name!=='soundtrack.mp3'||(separate&&files.length!==7))throw Error('Incomplete audio import.')
+    $('#vtitle').value=result.get('title')||'YouTube audio'
+    $('#vertist').value=''
+    length.value='0'
+    if(separate){
+     const transfer=new DataTransfer()
+     files.forEach(f=>transfer.items.add(f));bundle.files=transfer.files
+     $('#bundleChoice').open=true
+     await bundle.onchange()
+    }else{
+     assign(bundle);parts.replaceChildren();attach(files[0],null)
+     $('#bundleChoice').open=true
+     note.textContent='Soundtrack attached. Timing is estimated from the full mix.'
+    }
+    if(!form.isConnected)return
+    showBoard(result)
+    info.textContent=$('#vtitle').value+' · ready'+(storyboard.length?' · '+storyboard.length+' frames':$('#ytBoard').checked?' · frames unavailable, using audio only':'')
+   }catch(helperErr){info.textContent=helperErr.message}
+  }
   finally{controls.forEach(el=>el.disabled=false)}
  }
  $('#vfile').onchange=()=>{clearBoard();if(preview)assign($('#vstem'));clearPreview();note.textContent=''};

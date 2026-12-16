@@ -10,6 +10,8 @@
 
 ## Prepare a recording or link
 
+**No setup needed?** In [Studio](https://harrisonfischberg.com/chimera/) open the video form and expand **Import YouTube audio**: paste any public link and Studio extracts and decodes the audio right in your browser — no helper required. The optional Mac helper below is only used when every browser reader is blocked, or for six-track local Demucs separation.
+
 Use audio you have permission to process. The helper runs on your computer. YouTube availability depends on the source, network and yt-dlp setup. The website has no public URL download service.
 
 On a Mac with FFmpeg and uv installed, double-click **Prepare Chimera audio.command** at the root of the [Chimera checkout](https://github.com/HarrisonFischberg/Chimera). Paste a local file path or a YouTube URL. Answer **y** for local six-track Demucs separation. First use downloads the Python dependencies and model. Outputs go into a new folder in Downloads.
