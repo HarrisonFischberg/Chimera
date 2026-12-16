@@ -108,7 +108,7 @@ async function decode(source,seconds,signal){
 
 async function processRecording(source,seconds,report,signal){
  report('Reading your recording…')
- const {separate}=await import('./separate-v3.js?v=1')
+ const {separate}=await import('./separate-v3.js?v=2')
  const {lead,band}=await separate(await decode(source,seconds,signal),report,signal)
  const {analyze}=await import('./analysis-v3.js?v=1')
  const performance=await analyze(lead,band,report,signal)
