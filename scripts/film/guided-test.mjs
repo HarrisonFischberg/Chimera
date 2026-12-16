@@ -55,7 +55,10 @@ export async function guidedTest(browser){
    await page.fill('#songUrl',link)
    if(seconds===120){
     await page.waitForSelector('#matchBox:visible')
-    assert.match(await page.innerText('#arrangement'),/Mahna Mahna/)
+    assert.match(await page.innerText('#arrangement'),/Library arrangement · Mahna Mahna/)
+    // Splitting is the default source, but this stubbed video id has no real
+    // audio on YouTube; pick the library arrangement to exercise generate().
+    await page.$eval('#arrangement',el=>{const hit=[...el.options].find(o=>/Mahna Mahna/.test(o.textContent));if(!hit)throw Error('no match');el.value=hit.value;el.dispatchEvent(new Event('change',{bubbles:true}))})
    }
   }
   await page.click('[data-seconds="'+seconds+'"]')
