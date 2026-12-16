@@ -1,18 +1,20 @@
-# Chimera Studio
+# Chimera Studio V3
 
-Choose **Chimera library** or **Paste URL**, select 30 seconds, 2 minutes or Full song, then press **Generate video**. Keep the tab open until the wireframe video appears in Videos. Short recordings end at their original length.
+Select a song, choose 30 seconds, 2 minutes or Full song, then press **Generate video**. A shorter recording ends at its original length. Keep the tab open until Videos appears.
 
-- The library path synthesizes the score and sings it in the browser.
-- For a recording you can process, use an HTTPS YouTube link or a direct public HTTPS MP3 link on port 443. Direct links must end in .mp3 before the query string and serve the file without redirects or sign-in. The limits are six minutes for recordings and 32 MB for direct MP3 files.
-- URL mode requires the current Mac helper. Install or update with `python3 tools/install_bridge.py` on Apple Silicon and allow local network access for the site. The first use can download Demucs and Whisper small.en. Later runs use cached weights. A locally cached base.en model is a fallback.
+- **Chimera library** synthesizes both vocals and accompaniment. No separation or transcription models are needed.
+- **Paste URL** accepts public YouTube video links and direct HTTPS audio links. YouTube oEmbed supplies the title and channel. Chimera matches them to the library on the device and shows the arrangement before rendering. Check the match, especially for covers. Unavailable videos, private videos and titles outside the catalog may have no match. The [YouTube player](https://developers.google.com/youtube/iframe_api_reference) does not expose the recording for remixing.
+- **Audio file** lets you use a recording you have permission to process, with its original backing. Direct links need a supported file extension and a host permitting cross-origin reads without authentication. File decoding depends on the browser. Use MP3 or WAV if in doubt. The limit is 96 MB, with up to six minutes for a full recording.
 
-## V2 vocals
+## Browser vocals
 
-The helper separates the song, transcribes English words locally and estimates the lead pitch and loudness every 10 milliseconds. It returns these measurements and five instrumental stems. The original vocal file stays in the helper's temporary directory. The browser fits the syllables to detected attacks, gives the score to Chimera's native singer, and uses its vocal gestures for the wireframe performance. Estimated instrumental notes drive the visuals only. The soundtrack uses the recording's drums, bass, guitar, piano and remaining instruments.
+The public page runs without a localhost service, API key or hosted inference. The URL reader sends the video ID to YouTube or fetches the specified audio directly with credentials omitted. Local audio is never uploaded. The browser downloads approximately 260 MB on first use for recorded audio. Model downloads depend on Hugging Face availability and browser caching. Processing can take several minutes on CPU. Try 30 seconds first on devices with limited memory.
 
-Select **Review lyrics before rendering** to edit the timed transcript. Highlighted words have lower recognition confidence. A slot can take several words or be cleared. Keep edits near the original syllable count. The last recording's analysis, instrument files and vocal score are reused in the same tab for the same URL and duration. Changing a word rebuilds the vocal score. Reload the page to clear the in-memory cache.
+1. Decode at 48 kHz, then isolate vocals in overlapping 44.1 kHz windows with [HTDemucs](https://huggingface.co/timcsy/demucs-web-onnx). The worker verifies the model digest, tries WebGPU then falls back to WebAssembly. Subtract the estimated stereo vocals from the recording to retain the accompaniment.
+2. Estimate pitch, loudness, harmony and animation cues locally. Transcribe English words with [Whisper tiny.en](https://huggingface.co/Xenova/whisper-tiny.en). Rebuild the bundled worker with `cd tools/whisper-v3 && npm ci && node build.mjs`.
+3. Use **Review lyrics before rendering** to fix misheard words. Repeating the same recording and duration reuses the latest analysis in this tab. Edits invalidate the vocal score. The native singing engine performs the revised notes and the video worker encodes the stereo mix with the wireframe performance.
 
-Pitch and timing are estimates. When a second sustained pitch is clear enough, the engine sings a quieter additional part with the same syllables. Complex choirs, unrelated backing lyrics, noisy audio and overlapping instruments can lead to missed harmonies, bleed or incorrect words. Instrumental excerpts without detectable pitch play with the backing alone.
+Lyrics and harmonies are estimates. Repeated lines, overlapping singers and busy arrangements can cause omissions or vocal bleed. Clearer lead vocals give better results.
 
 ## Archived workshop
 
