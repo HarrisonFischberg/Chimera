@@ -6,8 +6,9 @@
 //   Ready Player Me         — stylized humanoid GLB avatars; search needs a free API key, avatar fetch by id does not.
 //   VRoid Hub               — anime character .vrm models; OAuth client id, optional.
 // Every function returns normalized rows {title,url,source,detail} and degrades to direct search-page links offline.
-const json=async(url,options)=>{
- const r=await fetch(url,options);
+const json=async(url,options={})=>{
+ const signal=options.signal||AbortSignal.timeout(15000);
+ const r=await fetch(url,{...options,signal});
  if(!r.ok)throw Error(r.status+' '+r.statusText);
  return r.json();
 };
@@ -72,7 +73,7 @@ export async function searchCharacters(query){
  if(!id)return [searchModelsLink(query+' vroid')];
  try{
   // VRoid Hub needs an OAuth token; with only a client id we surface the hub page instead.
-  return [{title:'Search VRoid Hub for “'+query+'”',url:'https://hub.vroid.com/search?q='+encodeURIComponent(query),source:'VRoid Hub',detail:'Add your client id in settings to enable API search'}];
+  return [{title:'Search VRoid Hub for “'+query+'”',url:'https://hub.vroid.com/search?q='+encodeURIComponent(query),source:'VRoid Hub',detail:'VRoid Hub requires OAuth sign-in — open search in a new tab'}];
  }catch{return [searchModelsLink(query)]}
 }
 
@@ -93,28 +94,38 @@ export async function discover(kind,query){
 const elKeyStore=()=>{try{return localStorage.getItem('chimera-eleven-key')||''}catch{return ''}};
 export const elevenKey=elKeyStore;
 export function setElevenKey(key){try{localStorage.setItem('chimera-eleven-key',key.trim())}catch{}}
+const elCache=new Map();
 export async function elevenSpeak(voiceId,text){
  const key=elKeyStore();
  if(!key)throw Error('Add an ElevenLabs API key first.');
  const id=(voiceId||'').trim();
  if(!id)throw Error('Enter the ElevenLabs voice id for this celebrity (Voice Library → copy id).');
+ const cacheKey=id+'\0'+text;
+ if(elCache.has(cacheKey))return elCache.get(cacheKey);
  const url='https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(id)+'?output_format=mp3_44100';
  const r=await fetch(url,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},
-  body:JSON.stringify({text,model_id:'eleven_multilingual_v2'})});
+  body:JSON.stringify({text,model_id:'eleven_multilingual_v2'}),signal:AbortSignal.timeout(20000)});
  if(!r.ok)throw Error('ElevenLabs answered '+r.status+'. Check the key and voice id.');
- return r.blob();
+ const blob=await r.blob();
+ if(elCache.size>=32)elCache.delete(elCache.keys().next().value);
+ elCache.set(cacheKey,blob);
+ return blob;
 }
 
 // Optional, explicit public sharing. Never used for local generation.
 export async function hostFile(file){
  const form=new FormData();
  form.append('reqtype','fileupload');form.append('time','72h');form.append('fileToUpload',file);
+ let reason='network or CORS error';
  try{
-  const r=await fetch('https://litterbox.catbox.moe/resources/internals/api.php',{method:'POST',body:form});
+  const r=await fetch('https://litterbox.catbox.moe/resources/internals/api.php',{method:'POST',body:form,signal:AbortSignal.timeout(30000)});
   const t=(await r.text()).trim();
   if(r.ok&&/^https:\/\//.test(t))return t;
- }catch{}
- throw Error('The anonymous file host rejected the upload. Try a smaller file or paste a URL instead.');
+  reason='HTTP '+r.status+(t?' ('+t.slice(0,80)+')':'');
+ }catch(err){
+  reason=err?.name==='TimeoutError'?'upload timed out':(err?.message||reason);
+ }
+ throw Error('The anonymous file host rejected the upload ('+reason+'). Try a smaller file or paste a URL instead.');
 }
 
 const local='http://127.0.0.1:8188';
