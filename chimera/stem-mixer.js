@@ -20,7 +20,15 @@ export async function mix(files,progress){
   if(file.size>80000000)throw Error('Choose individual stems under 80 MB.');
   const track=await ctx.decodeAudioData(await file.arrayBuffer());
   if(track.duration>360)throw Error('Use stems up to six minutes long.');
-  if(!sum)sum=ctx.createBuffer(2,track.length,rate);
+  if(!sum){
+   // The decoder gives us a private buffer. Accumulate into it when already stereo.
+   if(track.numberOfChannels===2)sum=track;
+   else{
+    sum=ctx.createBuffer(2,track.length,rate);
+    for(let c=0;c<2;c++)sum.getChannelData(c).set(track.getChannelData(c%track.numberOfChannels));
+   }
+   continue;
+  }
   if(Math.abs(sum.length-track.length)>rate*.05)throw Error('Choose stems of the same duration.');
   for(let c=0;c<2;c++){
    const from=track.getChannelData(c%track.numberOfChannels),to=sum.getChannelData(c);
