@@ -429,7 +429,8 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 @media(max-width:700px){footer:has(#convertVoice:not([hidden])){flex-wrap:wrap}#convertVoice{order:5;width:100%;margin-top:6px}}
 
 /* The default studio keeps the entire music video on one screen. */
-.guided :is(#advancedLink,#two,#recent,#key,.libhead,.visuals,#songOnly,#console,.under),
+.guided :is(#advancedLink,#two,#recent,#key,.libhead,.visuals,#songOnly),
+.guided:not(.inBand) :is(#console,.under),.guided.linkMode :is(#bandBar,#console,.under),
 .guided.linkMode :is(.searchbar,.caption,#options,#sources){display:none!important}
 #advancedLink{font-size:14px;color:#bec3c9}
 .guided main{margin-top:clamp(20px,4vh,44px)}
@@ -475,3 +476,17 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 #linkBox #linkError{color:var(--mint)}
 #recording::file-selector-button{background:#213d39;color:var(--mint);border:0;border-radius:6px;padding:6px 10px;margin-right:10px;cursor:pointer}
 #arrangement{margin-top:8px;max-width:100%}
+
+#bandBar{display:flex;align-items:center;gap:12px;padding:15px 24px;border-top:1px solid var(--line);background:linear-gradient(110deg,#192527,#15191d)}
+#bandBar>div{flex:1;min-width:0}
+#bandBar h2{font-size:15px;font-weight:600}
+#groupCopy{font-size:13px;color:#aeb8bd;margin:4px 0 0}
+#directDuet{color:var(--mint);border-color:#39615a;gap:7px;white-space:nowrap}
+#directDuet svg{width:17px;height:17px}
+.inBand .visuals{display:none}
+@media(max-width:650px){
+ #bandBar{padding:14px;gap:9px;flex-wrap:wrap}
+ #bandBar button{font-size:13px;padding-inline:11px;min-height:44px}
+ .inBand #bandBar>div{flex-basis:100%}
+ .inBand #bandBar button{flex:1}
+}

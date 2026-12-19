@@ -8,6 +8,14 @@ Chimera V3.1 synthesizes the music library, extracts YouTube audio directly in t
 
 [Generate a song, download MP3 or WAV, and prepare separate stems](skills/youtube-stem-video/README.md)
 
+## Duet Director and Virtual Supergroup
+
+Choose a library song and open **Duet Director**. Preview two singers, assign lines individually or in batches, and select players for the parts present in the score. **Both** doubles the melody. **Harmony** adds a lower third based on the estimated scale. Players change note length and dynamics. You can also switch instrument sounds or mute individual sections.
+
+**Generate duet** renders the full song for playback and audio download. **Generate video** uses that mix and the selected video length to export a 720p portrait performance with timed lyrics. **Back to solo** restores the regular renderer. Drafts stay in the current tab until reload. Raw recordings and pasted URLs use the standard studio.
+
+Run `node tools/test-ensemble.mjs` to check arrangement and synthesis. With the repository served on port 8743, run `node duet-test.mjs` from `scripts/film` to test the editor and video export in Chromium.
+
 ## Code review guide
 
 Start with [studio.js](chimera/studio.js) and follow **generateVideo** into [render.js](chimera/render.js). The arrangement worker produces separate vocal and band stems. The video worker requests stereo audio a second at a time and exports the selected visual style.

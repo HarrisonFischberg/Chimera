@@ -23,12 +23,13 @@
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="dm.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://harrisonfischberg.com/chimera/">
-<link rel="stylesheet" href="studio.css?v=30">
+<link rel="stylesheet" href="studio.css?v=31">
 <link rel="stylesheet" href="examples.css">
+<link rel="stylesheet" href="ensemble.css?v=1">
 <link rel="stylesheet" href="cinema.css?v=17">
 <script defer src="/assets/vendor/hls-1.5.20.min.js"></script>
 <link rel="modulepreload" href="music-video.js?v=5">
-<script type="module" src="studio.js?v=41"></script>
+<script type="module" src="studio.js?v=42"></script>
 </head>
 <body class="guided">
 <header>
@@ -79,6 +80,11 @@
 <p class="singerState" id="singerState" role="status"></p>
 <div id="starStrip" aria-label="Voice impressions"></div>
 </div>
+</section>
+<section id="bandBar" aria-label="Virtual Supergroup">
+ <div><h2>Virtual Supergroup</h2><p id="groupCopy"></p></div>
+ <button class="outline" id="leaveGroup" hidden>Back to solo</button>
+ <button class="outline" id="directDuet" aria-haspopup="dialog" disabled><i data-i="mic"></i><span>Duet Director</span></button>
 </section>
 <section id="movieCut" hidden>
  <div><h2>Video length</h2>

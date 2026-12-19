@@ -1,7 +1,9 @@
+import {ensembleStage} from "./ensemble-stage"
 import * as T from 'three'
 import {initChimera} from './chimera/src/wasm/chimera.ts'
 import {decodeTelemetry} from './chimera/src/worklet/telemetry.ts'
 export async function stage(canvas,scene,lines,title,artist,bpm,params){
+if(params.ensemble)return ensembleStage(canvas,lines,title,artist,bpm,params.ensemble)
 const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true}),notes=Array.from({length:16},()=>[])
 for(const [t,d,p,v,c,bend] of scene.events){
  const pr=scene.programs[c],id=pr<0?9:pr>=24&&pr<32?2:pr>=32&&pr<40?6:0
