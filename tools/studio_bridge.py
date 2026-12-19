@@ -13,7 +13,8 @@ import secrets
 import subprocess
 import sys
 import tempfile
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,12 +26,18 @@ PORT = 8189
 MODEL = "mlx-community/Qwen2.5-1.5B-Instruct-4bit"
 
 
+def _is_public_ip(host_ip):
+    addr = ipaddress.ip_address(host_ip)
+    if getattr(addr, "ipv4_mapped", None) is not None:
+        addr = addr.ipv4_mapped
+    return addr.is_global and not addr.is_multicast and not addr.is_reserved
+
+
 class RecordingConnection(HTTPSConnection):
     """Pin the public address we validated, preserving TLS hostname checks."""
     def connect(self):
-        addresses = socket.getaddrinfo(self.host, 443, socket.AF_INET, socket.SOCK_STREAM)
-        if not addresses or any(not ipaddress.ip_address(a[4][0]).is_global
-                                or ipaddress.ip_address(a[4][0]).is_multicast for a in addresses):
+        addresses = socket.getaddrinfo(self.host, 443, socket.AF_UNSPEC, socket.SOCK_STREAM)
+        if not addresses or any(not _is_public_ip(a[4][0]) for a in addresses):
             raise ValueError("Use a public HTTPS MP3 URL.")
         raw = socket.create_connection(addresses[0][4], timeout=self.timeout)
         try:
@@ -46,6 +53,12 @@ def download_recording(url):
             or u.port not in (None, 443) or not u.path.lower().endswith(".mp3")
             or not re.fullmatch(r"[a-zA-Z0-9.-]+", u.hostname)):
         raise ValueError("Enter a direct HTTPS MP3 link.")
+    try:
+        if not _is_public_ip(u.hostname):
+            raise ValueError("Use a public HTTPS MP3 URL.")
+    except ValueError as err:
+        if str(err) == "Use a public HTTPS MP3 URL.":
+            raise
     connection = RecordingConnection(u.hostname, timeout=20)
     try:
         connection.request("GET", u.path + ("?" + u.query if u.query else ""))
@@ -171,14 +184,31 @@ def excerpt(directory, seconds):
     target.replace(source)
 
 
+_DIRECTOR_LOCK = threading.Lock()
+_DIRECTOR_CACHE = None
+
+
+def _get_director_model():
+    global _DIRECTOR_CACHE
+    if _DIRECTOR_CACHE is None:
+        from mlx_lm import load
+        _DIRECTOR_CACHE = load(MODEL, tokenizer_config={"trust_remote_code": False})
+    return _DIRECTOR_CACHE
+
+
 def direct(prompt):
     if not isinstance(prompt, str) or not 1 <= len(prompt) <= 10000:
         raise ValueError("Invalid director prompt.")
-    from mlx_lm import load, generate
-    model, tokenizer = load(MODEL, tokenizer_config={"trust_remote_code": False})
-    text = tokenizer.apply_chat_template([{"role": "user", "content": prompt}],
-                                         tokenize=False, add_generation_prompt=True)
-    return generate(model, tokenizer, prompt=text, max_tokens=1100)
+    from mlx_lm import generate
+    with _DIRECTOR_LOCK:
+        model, tokenizer = _get_director_model()
+        text = tokenizer.apply_chat_template([{"role": "user", "content": prompt}],
+                                             tokenize=False, add_generation_prompt=True)
+        return generate(model, tokenizer, prompt=text, max_tokens=1100)
+
+
+def _clean_field(value, limit=160):
+    return re.sub(r"[\r\n\x00]+", " ", str(value or "")).strip()[:limit]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -228,9 +258,12 @@ class Handler(BaseHTTPRequestHandler):
                 msg = BytesParser(policy=default).parsebytes(header + self.rfile.read(size))
                 fields = {part.get_param("name", header="content-disposition"): part.get_payload(decode=True)
                           for part in msg.iter_parts()}
-                if set(fields) != {"audio", "character"}:
+                if set(fields) != {"audio", "character"} or not fields["audio"] or not fields["character"]:
                     return self.reply(400, {"error": "Missing vocal or character."})
-                wav = convert(fields["character"].decode(), fields["audio"])
+                character = fields["character"].decode("utf-8", errors="strict").strip()
+                if not 1 <= len(character) <= 80:
+                    return self.reply(400, {"error": "Invalid character name."})
+                wav = convert(character, fields["audio"])
                 self.start(200, "audio/wav", len(wav))
                 self.wfile.write(wav)
                 return
@@ -281,7 +314,7 @@ class Handler(BaseHTTPRequestHandler):
                 events = instrument_events(directory) if performance or pitch is not None else []
                 boundary = secrets.token_hex(20)
                 self.start(200, "multipart/form-data; boundary=" + boundary)
-                self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\n{title}\r\n'.encode())
+                self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\n{_clean_field(title)}\r\n'.encode())
                 self.wfile.write(f'--{boundary}\r\nContent-Disposition: form-data; name="cues"\r\n\r\n{json.dumps(cues)}\r\n'.encode())
                 if performance:
                     performance["events"] = events
@@ -311,7 +344,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--dev", action="store_true", help="Only accept the local test site")
     args = parser.parse_args()
-    server = HTTPServer(("127.0.0.1", PORT), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     server.origin = "http://127.0.0.1:8767" if args.dev else SITE
     print("Chimera helper ready for", server.origin, flush=True)
     server.serve_forever()

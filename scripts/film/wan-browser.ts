@@ -41,10 +41,13 @@ async function weights(name:string){
  }
  if(offset===size)return data
  progress('Downloading '+name)
- const response=await fetch(url,{credentials:'omit',cache:'no-store'})
+ const resumeHeaders=offset>0?{Range:'bytes='+offset+'-'}:undefined
+ const response=await fetch(url,{credentials:'omit',cache:'no-store',headers:resumeHeaders})
  if(!response.ok)throw Error('Download failed for '+name+' ('+response.status+')')
+ const resumed=offset>0&&response.status===206
+ if(!resumed)offset=0
  const reader=response.body!.getReader()
- let received=0
+ let received=resumed?offset:0
  while(true){
   const {value,done}=await reader.read()
   if(done)break
@@ -76,13 +79,15 @@ async function init(){
  const gpu=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'})
  if(!gpu?.features.has('shader-f16')||!self.Float16Array||gpu.limits.maxBufferSize<1073741824)throw Error('Use desktop Chrome with WebGPU, half precision and large buffers, or choose RunPod.')
  ort.env.wasm.numThreads=1
- const binary=await Promise.all([0,1].map(async i=>{
-  const r=await fetch('./wan-runtime-'+i+'.bin')
-  if(!r.ok)throw Error('Cannot load the browser GPU runtime.')
-  return r.arrayBuffer()
- }))
- ort.env.wasm.wasmBinary=await new Blob(binary).arrayBuffer()
- tokenizer=new Tokenizer(await config('tokenizer'),await config('tokenizer_config'))
+ if(!ort.env.wasm.wasmBinary){
+  const binary=await Promise.all([0,1].map(async i=>{
+   const r=await fetch('./wan-runtime-'+i+'.bin')
+   if(!r.ok)throw Error('Cannot load the browser GPU runtime.')
+   return r.arrayBuffer()
+  }))
+  ort.env.wasm.wasmBinary=await new Blob(binary).arrayBuffer()
+ }
+ tokenizer??=new Tokenizer(await config('tokenizer'),await config('tokenizer_config'))
  encoder=await load('text_encoder_q4',[0,1,2].map(i=>'text_encoder_q4-0000'+i+'.data'))
 }
 async function promptTensor(prompt:string){
@@ -115,10 +120,24 @@ function unpack(patches,w,h){
    out[(t*16+c)*plane+(2*y+dy)*2*w+2*x+dx]=patches[i++]
  return out
 }
-async function generate({prompt,width,height,seconds}){
+const promptCache=new Map<string,any>()
+async function encodePrompt(prompt:string){
+ if(promptCache.has(prompt))return promptCache.get(prompt)
  if(!encoder)await init()
  progress('Encoding prompt')
- const text=await promptTensor(prompt)
+ const tensor=await promptTensor(prompt)
+ try{await encoder.release?.()}catch{}
+ encoder=null
+ if(promptCache.size>=4){
+  const oldest=promptCache.keys().next().value
+  promptCache.get(oldest)?.dispose?.()
+  promptCache.delete(oldest)
+ }
+ promptCache.set(prompt,tensor)
+ return tensor
+}
+async function generate({prompt,width,height,seconds}){
+ const text=await encodePrompt(prompt)
  net??=await load('transformer_q8_v5',['transformer_q8-00000.data'])
  decoder??=await load('taehv_decoder')
  const canvas=new OffscreenCanvas(width,height),ctx=canvas.getContext('2d')!
@@ -132,6 +151,7 @@ async function generate({prompt,width,height,seconds}){
  const steps=[1,15/16,5/6,5/8,0]
  let prev,frame=0
  const total=seconds*16+1,chunks=Math.ceil((total+3)/12)
+ try{
  for(let chunk=0;chunk<chunks;chunk++){
   const pos=rope(w,h,3*chunk)
   const x=new Float16Array(S*64)
@@ -182,6 +202,9 @@ async function generate({prompt,width,height,seconds}){
   }
   frames.dispose()
   prev=current
+ }
+ }finally{
+  for(const tensor of Object.values(past) as any[])try{tensor.dispose?.()}catch{}
  }
  if(frame!==total)throw Error('Incomplete WebGPU clip.')
  await output.finalize()

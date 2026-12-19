@@ -421,12 +421,12 @@ async function celebrityDetail(name){
  if(!portrait&&!s.original)try{portrait=await castApi.wikiPortrait(s.wiki||name)||''}catch{}
  modal('Celebrity · '+name,
   (portrait?'<img src="'+safe(portrait)+'" alt="" class="detailPhoto">':'')+
-  '<p>'+s.video+'</p><div class="list">'+
+  '<p>'+safe(s.video)+'</p><div class="list">'+
   '<button id="hearStar">Hear the impression</button>'+
   (realVoiceUrl(name)?'<button id="realVoice">Hear their REAL voice</button>':'')+
   '<button id="singSong" class="primary">Sing my song in this voice</button>'+
   '<button id="exactVoice">Explore community voice models</button>'+
-  (s.model3d?.sketchfab?'<a href="https://sketchfab.com/search?q='+encodeURIComponent(s.model3d.sketchfab)+'&downloadable=true" target="_blank" rel="noopener"><b>Find a free 3D model</b><small>Sketchfab · '+(s.model3d.sketchfab)+'</small></a>':'')+
+  (s.model3d?.sketchfab?'<a href="https://sketchfab.com/search?q='+encodeURIComponent(s.model3d.sketchfab)+'&downloadable=true" target="_blank" rel="noopener"><b>Find a free 3D model</b><small>Sketchfab · '+safe(s.model3d.sketchfab)+'</small></a>':'')+
   '<button id="makeVid">Create a Wan clip</button>'+
   '</div>');
  $('#hearStar').onclick=()=>{auditionOverride=name;if(sampleWorker||sampleNode)stopSample();$('#audition').click()};
@@ -1136,10 +1136,17 @@ function refreshLibrary(){
  }).join('');
  options.querySelectorAll('[data-shade]').forEach(tile=>tile.style.setProperty('--h',tile.dataset.shade));
  if(!list.length&&!loading)options.innerHTML='<p>No matches. Try another song or artist.</p>';
- options.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
-  if(artists){artist=list[i].title;changeView('songs',true);options.querySelector('button')?.focus({preventScroll:true})}
-  else chooseLibrary(list[i]);
- });
+ options._items=list;
+ options._artists=artists;
+ options.onclick=e=>{
+  const btn=e.target.closest('button.entry');
+  if(!btn||!options.contains(btn))return;
+  const idx=[...options.querySelectorAll('button.entry')].indexOf(btn);
+  const item=options._items?.[idx];
+  if(!item)return;
+  if(options._artists){artist=item.title;changeView('songs',true);options.querySelector('button')?.focus({preventScroll:true})}
+  else chooseLibrary(item);
+ };
  if(found.length>limit){
   const more=document.createElement('button');more.textContent=artists?'More artists':'More songs';
   more.onclick=()=>{const next=limit;limit+=40;refreshLibrary();options.children[next]?.focus({preventScroll:true})};options.append(more);

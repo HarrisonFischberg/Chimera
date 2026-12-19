@@ -49,5 +49,55 @@ class StudioBridgeTest(unittest.TestCase):
                                      ("frames", b"\xff\xd8\xff\xd9"), ("files", b"audio")])
 
 
+    def test_ipv6_and_mapped_ip_checks(self):
+        self.assertFalse(bridge._is_public_ip("::1"))
+        self.assertFalse(bridge._is_public_ip("fe80::1"))
+        self.assertFalse(bridge._is_public_ip("::ffff:127.0.0.1"))
+        self.assertFalse(bridge._is_public_ip("10.0.0.1"))
+        self.assertTrue(bridge._is_public_ip("93.184.216.34"))
+
+    def test_clean_field_strips_control_breaks(self):
+        self.assertEqual(bridge._clean_field("Bad\r\n--boundary\x00Title"), "Bad --boundary Title")
+
+    def test_recording_rejects_ipv6_literal(self):
+        with self.assertRaises(ValueError):
+            bridge.download_recording("https://[::1]/song.mp3")
+
+    def test_director_model_cached(self):
+        calls = []
+        fake_mod = type("mlx_lm", (), {
+            "load": staticmethod(lambda *a, **kw: (calls.append(a), ("m", "t"))[1])
+        })
+        bridge._DIRECTOR_CACHE = None
+        with patch.dict("sys.modules", {"mlx_lm": fake_mod}):
+            first = bridge._get_director_model()
+            second = bridge._get_director_model()
+        self.assertEqual(first, second)
+        self.assertEqual(len(calls), 1)
+        bridge._DIRECTOR_CACHE = None
+
+    @patch.object(bridge, "extract", lambda url, d, frames=False: (
+        ([], []) if frames else ((d / "soundtrack.mp3").write_bytes(b"audio"), "Line1\r\n--x\r\nLine2")[1]
+    ))
+    def test_storyboard_sanitizes_title(self):
+        with bridge.ThreadingHTTPServer(("127.0.0.1", 0), bridge.Handler) as server:
+            server.origin = bridge.SITE
+            worker = threading.Thread(target=server.handle_request, daemon=True)
+            worker.start()
+            client = HTTPConnection(*server.server_address, timeout=5)
+            client.request("POST", "/youtube", b'{"url":"fixture"}', {
+                "Host": f"127.0.0.1:{bridge.PORT}", "Origin": bridge.SITE,
+                "X-Chimera": "1", "Content-Type": "application/json"})
+            response = client.getresponse()
+            raw = response.read()
+            client.close()
+            worker.join(timeout=5)
+            header = ("Content-Type: " + response.getheader("Content-Type") + "\r\n\r\n").encode()
+            form = BytesParser(policy=default).parsebytes(header + raw)
+            title = [p.get_payload(decode=True) for p in form.iter_parts()
+                     if p.get_param("name", header="content-disposition") == "title"]
+            self.assertEqual(title, [b"Line1 --x Line2"])
+
+
 if __name__ == "__main__":
     unittest.main()
