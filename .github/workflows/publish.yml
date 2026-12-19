@@ -1,12 +1,13 @@
 name: Verify and publish Chimera
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: production-chimera
+  group: ${{ github.event_name == 'pull_request' && format('verify-pr-{0}', github.event.number) || 'production-chimera' }}
   cancel-in-progress: false
 jobs:
   check:
@@ -41,7 +42,7 @@ jobs:
           node cast-test.mjs
 
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 8
