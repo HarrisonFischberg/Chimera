@@ -28,6 +28,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
+          node direction-test.mjs
           git diff --exit-code --stat -- ../../chimera
       - name: Exercise voices, poses, synthesis and video export
         working-directory: scripts/film
@@ -38,6 +39,7 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 6 --retry-connrefused -fsS http://127.0.0.1:8743/chimera/ >/dev/null
+          node scene-test.mjs
           node voices-test.mjs
           node cast-test.mjs
           node duet-test.mjs

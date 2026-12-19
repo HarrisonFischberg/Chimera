@@ -40,7 +40,11 @@ export async function guidedTest(browser){
  export async function transcribe(){return [[0,1,'sun',.5],[1,2,'shine',.95]]}`}))
  for(const [seconds,link] of [[30,''],[120,'https://youtu.be/testtest123'],[30,'file'],[0,'https://example.org/demo.mp3']]){
   await page.goto(base+'/chimera/?song=mahna')
-  await page.waitForSelector('#useLink:visible')
+  await page.waitForSelector('#movieSetup:visible')
+  assert(await page.isHidden('#useLink'))
+  assert(await page.isHidden('#useFile'))
+  // Import controls are hidden in the public UI. Exercise the dormant workflow.
+  if(link)await page.locator('.movieFields').evaluate(el=>el.hidden=false)
   assert(!await page.isVisible('#advancedLink'))
   assert(!await page.isVisible('#casting'))
   assert.doesNotMatch(await page.innerText('body'),/celebrity|wildlife|on screen|runpod/i)

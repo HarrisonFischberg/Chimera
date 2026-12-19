@@ -1,4 +1,4 @@
-import {mountEnsemble} from './ensemble-editor.js?v=1';
+import {mountEnsemble} from './ensemble-editor.js?v=2';
 import {cast} from './performers.js?v=21';
 import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=4';
 import * as castApi from './cast-api.js?v=9';
@@ -71,7 +71,7 @@ async function job(type,params,title,status,standalone=false,mix=null){
  const levels=type==='film'?(mix?.levels||volumes()):null;
  const step=busy&&!standalone?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  if(!status)$('progress').value=step[0];
- const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=22'):'render.js?v=27',{type:'module'});
+ const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=23'):'render.js?v=28',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
   pending={cancel:()=>finish(resolve,null)};
@@ -216,7 +216,7 @@ function summarize(t){
  return t.a.id===t.b.id?t.a.title:t.a.title+' × '+t.b.title;
 }
 function describe(t){
- refreshGroup();
+ refreshDuet();
  const single=t.a.id===t.b.id;
  $('#convertVoice').hidden=!t.whole||!t.singerName;
  $('#convertVoice').textContent=t.originalLead?'Restore impression':'Convert voice';
@@ -877,18 +877,16 @@ function partLabel(group,i){
  const [a,b]=group.singers;
  return ({a,b,both:a+' + '+b,harmony:a+' + '+b+' · harmony'})[group.parts[i]];
 }
-function refreshGroup(){
+function refreshDuet(){
  const group=track?.ensemble;
- document.body.classList.toggle('inBand',!!group);
+ document.body.classList.toggle('inDuet',!!group);
  $('#directDuet').disabled=busy||!chosen;
- $('#leaveGroup').hidden=!group;
- const players=group?.roles.filter(r=>group.players[r].program!==-2)
-  .map(r=>group.players[r].name+' on '+r).join(', ');
- $('#groupCopy').textContent=group?[group.singers.join(' + '),players].filter(Boolean).join(' · '):
-  chosen?'Assign lyrics, harmonies and instruments':'Choose a library song to cast your band';
+ $('#leaveDuet').hidden=!group;
+ $('#duetCopy').textContent=group?group.singers.join(' + '):
+  chosen?'Solo · Split lines or add harmonies.':'Select a song to arrange a duet.';
  $('#directDuet span').textContent=group?'Edit duet':'Duet Director';
 }
-$('#leaveGroup').onclick=()=>{
+$('#leaveDuet').onclick=()=>{
  if(busy)return;
  pause();track=null;buffers=[];pos=0;
  $('#restore').click();
@@ -904,21 +902,19 @@ $('#directDuet').onclick=async()=>{
   if(!lead)return;
   const band=a.id===b.id?lead:await prepare(b.id);
   if(!band)return;
-  const plan=await job('ensemblePlan',{a:lead,b:band,speed,whole:true},'Reading lyrics and instruments',null,true);
+  const plan=await job('ensemblePlan',{a:lead,b:band,speed,whole:true},'Reading lyrics',null,true);
   if(!plan)return;
   if(!plan.lines.length)throw Error('This score has no timed vocal lines. Try another song.');
   plan.title=summarize(selection);
   const initial=drafts.get(id)||track?.ensemble||{
    singers:['Deer','Fox'],
-   parts:plan.lines.map((_,i)=>i%2?'b':'a'),
-   players:Object.fromEntries(['guitar','bass','keys','drums'].map((role,i)=>[role,{name:['Tiger','Bear','Rabbit','Wolf'][i],program:null}]))
+   parts:plan.lines.map((_,i)=>i%2?'b':'a')
   };
   modal('Duet Director','<div id="duetEditor"></div>');
   const read=mountEnsemble($('#duetEditor'),{
    plan,initial:structuredClone(initial),
    onPreview(name){stopSample();auditionOverride=name;$('#audition').click()},
-   onGenerate(config){
-    const group={...config,roles:plan.roles};
+   onGenerate(group){
     drafts.set(id,group);
     pending=null;stopSample();
     generateVideo(true,group);
@@ -928,7 +924,7 @@ $('#directDuet').onclick=async()=>{
   panel.scrollTop=0;
  }catch(err){
   modal('Couldn’t open Duet Director','<p>'+safe(err.message)+'</p>');
- }finally{busy=false;refreshGroup()}
+ }finally{busy=false;refreshDuet()}
 };
 
 async function generateVideo(audioOnly=false,ensemble=track?.ensemble){
@@ -973,7 +969,7 @@ async function generateVideo(audioOnly=false,ensemble=track?.ensemble){
   }
   modal(audioOnly?'Couldn’t generate song':'Couldn’t generate video','<p>'+safe(err.message)+'</p><button id="retry" class="primary">Try again</button>');
   $('#retry').onclick=()=>generateVideo(audioOnly,ensemble);
- }finally{busy=false;refreshGroup();$('#songOnly').disabled=$('#create').disabled=false}
+ }finally{busy=false;refreshDuet();$('#songOnly').disabled=$('#create').disabled=false}
 }
 $('#create').onclick=()=>generateVideo();
 $('#songOnly').onclick=()=>generateVideo(true);
@@ -1436,7 +1432,7 @@ if(guided){
      if(controller.signal.aborted)return;
      ({mix,frames,hz,scene,title,artist,lines}=audio);
     }else if(!matchedSong&&track?.ensemble){
-     ({hz,lines,bpm,ensemble}=track);
+     ({hz,lines,bpm,scene,ensemble}=track);
      ({title,artist}=track.a);
      frames=Math.min(buffers[0].length,seconds?seconds*hz:Infinity);
      mix={levels:volumes(),stems:buffers};
@@ -1444,14 +1440,14 @@ if(guided){
      const song=matchedSong||selection.a;
      const score=await prepare(song.refs?stage(song,'A'):song.id);
      if(!score)return;
-     const audio=await job('render',{a:score,b:score,whole:true,speed:100,clipSeconds:seconds},'Synthesizing your song');
+     const audio=await job('render',{a:score,b:score,whole:true,speed:100,clipSeconds:seconds,story:true},'Synthesizing your song');
      if(!audio)return;
      ({hz,scene,lines,bpm}=audio);
      ({title,artist}=song);
      frames=audio.audio[0][0].length;
      mix={levels:[90,86],stems:audio.audio.map(channels=>({getChannelData:i=>channels[i]}))};
     }
-    const video=await job('film',{frames,hz,scene,lines,bpm,title,artist,ensemble},'Animating Chimera',null,false,mix);
+    const video=await job('film',{frames,hz,scene,lines,bpm,title,artist,ensemble,story:true},'Animating Chimera',null,false,mix);
     if(!video)return;
     publish(video,title,artist,frames/hz);
     dismiss();

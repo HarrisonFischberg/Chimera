@@ -3,6 +3,12 @@
 Select a song, choose 30 seconds, 2 minutes or Full song, then press **Generate video**. A shorter recording ends at its original length. Keep the tab open until Videos appears.
 
 - **Chimera library** synthesizes both vocals and accompaniment. No separation or transcription models are needed.
+The default music video follows a walking character through scenes selected from the song title, timed lyrics and tempo. Duet Director lets you assign lines to two singers before rendering. The video follows those assignments.
+
+## Hidden recording workflows
+
+The public UI hides **Paste URL** and **Audio file**. The implementation and tests remain in place. The following notes cover those workflows for developers.
+
 - **Paste URL** accepts public YouTube video links and direct HTTPS audio links. YouTube oEmbed supplies the title and channel. Chimera matches them to the library on the device and shows the arrangement before rendering. Check the match, especially for covers. Unavailable videos, private videos and titles outside the catalog may have no match.
 - **Import YouTube audio** extracts the recording itself in V3.1 with no helper or backend. A sandboxed null-origin iframe asks the InnerTube player API — its `Origin: null` passes YouTube's cross-origin gate and matches YouTube's own `access-control-allow-origin` response — using the ANDROID client, which serves plain stream URLs; IOS and MWEB are retries. Audio bytes then download through the first transport that works: a direct read of the googlevideo URL, public CORS relays or community Invidious/Piped instances that mirror the stream on their own cross-origin domain. The best audio-only stream your browser can decode is preferred (WebM/Opus where supported, otherwise MP4/AAC), decoded locally and encoded to a 192 kbps stereo MP3 with LAME in this tab. Vocal isolation uses the same on-device Demucs as recorded imports. If every reader is blocked for a particular video, Studio falls back to the optional local helper described below.
 - **Audio file** lets you use a recording you have permission to process, with its original backing. Direct links need a supported file extension and a host permitting cross-origin reads without authentication. File decoding depends on the browser. Use MP3 or WAV if in doubt. The limit is 96 MB, with up to six minutes for a full recording.
@@ -13,13 +19,13 @@ The public page runs without a localhost service, API key or hosted inference. T
 
 1. Decode at 48 kHz, then isolate vocals in overlapping 44.1 kHz windows with [HTDemucs](https://huggingface.co/timcsy/demucs-web-onnx). The worker verifies the model digest, tries WebGPU then falls back to WebAssembly. WebKit uses WebAssembly directly to avoid a native GPU worker teardown crash. Subtract the estimated stereo vocals from the recording to retain the accompaniment.
 2. Estimate pitch, loudness, harmony and animation cues locally. Transcribe English words with [Whisper tiny.en](https://huggingface.co/Xenova/whisper-tiny.en). Rebuild the bundled worker with `cd tools/whisper-v3 && npm ci && node build.mjs`.
-3. Use **Review lyrics before rendering** to fix misheard words. Repeating the same recording and duration reuses the latest analysis in this tab. Edits invalidate the vocal score. The native singing engine performs the revised notes and the video worker encodes the stereo mix with the wireframe performance.
+3. Use **Review lyrics before rendering** to fix misheard words. Repeating the same recording and duration reuses the latest analysis in this tab. Edits invalidate the vocal score. The native singing engine performs the revised notes and the video worker encodes the stereo mix with the animated performance.
 
 Lyrics and harmonies are estimates. Repeated lines, overlapping singers and busy arrangements can cause omissions or vocal bleed. Clearer lead vocals give better results.
 
 ## Archived workshop
 
-The material below describes the local development workshop only. The public studio uses the classic renderer even on older workshop links.
+The material below describes the local development workshop only. The public studio uses the lyric-driven renderer even on older workshop links.
 
 ## Advanced studio
 

@@ -4,17 +4,17 @@
 
 [Open the studio](https://harrisonfischberg.com/chimera/) · [Publishing runs](https://github.com/HarrisonFischberg/Chimera/actions/workflows/publish.yml) · [Live revision](https://harrisonfischberg.com/chimera/build.json)
 
-Chimera V3.1 synthesizes the music library, extracts YouTube audio directly in the visitor's browser, matches YouTube titles to arrangements and turns local recordings or direct audio URLs into wireframe music videos. Audio processing and video encoding run on the visitor’s device. See [music-video.js](chimera/music-video.js) for the public workflow. Older workshop features are restricted to local development.
+Choose a library song and generate a 30-second clip, two minutes or the full music video. Chimera synthesizes the vocals, plays the arrangement and renders the film locally in the browser. The public studio currently shows library songs only. URL and recording imports remain available in the code for development and regression tests.
 
-[Generate a song, download MP3 or WAV, and prepare separate stems](skills/youtube-stem-video/README.md)
+## Music video direction
 
-## Duet Director and Virtual Supergroup
+The [shot planner](scripts/film/direction.ts) reads the song title, timed lyrics and tempo. It chooses camera angles, locations, lighting and effects from English word cues and musical phrases. Instrumental passages use beat-based cuts. Repeated lines can bring back a location or framing. The [film renderer](scripts/film/story.ts) draws each frame in the browser using original animated characters, a neon street, mountain roads, a coastline and orbital landscapes. The story is a stylized interpretation. It doesn't attempt to depict every lyric literally.
 
-Choose a library song and open **Duet Director**. Preview two singers, assign lines individually or in batches, and select players for the parts present in the score. **Both** doubles the melody. **Harmony** adds a lower third based on the estimated scale. Players change note length and dynamics. You can also switch instrument sounds or mute individual sections.
+## Duet Director
 
-**Generate duet** renders the full song for playback and audio download. **Generate video** uses that mix and the selected video length to export a 720p portrait performance with timed lyrics. **Back to solo** restores the regular renderer. Drafts stay in the current tab until reload. Raw recordings and pasted URLs use the standard studio.
+Preview two singers, assign individual lines or alternate parts in batches. **Both** doubles the melody. **Harmony** adds a lower third based on the estimated scale. **Generate duet** prepares the full mix for playback and download. **Generate video** uses the current mix and the selected clip length. **Back to solo** restores the single singer. Drafts stay in the current tab until reload.
 
-Run `node tools/test-ensemble.mjs` to check arrangement and synthesis. With the repository served on port 8743, run `node duet-test.mjs` from `scripts/film` to test the editor and video export in Chromium.
+Run `node tools/test-ensemble.mjs` to check vocal assignments and synthesis. See the [film tests](scripts/film/README.md) for direction, playback and export checks.
 
 ## Code review guide
 

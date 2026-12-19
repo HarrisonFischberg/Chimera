@@ -2,11 +2,13 @@
 
 Run `npm ci && npm run build` here after editing the scene or encoder. Commit the resulting film.js and aac.js in the public chimera directory. Serve the repository root over HTTPS or localhost. No server keys are used.
 
-The arrangement worker samples the vocal engine at 2,000-sample intervals (24 fps). The scene uses the production instrument rigs and the MIT Chimera anatomy renderer, vendored from https://github.com/jamesondh/chimera-vocal-synth with the WASM URL changed to the site's voice.wasm. The encoder requests stereo PCM one second at a time. It uses H.264/AAC MP4 or VP9/Opus WebM, depending on browser support. Finished videos are local to the tab. A successful replacement releases the previous download.
+The arrangement worker samples the vocal engine at 2,000-sample intervals (24 fps). The public studio uses `story.ts` and compact mouth samples for the two animated walkers. The legacy scene uses the production instrument rigs and the MIT Chimera anatomy renderer, vendored from https://github.com/jamesondh/chimera-vocal-synth with the WASM URL changed to the site's voice.wasm. The encoder requests stereo PCM one second at a time. It uses H.264/AAC MP4 or VP9/Opus WebM, depending on browser support. Finished videos are local to the tab. A successful replacement releases the previous download.
 
 ## Check
 
 Run `python3 -m http.server 8743 --bind 127.0.0.1` at the repository root. Here, run `npx playwright install chromium webkit` then `npm test`. Set FULL=1 to also render Chop Suey! and check the download and duration. Set SAVE_AS to keep the file, or BASE_URL to check another deployment.
+
+Run `node direction-test.mjs` after installing dependencies to check timing and lyric cues across all eight bundled scores. With the local server running, use `node story-test.mjs` for a 30-second studio export with decoded frame checks, and `node duet-test.mjs` for the duet editor and export. Set SAVE_AS to keep the story video and SONG to choose a bundled song ID.
 
 ## 3D performers
 

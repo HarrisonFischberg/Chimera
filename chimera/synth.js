@@ -106,7 +106,7 @@ function phrase(body,score,frames){
    if(frames){
     // One snapshot per 24 fps frame at the engine's native 48 kHz.
     const ptr=x.engine_telemetry(h),a=new Float64Array(x.memory.buffer,ptr,16);
-    if(score.profile){
+    if(score.profile||score.mouthOnly){
      // Articulator values are in cm. Keep just the mouth and performance gate.
      const v=new Float64Array(x.memory.buffer,ptr,26);
      const strength=Math.min(1,Math.sqrt(Math.max(0,v[6])*48));
@@ -118,7 +118,7 @@ function phrase(body,score,frames){
     frames.push(Float32Array.from(new Float64Array(x.memory.buffer,ptr,size)));
    }
   }
-  if(frames&&score.profile)articulate(frames,gestures);
+  if(frames&&(score.profile||score.mouthOnly))articulate(frames,gestures);
   return data;
  }finally{x.engine_free(h)}
 }
@@ -219,7 +219,7 @@ export async function vocals(id,takes,len,hz,update,scene){
  async function lane(){
   let worker;
   if(poolSize>1&&typeof Worker!=='undefined'){
-   try{worker=new Worker('singer.js?v=24',{type:'module'})}catch{}
+   try{worker=new Worker('singer.js?v=25',{type:'module'})}catch{}
   }
   try{
    while(next<takes.length){

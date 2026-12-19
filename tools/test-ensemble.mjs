@@ -2,23 +2,11 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {arrange} from '../chimera/arrange.js';
-import {activeRoles,castBand,castLines} from '../chimera/ensemble.js';
+import {castLines} from '../chimera/ensemble.js';
 
 const asset=name=>readFile(new URL('../chimera/'+name,import.meta.url));
 const source=JSON.parse(gunzipSync(await asset('mahna.gzdata')));
 const singers=['Deer','Fox'];
-const players={guitar:{name:'Bear',program:30},keys:{name:'Tiger',program:null},drums:{name:'Lion',program:-2}};
-const programs=[25,4,-1,33,48];
-const events=programs.map((_,i)=>[1,.5,60,80,i]);
-assert.deepEqual(activeRoles(programs,events),['guitar','bass','keys','drums']);
-const backing=castBand(programs,events,players);
-assert.deepEqual(backing.programs,[30,4,-1,33,48]);
-assert.equal(programs[0],25);
-assert.deepEqual(backing.events.map(e=>e[4]),[0,1,3,4]);
-assert.ok(backing.events[0][3]<80&&backing.events[1][3]>80);
-assert.equal(events[0][3],80);
-assert.throws(()=>castBand(programs,events,{keys:{name:'Deer',program:30}}));
-
 const {lyricTakes,lines}=arrange({...source,voices:source.voices.slice().reverse()},source,true,1);
 assert.equal(lyricTakes.length,lines.length);
 for(const [i,[t,,,score]] of lyricTakes.entries())assert.ok(Math.abs(t+score.t0-lines[i][0])<1e-6);
@@ -46,7 +34,7 @@ const a={...source,id:'fixture',start:22,end:36};
 const params={a,b:a,speed:100,whole:true};
 const plan=await run('ensemblePlan',params);
 assert.ok(plan.lines.length>=2);
-const ensemble={singers,parts:plan.lines.map((_,i)=>parts[i%4]),players};
+const ensemble={singers,parts:plan.lines.map((_,i)=>parts[i%4])};
 const mix=await run('render',{...params,ensemble});
 assert.deepEqual(mix.lines,plan.lines);
 assert.ok(mix.scene.mouth.some(Boolean));
@@ -54,8 +42,9 @@ for(const stem of mix.audio)for(const channel of stem){
  assert.ok(channel.every(Number.isFinite));
  assert.ok(channel.some(x=>Math.abs(x)>.001));
 }
-ensemble.players=Object.fromEntries(plan.roles.map(role=>[role,{name:'Fox',program:-2}]));
-a.programs=a.programs.map(p=>p===71||p===11?0:p);
-const muted=await run('render',{...params,ensemble});
-assert.ok(muted.audio[1].every(channel=>!channel.some(Boolean)));
-console.log('Duet and band render checks passed');
+const solo=await run('render',{...params,story:true});
+assert.ok(solo.scene.mouth.some(Boolean));
+assert.equal(solo.scene.voices.length,0);
+assert.deepEqual(mix.audio[1],solo.audio[1]);
+assert.notDeepEqual(mix.audio[0],solo.audio[0]);
+console.log('Duet rendering preserves the original backing');

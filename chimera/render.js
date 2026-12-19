@@ -1,9 +1,9 @@
 // One dedicated worker per lookup or render. Terminating it cancels work and
 // releases the WebAssembly heaps. Rendering has no access to provider keys.
 import {arrange} from './arrange.js?v=10';
-import {band,master,unzip,vocals} from './synth.js?v=25';
+import {band,master,unzip,vocals} from './synth.js?v=26';
 import {cast} from './performers.js?v=21';
-import {activeRoles,castBand,castLines} from './ensemble.js';
+import {castLines} from './ensemble.js?v=2';
 const update=(message,progress)=>postMessage({message,progress});
 async function score(ref){
  if(['queen','bird','chop-suey','stairway','time','aerials','always','mahna'].includes(ref.id))return JSON.parse(await unzip(ref.id+'.gzdata'));
@@ -32,16 +32,10 @@ self.onmessage=async e=>{
    if(clipped||rushed)throw Object.assign(Error('This tempo or backing cuts off or rushes the vocals. Try a slower tempo or a different backing.'),{code:'tempo'});
   }
   if(type==='ensemblePlan'){
-   postMessage({result:{lines:meta.lines,duration:meta.duration,roles:activeRoles(B.programs,events)}});
+   postMessage({result:{lines:meta.lines,duration:meta.duration}});
    return;
   }
-  let backingScore=B;
-  if(params.ensemble){
-   takes=castLines(lyricTakes,params.ensemble,B.key);
-   const arrangement=castBand(B.programs,events,params.ensemble.players);
-   backingScore={...B,programs:arrangement.programs};
-   events=arrangement.events;
-  }
+  if(params.ensemble)takes=castLines(lyricTakes,params.ensemble,B.key);
   if(params.clipSeconds){
    meta.duration=Math.min(meta.duration,params.clipSeconds);
    for(let i=takes.length-1;i>=0;i--)if(takes[i][0]>=meta.duration)takes.splice(i,1);
@@ -56,16 +50,18 @@ self.onmessage=async e=>{
    take[1]=profile[1];
    take[3]={...take[3],profile,vibrato:profile[2]};
   }
-  const scene=!whole?null:(profile||params.ensemble)?{voices:[],mouth:new Uint8Array(2*Math.ceil(meta.duration*24))}:{events,programs:B.programs,voices:[]};
+  // Story shots need jaw position without altering the default singer's timbre.
+  if(params.story&&!profile&&!params.ensemble)for(const take of takes)take[3].mouthOnly=true;
+  const scene=!whole?null:(profile||params.ensemble||params.story)?{voices:[],mouth:new Uint8Array(2*Math.ceil(meta.duration*24))}:{events,programs:B.programs,voices:[]};
   // The band runs on this worker while the phrase pool sings on its own threads.
   const [backing,vocal]=await Promise.all([
-   events.length?band(backingScore,events,len,hz,()=>{}):[new Float32Array(len),new Float32Array(len)],
+   band(B,events,len,hz,()=>{}),
    vocals(A.id,takes,len,hz,update,scene)
   ]);
   update('Balancing the vocal',.87);
   master(vocal,hz,.086,1.12);
   update('Mixing the band',.93);
-  if(events.length)master(backing,hz,.1,whole?4:1.62);
+  master(backing,hz,.1,whole?4:1.62);
   const audio=[vocal,backing];
   postMessage({result:{...meta,hz,audio,scene}},[...audio.flat().map(x=>x.buffer),...(scene?.mouth?[scene.mouth.buffer]:scene?.voices.flatMap(v=>v.frames.map(f=>f.buffer))||[])]);
  }catch(err){postMessage({code:err.code,error:err.message||'Unable to process the score.'})}

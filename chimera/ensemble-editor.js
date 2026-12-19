@@ -1,11 +1,5 @@
 import {cast} from './performers.js?v=21';
 
-const instruments={
- guitar:{24:'Nylon',25:'Steel',27:'Clean electric',30:'Distorted'},
- bass:{32:'Acoustic',33:'Fingered',34:'Picked',36:'Slap'},
- keys:{0:'Grand piano',4:'Electric piano',6:'Harpsichord',16:'Organ'},
- drums:{}
-};
 const names=Object.keys(cast);
 const choices=names.map(name=>[name,name]);
 const modes=[['a','A'],['b','B'],['both','Both'],['harmony','Harmony']];
@@ -63,30 +57,6 @@ export function mountEnsemble(container,{plan,initial,onGenerate,onPreview}){
   return {select,update};
  });
 
- add(lineup,'h3','','Virtual Supergroup');
- add(lineup,'p','','Each player changes the attack and dynamics of their part.');
- const players={};
- for(const [role,sounds] of Object.entries(instruments)){
-  const row=add(lineup,'div','ens-player');
-  const title=role[0].toUpperCase()+role.slice(1);
-  add(row,'span','',title);
-  if(!plan.roles.includes(role)){
-   add(row,'small','','No part in this backing');
-   continue;
-  }
-  const face=add(row,'i');
-  const {name,program}=initial.players[role];
-  const member=menu(row,title+' player',choices,name);
-  const tone=menu(row,title+' sound',[['','Original'],...Object.entries(sounds),[-2,'Mute']],program??'');
-  function update(){
-   face.className='portrait face'+member.selectedIndex;
-   member.disabled=tone.value==='-2';
-  }
-  member.onchange=tone.onchange=update;
-  update();
-  players[role]=()=>({name:member.value,program:tone.value===''?null:Number(tone.value)});
- }
-
  const score=add(root,'div','ens-score');
  const head=add(score,'div','ens-head');
  add(head,'h3','','Vocal parts · '+plan.lines.length+' lines');
@@ -128,9 +98,7 @@ export function mountEnsemble(container,{plan,initial,onGenerate,onPreview}){
   add(list,'p','','Choose a song with timed vocals to direct a duet.');
  }
  function read(){
-  const band={...initial.players};
-  for(const [role,get] of Object.entries(players))band[role]=get();
-  return {singers:singers.map(s=>s.select.value),parts:parts.map(p=>p.value),players:band};
+  return {singers:singers.map(s=>s.select.value),parts:parts.map(p=>p.value)};
  }
  generate.onclick=()=>onGenerate(read());
  return read;
