@@ -1,4 +1,3 @@
-import {mountEnsemble} from './ensemble-editor.js?v=2';
 import {cast} from './performers.js?v=21';
 import {celebrityCast,voiceProfile,singingPrompt,voiceSources,realVoiceUrl} from './casting.js?v=4';
 import * as castApi from './cast-api.js?v=9';
@@ -71,7 +70,7 @@ async function job(type,params,title,status,standalone=false,mix=null){
  const levels=type==='film'?(mix?.levels||volumes()):null;
  const step=busy&&!standalone?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  if(!status)$('progress').value=step[0];
- const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=24'):'render.js?v=28',{type:'module'});
+ const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=25'):'render.js?v=29',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
   pending={cancel:()=>finish(resolve,null)};
@@ -158,7 +157,7 @@ function update(){
  $('#seek').setAttribute('aria-valuetext',timeText(x)+' of '+timeText(track.duration));
  $('#timeline').style.setProperty('--x',100*x/track.duration+'%');
  const line=track.lines.findLast(q=>q[0]<=x&&q[1]>=x);
- let display=line?(track.ensemble?partLabel(track.ensemble,track.lines.indexOf(line))+' · ':'')+line[2]:'Lyrics';
+ let display=line?line[2]:'Lyrics';
  if($('#singing').textContent!==display)$('#singing').textContent=display;
  if(panel.open&&$('.lines'))highlight(x);
  if(playing&&!loop&&x>=track.duration-.001){pause();pos=0;update();return}
@@ -207,7 +206,7 @@ function highlight(x){
 }
 $('#lyrics').onclick=()=>{
  if(!track)return;
- modal('Jump to a lyric','<div class="lines">'+track.lines.map(([t,,w],i)=>'<button data-n="'+i+'"><time>'+timeText(t)+'</time><span>'+(track.ensemble?safe(partLabel(track.ensemble,i))+' · ':'')+safe(w)+'</span></button>').join('')+'</div>');
+ modal('Jump to a lyric','<div class="lines">'+track.lines.map(([t,,w],i)=>'<button data-n="'+i+'"><time>'+timeText(t)+'</time><span>'+safe(w)+'</span></button>').join('')+'</div>');
  all('.lines button').forEach((b,i)=>b.onclick=()=>{dismiss();seek(Math.max(0,track.lines[i][0]-.23));play()});
  highlight(at());$('.lines .current')?.scrollIntoView({block:'center'});
 };
@@ -216,7 +215,6 @@ function summarize(t){
  return t.a.id===t.b.id?t.a.title:t.a.title+' × '+t.b.title;
 }
 function describe(t){
- refreshDuet();
  const single=t.a.id===t.b.id;
  $('#convertVoice').hidden=!t.whole||!t.singerName;
  $('#convertVoice').textContent=t.originalLead?'Restore impression':'Convert voice';
@@ -239,7 +237,7 @@ function describe(t){
  $('#shift').textContent=single?'':(t.shift>0?'+':'')+t.shift+' st';
  $('#total').textContent=timeText(t.duration);
  $('#seek').max=t.duration;
- $('#edition').textContent=(t.ensemble?t.ensemble.singers.join(' + '):t.singerName?'★ '+t.singerName+(t.originalLead?' · AI conversion':' · impression'):t.performer?t.performer+' · '+cast[t.performer][0]:'Chimera Vocal Synth')+'  ·  '+t.hz/1000+' kHz';
+ $('#edition').textContent=(t.singerName?'★ '+t.singerName+(t.originalLead?' · AI conversion':' · impression'):t.performer?t.performer+' · '+cast[t.performer][0]:'Chimera Vocal Synth')+'  ·  '+t.hz/1000+' kHz';
  $('#download').setAttribute('aria-label','Download audio');$('#lyrics').hidden=!t.lines.length;
 }
 async function openTrack(t){
@@ -870,72 +868,15 @@ $('#convertVoice').onclick=async()=>{
  }catch(e){if(note.isConnected)note.textContent=(controller.signal.aborted?'Conversion stopped.':e.message)+' Your impression is unchanged.'}
  finally{clearTimeout(timer)}
 };
-// A draft belongs to the exact score and tempo. Only a successful render
-// replaces the current mix, so cancelling an edit never changes playback.
-const drafts=new Map();
-function partLabel(group,i){
- const [a,b]=group.singers;
- return ({a,b,both:a+' + '+b,harmony:a+' + '+b+' · harmony'})[group.parts[i]];
-}
-function refreshDuet(){
- const group=track?.ensemble;
- document.body.classList.toggle('inDuet',!!group);
- $('#directDuet').disabled=busy||!chosen;
- $('#leaveDuet').hidden=!group;
- $('#duetCopy').textContent=group?group.singers.join(' + '):
-  chosen?'Solo · Split lines or add harmonies.':'Select a song to arrange a duet.';
- $('#directDuet span').textContent=group?'Edit duet':'Duet Director';
-}
-$('#leaveDuet').onclick=()=>{
- if(busy)return;
- pause();track=null;buffers=[];pos=0;
- $('#restore').click();
- describe(selection);
-};
-$('#directDuet').onclick=async()=>{
- if(!chosen||busy)return;
- pause();stopSample();
- busy=true;
- const {a,b,id,speed}=selection;
- try{
-  const lead=await prepare(a.id);
-  if(!lead)return;
-  const band=a.id===b.id?lead:await prepare(b.id);
-  if(!band)return;
-  const plan=await job('ensemblePlan',{a:lead,b:band,speed,whole:true},'Reading lyrics',null,true);
-  if(!plan)return;
-  if(!plan.lines.length)throw Error('This score has no timed vocal lines. Try another song.');
-  plan.title=summarize(selection);
-  const initial=drafts.get(id)||track?.ensemble||{
-   singers:['Deer','Fox'],
-   parts:plan.lines.map((_,i)=>i%2?'b':'a')
-  };
-  modal('Duet Director','<div id="duetEditor"></div>');
-  const read=mountEnsemble($('#duetEditor'),{
-   plan,initial:structuredClone(initial),
-   onPreview(name){stopSample();auditionOverride=name;$('#audition').click()},
-   onGenerate(group){
-    drafts.set(id,group);
-    pending=null;stopSample();
-    generateVideo(true,group);
-   }
-  });
-  pending={cancel(){drafts.set(id,read());stopSample()}};
-  panel.scrollTop=0;
- }catch(err){
-  modal('Couldn’t open Duet Director','<p>'+safe(err.message)+'</p>');
- }finally{busy=false;refreshDuet()}
-};
-
-async function generateVideo(audioOnly=false,ensemble=track?.ensemble){
+async function generateVideo(audioOnly=false){
  if(!selection||busy||!chosen)return;
  busy=true;pause();$('#songOnly').disabled=$('#create').disabled=true;
  try{
   stopSample();
-  const performer=!ensemble&&on($('#models'))?actor:null;
+  const performer=on($('#models'))?actor:null;
   // A celebrity picked from their detail sheet sings the render through their voice profile.
-  const singerName=ensemble?null:celebrityVoice||null;
-  if(!track||track.ensemble!==ensemble||track.performer!==performer||(track.singerName||null)!==singerName){
+  const singerName=celebrityVoice||null;
+  if(!track||track.performer!==performer||(track.singerName||null)!==singerName){
    const {a,b,speed}=selection;
    const lead=await prepare(a.id);
    if(!lead)return;
@@ -943,9 +884,9 @@ async function generateVideo(audioOnly=false,ensemble=track?.ensemble){
    if(!band)return;
    selection.a=summary(lead);selection.b=summary(band);
    const profile=singerName?voiceProfile(singerName,cast):null;
-   const result=await job('render',{a:lead,b:band,whole:true,speed,performer,ensemble,profile:profile||undefined},audioOnly?'Synthesizing song in this browser':'Generating your music video',null,audioOnly);
+   const result=await job('render',{a:lead,b:band,whole:true,speed,performer,profile:profile||undefined},audioOnly?'Synthesizing song in this browser':'Generating your music video',null,audioOnly);
    if(!result)return;
-   await openTrack({...result,...selection,whole:true,performer,singerName,ensemble});
+   await openTrack({...result,...selection,whole:true,performer,singerName});
   }
   if(audioOnly){
    dismiss();describe(track);
@@ -968,8 +909,8 @@ async function generateVideo(audioOnly=false,ensemble=track?.ensemble){
    return;
   }
   modal(audioOnly?'Couldn’t generate song':'Couldn’t generate video','<p>'+safe(err.message)+'</p><button id="retry" class="primary">Try again</button>');
-  $('#retry').onclick=()=>generateVideo(audioOnly,ensemble);
- }finally{busy=false;refreshDuet();$('#songOnly').disabled=$('#create').disabled=false}
+  $('#retry').onclick=()=>generateVideo(audioOnly);
+ }finally{busy=false;$('#songOnly').disabled=$('#create').disabled=false}
 }
 $('#create').onclick=()=>generateVideo();
 $('#songOnly').onclick=()=>generateVideo(true);
@@ -979,7 +920,7 @@ async function movie(){
   const frames=buffers[0].length;
   const {hz,scene,lines,bpm,performer}=track,title=summarize(track)+(performer?' · '+performer:'');
   const location=$('#location').value,quality=$('#quality').value;
-  const result=await job('film',{frames,hz,scene,lines,bpm,title,artist:track.a.artist,ensemble:track.ensemble,performer,location,quality,glb:performer?glb:null},'Generating your music video');
+  const result=await job('film',{frames,hz,scene,lines,bpm,title,artist:track.a.artist,performer,location,quality,glb:performer?glb:null},'Generating your music video');
   if(!result)return;
   publish(result,title,track.a.id===track.b.id?track.a.artist:track.a.artist+' × '+track.b.artist,frames/hz);
   dismiss();
@@ -1359,8 +1300,8 @@ $('#download').onclick=()=>{
  });
 };
 $('#recent').onclick=()=>{
- modal('Recent renders','<p>'+(historyList.length?'Select a setup to use it again.':'No renders yet in this tab.')+'</p><div class="list">'+historyList.map(t=>row(summarize(t),timeText(t.duration)+' · '+(t.ensemble?.singers.join(' + ')||t.performer||'Chimera')+' · '+Math.round(t.bpm)+' BPM',t.a.id===t.b.id?'disc':'mix')).join('')+'</div>');
- all('#content .list button').forEach((btn,i)=>btn.onclick=()=>{let t=historyList[i];editor();showActor(t.performer||actor);if(t.singerName){celebrityVoice=t.singerName;showSinger(t.singerName)}style3d(!!t.performer);if(track?.ensemble!==t.ensemble)track=null;selectSetup(t.a.id,t.b.id,t.speed);if(t.ensemble){drafts.set(t.id,t.ensemble);$('#directDuet').click()}});
+ modal('Recent renders','<p>'+(historyList.length?'Select a setup to use it again.':'No renders yet in this tab.')+'</p><div class="list">'+historyList.map(t=>row(summarize(t),timeText(t.duration)+' · '+(t.performer||'Chimera')+' · '+Math.round(t.bpm)+' BPM',t.a.id===t.b.id?'disc':'mix')).join('')+'</div>');
+ all('#content .list button').forEach((btn,i)=>btn.onclick=()=>{let t=historyList[i];editor();showActor(t.performer||actor);if(t.singerName){celebrityVoice=t.singerName;showSinger(t.singerName)}style3d(!!t.performer);selectSetup(t.a.id,t.b.id,t.speed)});
 };
 $('#details').onclick=()=>{
  if(!track)return;
@@ -1423,7 +1364,7 @@ if(guided){
   url.searchParams.set('style',$('#artStyles input:checked').value);
   history.replaceState(history.state,'',url);
  };
- import('./style-preview.js?v=1').then(({installPreviews})=>installPreviews(styles))
+ import('./style-preview.js?v=2').then(({installPreviews})=>installPreviews(styles))
   .catch(()=>{for(const canvas of styles.querySelectorAll('canvas'))canvas.hidden=true});
  const {setup}=await import('./music-video.js?v=6');
  refreshMovie=setup({$,all,pressed,on,getSong:()=>chosen?selection?.a:null,
@@ -1434,7 +1375,7 @@ if(guided){
    const artStyle=selectedStyle.value,styleName=selectedStyle.closest('label').querySelector('span').textContent;
    busy=true;pause();stopSample();refreshMovie();
    try{
-    let mix,frames,hz,scene,lines=[],bpm=120,title,artist,ensemble;
+    let mix,frames,hz,scene,lines=[],bpm=120,title,artist;
     if(url){
      const controller=new AbortController();
      pending={cancel:()=>controller.abort()};
@@ -1444,23 +1385,18 @@ if(guided){
      const audio=await prepareLink(url,seconds,message=>status.textContent=message,controller.signal);
      if(controller.signal.aborted)return;
      ({mix,frames,hz,scene,title,artist,lines}=audio);
-    }else if(!matchedSong&&track?.ensemble){
-     ({hz,lines,bpm,scene,ensemble}=track);
-     ({title,artist}=track.a);
-     frames=Math.min(buffers[0].length,seconds?seconds*hz:Infinity);
-     mix={levels:volumes(),stems:buffers};
     }else{
      const song=matchedSong||selection.a;
      const score=await prepare(song.refs?stage(song,'A'):song.id);
      if(!score)return;
-     const audio=await job('render',{a:score,b:score,whole:true,speed:100,clipSeconds:seconds,story:true},'Synthesizing your song');
+     const audio=await job('render',{a:score,b:score,whole:true,speed:100,clipSeconds:seconds,story:artStyle!=='chimera'},'Synthesizing your song');
      if(!audio)return;
      ({hz,scene,lines,bpm}=audio);
      ({title,artist}=song);
      frames=audio.audio[0][0].length;
      mix={levels:[90,86],stems:audio.audio.map(channels=>({getChannelData:i=>channels[i]}))};
     }
-    const video=await job('film',{frames,hz,scene,lines,bpm,title,artist,ensemble,story:true,artStyle},'Animating '+styleName,null,false,mix);
+    const video=await job('film',{frames,hz,scene,lines,bpm,title,artist,story:true,artStyle},'Animating '+styleName,null,false,mix);
     if(!video)return;
     publish(video,title+' · '+styleName,artist,frames/hz);
     dismiss();

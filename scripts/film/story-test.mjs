@@ -8,6 +8,7 @@ try{
  const base=process.env.BASE_URL||'http://127.0.0.1:8743'
  await page.goto(base+'/chimera/?song='+(process.env.SONG||'queen'))
  await page.waitForSelector('#movieSetup')
+ await page.locator('input[value="'+(process.env.STYLE||'anime')+'"]').check()
  assert.doesNotMatch(await page.innerText('body'),/Paste URL|Audio file|Supergroup/i)
  if(process.env.STILL)await page.screenshot({path:process.env.STILL})
  await page.click('#create')

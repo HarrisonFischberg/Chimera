@@ -12,8 +12,23 @@ export function installPreviews(root:HTMLElement){
   const art=artFor(style)
   const canvas=card.querySelector('canvas')!
   const c=canvas.getContext('2d',{alpha:false})!
+  // Reuse frames from a real performance so browsing doesn't initialize
+  // the three-dimensional vocal tract or synthesize a second audio track.
+  const reel=style==='chimera'?new Image():null
+  if(reel){
+   reel.onload=()=>paint(0)
+   reel.onerror=()=>{canvas.hidden=true}
+   reel.src='concert-preview.webp'
+  }
   const world:Shot['world']=style==='retro'?'coast':style==='cartoon'?'mountain':'city'
   function paint(dt:number){
+   if(reel){
+    if(reel.naturalWidth){
+     const f=Math.min(23,Math.floor(dt*7))
+     c.drawImage(reel,(f%4)*384,Math.floor(f/4)*216,384,216,0,0,canvas.width,canvas.height)
+    }
+    return
+   }
    const frame={world,angle:'close',mood:'bright',index:2,start:0,end:5,t:1+dt,u:.46+.08*Math.sin(dt*1.7),energy:.35,beat:2*dt,
     singing:true,gesture:'walk',strength:0,motif:'none',mouth:.4+.4*Math.sin(14*dt)} as const
    c.save()

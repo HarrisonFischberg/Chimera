@@ -4,17 +4,17 @@
 
 [Open the studio](https://harrisonfischberg.com/chimera/) · [Publishing runs](https://github.com/HarrisonFischberg/Chimera/actions/workflows/publish.yml) · [Live revision](https://harrisonfischberg.com/chimera/build.json)
 
-Choose Anime, Cartoons, Stick Figures or 1960s Cartoons. Pick a library song and generate a 30-second clip, two minutes or the full music video. Chimera synthesizes the vocals, plays the arrangement and renders the film locally in the browser. The public studio currently shows library songs only. URL and recording imports remain available in the code for development and regression tests.
+Choose Chimera, Anime, Cartoons, Stick Figures or 1960s Cartoons. Pick a library song and generate a 30-second clip, two minutes or the full music video. Chimera synthesizes the vocals, plays the arrangement and renders the film locally in the browser. The public studio currently shows library songs only. URL and recording imports remain available in the code for development and regression tests.
 
 ## Music video direction
 
 The [shot planner](scripts/film/direction.ts) reads the song title, timed lyrics and tempo. It chooses camera angles, locations, lighting and effects from English word cues and musical phrases. Instrumental passages use beat-based cuts. Repeated lines can bring back a location or framing. The [film renderer](scripts/film/story.ts) draws each frame in the browser using original animated characters, a neon street, mountain roads, a coastline and orbital landscapes. The story is a stylized interpretation. It doesn't attempt to depict every lyric literally.
 
-## Duet Director
+## Chimera concert
 
-Preview two singers, assign individual lines or alternate parts in batches. **Both** doubles the melody. **Harmony** adds a lower third based on the estimated scale. **Generate duet** prepares the full mix for playback and download. **Generate video** uses the current mix and the selected clip length. **Back to solo** restores the single singer. Drafts stay in the current tab until reload.
+Chimera is the default animation. The [concert director](scripts/film/concert-plan.ts) follows the lead vocal, backing parts, drums and instrument activity. A 3D wireframe singer performs on four stages. The singer uses vocal tract samples from the same synthesis run that makes the audio. The other four styles use a compact mouth track.
 
-Run `node tools/test-ensemble.mjs` to check vocal assignments and synthesis. See the [film tests](scripts/film/README.md) for direction, playback and export checks.
+Run `node tools/test-render.mjs` to compare audio across the two rendering paths. See the [film tests](scripts/film/README.md) for direction, playback and export checks.
 
 ## Code review guide
 

@@ -22,13 +22,14 @@ jobs:
       - run: python3 tools/native.py
       - run: python3 tools/test_studio_bridge.py
       - run: node tools/test-youtube-v3.mjs
-      - run: node tools/test-ensemble.mjs
+      - run: node tools/test-render.mjs
       - name: Rebuild the three video workers
         working-directory: scripts/film
         run: |
           npm ci --no-audit --no-fund
           npm run build
           node direction-test.mjs
+          node concert-plan-test.mjs
           git diff --exit-code --stat -- ../../chimera
       - name: Exercise voices, poses, synthesis and video export
         working-directory: scripts/film
@@ -43,7 +44,6 @@ jobs:
           node style-test.mjs
           node voices-test.mjs
           node cast-test.mjs
-          node duet-test.mjs
 
   publish:
     if: github.ref == 'refs/heads/main'

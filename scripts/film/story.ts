@@ -4,7 +4,6 @@ import {skyEffects,atmosphere} from './atmosphere'
 
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 type Line=[number,number,string]
-type Duet={parts:string[],singers:string[]}
 
 export async function storyStage(canvas:OffscreenCanvas,lines:Line[],title:string,artist:string,bpm:number,params){
  const art=artFor(params.artStyle)
@@ -14,7 +13,6 @@ export async function storyStage(canvas:OffscreenCanvas,lines:Line[],title:strin
  const family=retro?'Georgia, serif':cartoon?'Trebuchet MS, sans-serif':'Studio, sans-serif'
  const duration=params.frames/params.hz
  const shots=planShots(lines,title,bpm,duration)
- const duet:Duet=params.ensemble
  const mouth=params.scene?.mouth
  const ctx=canvas.getContext('2d',{alpha:false})!
  const font=new FontFace('Studio','url("./dm.woff2")')
@@ -32,7 +30,7 @@ export async function storyStage(canvas:OffscreenCanvas,lines:Line[],title:strin
    ctx.lineJoin='round'
    ctx.strokeText(text,640,y,width)
   }
-  ctx.fillStyle=ink?(color==='#ffab90'?'#a62e2a':color==='#9dfff0'?'#13516f':'#161b28'):color
+  ctx.fillStyle=ink?'#161b28':color
   ctx.fillText(text,640,y,width)
  }
  function caption(text:string){
@@ -57,7 +55,6 @@ export async function storyStage(canvas:OffscreenCanvas,lines:Line[],title:strin
   while(shots[cut+1]?.start<=t)cut++
   const shot=shots[cut],elapsed=t-shot.start,u=elapsed/(shot.end-shot.start)
   const i=lines.findLastIndex(([start,end])=>t>=start&&t<end)
-  const part=duet?.parts[i]
   const gesture=gestures[i]||'walk'
   const strength=i<0?0:clamp(Math.min(t-lines[i][0],lines[i][1]-t)*2.6)
   const frame={...shot,gesture,strength,t,energy,u,beat:t*(bpm||110)/60,singing:i>=0,
@@ -67,17 +64,9 @@ export async function storyStage(canvas:OffscreenCanvas,lines:Line[],title:strin
   const place=art.scene(ctx,frame)
   ctx.restore()
   skyEffects(ctx,frame,place.x)
-  // Keep each duet singer on their own side of the frame across reverse cuts.
-  const pair=duet&&shot.angle!=='close'
-  const spacing=Math.min(192,place.height*.41)
-  const center=Math.min(1240-spacing*2,Math.max(40+spacing*2,place.x))
-  for(const second of pair?[false,true]:[part==='b']){
-   const singing=i>=0&&(second?part!=='a':part!=='b')
-   const pos=pair?{...place,x:center+(second?spacing:-spacing)}:place
-   ctx.save()
-   art.actor(ctx,{...frame,singing},pos,second)
-   ctx.restore()
-  }
+  ctx.save()
+  art.actor(ctx,frame,place)
+  ctx.restore()
   atmosphere(ctx,frame)
   if(!ink&&!cartoon){ctx.fillStyle=vignette;ctx.fillRect(0,0,1280,720)}
   if(i>=0||t<3.4){
@@ -86,10 +75,6 @@ export async function storyStage(canvas:OffscreenCanvas,lines:Line[],title:strin
    ctx.shadowColor='#040412';ctx.shadowBlur=ink||cartoon?0:8
    if(i>=0){
     const text=captions[i]
-    if(duet){
-     const who=part==='a'?duet.singers[0]:part==='b'?duet.singers[1]:duet.singers.join('  +  ')
-     label(who.toUpperCase(),text.length>1?561:598,18,part==='a'?'#ffab90':part==='b'?'#9dfff0':'#ffda9f')
-    }
     text.forEach((line,j)=>label(line,648-(text.length-1-j)*43,37,'#fff8ed'))
    }else{
     ctx.globalAlpha=clamp((3.4-t)*2)

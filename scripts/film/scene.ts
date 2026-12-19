@@ -1,9 +1,13 @@
+import {concertPlan} from './concert-plan'
+import {drawConcert} from './concert'
+import {skyEffects,atmosphere} from './atmosphere'
+import {lyricMotif} from './direction'
 import {storyStage} from "./story"
 import * as T from 'three'
 import {initChimera} from './chimera/src/wasm/chimera.ts'
 import {decodeTelemetry} from './chimera/src/worklet/telemetry.ts'
 export async function stage(canvas,scene,lines,title,artist,bpm,params){
-if(params.story||params.ensemble)return storyStage(canvas,lines,title,artist,bpm,params)
+if(params.story&&params.artStyle!=='chimera')return storyStage(canvas,lines,title,artist,bpm,params)
 const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true}),notes=Array.from({length:16},()=>[])
 for(const [t,d,p,v,c,bend] of scene.events){
  const pr=scene.programs[c],id=pr<0?9:pr>=24&&pr<32?2:pr>=32&&pr<40?6:0
@@ -12,7 +16,7 @@ for(const [t,d,p,v,c,bend] of scene.events){
 }
 notes.forEach(n=>n.sort((a,b)=>a[0]-b[0]))
 const jobs=scene.voices.sort((a,b)=>a.t-b.t).map(({t,body,frames})=>({
- t,body,end:t+frames.length/24,track:{indexAt:x=>Math.floor(x*24),message:i=>frames[i]?{
+ t,body,frames,end:t+frames.length/24,track:{indexAt:x=>Math.floor(x*24),message:i=>frames[i]?{
  ...decodeTelemetry(frames[i],new Uint8Array(100)),type:'telemetry',load:0,body:{female:+(body==='female'),child:+(body==='child')}
  }:null}
 }))
@@ -127,7 +131,7 @@ function guitar(t,u,mode,side=0,stage=null){
  cam.lookAt(target);cam.rotateZ((side||1)*(-.29+.09*sin(t*.7)));paint(B,cam,B.group,640+side*286,346-side*86,side?686:1280,1.18,side<0?[.58,1.15,1.55]:[1,1,1],d,1.2)
 }
 
-function drums(t,u,mode){
+function drums(t,u,mode,wide=false){
  B.begin();let on=play(t,[9])
  for(let [x,y,z,r,h,p] of [[0,-2,0,4,5,36],[-5,1,2,2.9,1.8,38],[5,0,2,3.3,5,41],[-2.5,4,-2,2.4,3,47],[3,4,-2,2.6,3,45],[-9,4,1,3,.42,42],[8,6,-3,4,.56,51],[-7,8,-5,4,.68,49],[4,9,-6,3,.6,57]]){
  let v=max(on[p]||0,p==42?on[46]||0:p==38?on[37]||0:p==41?on[43]||0:p==45?on[48]||0:0),c=p>=49||p==42?gold:ice
@@ -149,10 +153,10 @@ function drums(t,u,mode){
  if(v)for(let j=0;j<5;j++)circ(x,y+.14+j*(1-v)*2,z,r*(.35+j*.24),red,2.2,v)
  }
  let a=(mode-1)*1.12+(u-.5)*1.19,d=(mode===2?25:37)-u*6
- cam.position.set(sin(a)*d,18+mode*6,cos(a)*d);cam.lookAt(0,2,0);paint(B,cam,B.group,640,380,1280,1.19,[1,1,1],42,1.25)
+ cam.position.set(sin(a)*d,18+mode*6,cos(a)*d);cam.lookAt(0,2,0);paint(B,cam,B.group,wide?890:640,380,wide?706:1280,1.19,[1,1,1],42,1.25)
 }
 
-function piano(t,u,mode){
+function piano(t,u,mode,wide=false){
  B.begin()
  const on=play(t,[0,14]);let x=-26
  for(let p=21;p<=108;p++){
@@ -175,7 +179,7 @@ function piano(t,u,mode){
  let target=new V(2*sin(t*.48),0,2),d=[30,19,43,24][mode]
  let ang=[-.71,.86,.11,-.29][mode]+.31*(u-.5),el=[.45,.32,.98,1.31][mode]
  cam.position.copy(target).add(new V(sin(ang)*cos(el),sin(el),cos(ang)*cos(el)).multiplyScalar(d*(1.12-.21*u)))
- cam.lookAt(target);paint(B,cam,B.group,640,338,1280,1.06,[1,1,1],d,1.1)
+ cam.lookAt(target);paint(B,cam,B.group,wide?890:640,wide?350:338,wide?681:1280,1.06,[1,1,1],d,1.1)
 }
 const {sqrt,abs,pow,floor}=Math,TAU=2*PI
 const lerp=(a,b,u)=>a+(b-a)*u
@@ -298,6 +302,24 @@ function sing(t,job,x,y,size,az,el,gain,e,other=false){
  h.face.update(tele,1/F)
  h.update(model,model.frame(art),art,tele,{pressure:true,particles:true,grid:false,calipers:false},1/F)
  costume(h,k,t,e,other)
+ // Vintage grille microphone and shock mount in head space. Keep frontal
+ // angles clear of the lips and move the stand into view on profiles.
+ if(abs(cos(az))>.29){
+  const b=h.beams,oldGain=b.gain
+  b.gain=oldGain*smooth((abs(cos(az))-.29)/.35)
+  const mic=(x,y,z)=>[k*(15.7+x-y*.22),k*(6.3+y),k*z]
+  for(let i=-7;i<=7;i++){
+   const r=2.18*sqrt(1-(i/7.5)**2)
+   path(b,28,u=>mic(r*cos(TAU*u),i*.39,r*sin(TAU*u)),i%3?brass:ash,1.4,.86)
+  }
+  for(let i=0;i<12;i++){
+   const a=TAU*i/12
+   path(b,16,u=>mic(2.18*sin(PI*u)*cos(a),2.94*cos(PI*u),2.18*sin(PI*u)*sin(a)),brass,1,.71)
+  }
+  for(const z of [-.52,.52])line(b,[mic(0,-2.6,z),mic(0,-8,z),mic(4,-14,z),mic(4,-34,z)],ice,1.7,.86)
+  for(let i=0;i<4;i++)path(b,24,u=>mic(1.16*cos(TAU*u),-2.8-i*.31,1.16*sin(TAU*u)),jade,1.4)
+  b.gain=oldGain
+ }
  paint(h.beams,camera,h.headGroup,x,y,size,gain*.97,other?[.73,1.35,1.33]:[1.07,.84,1.47],d,size>730?1.25:1.12)
 }
 // Stage in local player space. Upper arm and forearm solve against string contacts.
@@ -419,52 +441,115 @@ function duel(t,u,k){
  player(t,-1,pose,d,pan>0?.86:1);player(t,1,pose,d,pan<0?.86:1)
 }
 
-const span=max(2.2,min(6,480/bpm)),shots=[]
+const motifs=lines.map(([,,text])=>lyricMotif(text))
 const pixels=new Uint32Array(pix.buffer)
+const layer=new OffscreenCanvas(W,H),ink=layer.getContext('2d',{alpha:false,willReadFrequently:true})!
+const plan=concertPlan(scene,lines,title,bpm,params.frames/params.hz)
+const font=new FontFace('Studio','url("./dm.woff2")')
+try{await font.load();self.fonts.add(font)}catch{}
+const shade=ctx.createLinearGradient(0,514,0,720)
+shade.addColorStop(0,'#02020a00');shade.addColorStop(1,'#02020af5')
+ctx.font='bold 40px Studio,sans-serif'
+const captions=lines.map(([,,text])=>{
+ if(ctx.measureText(text).width<1110)return [text]
+ const words=text.split(' '),split=words.findIndex((_,i)=>words.slice(0,i).join(' ').length>=text.length*.46)
+ return split>0?[words.slice(0,split).join(' '),words.slice(split).join(' ')]:[text]
+})
+// The soloist and their reflected doubles share vocal telemetry. Supporting
+// phrases have their own articulators and their own camera when available.
+function vocals(s,job,backing){
+ const {t,angle,u,energy:e,voice,kick}=s
+ const sweep=smooth(u),push=1+.023*kick+.035*voice
+ if(s.accompaniment){
+  sing(t,job,322,310,(453+71*sweep)*push,.44+.52*sweep,.06,1,e)
+  if(s.accompaniment==='piano')piano(t,u,2,true)
+  else if(s.accompaniment==='drums')drums(t,u,1,true)
+  else guitar(t,u,0,1)
+  return
+ }
+ if(s.subject==='choir'){
+  const spread=303+62*sin(u*PI),z=455*push
+  sing(t,job,640-spread,306,z*(.89+.19*sweep),.58+.46*sweep,.13,1,e)
+  sing(t,backing||job,640+spread,306,z*(1.08-.19*sweep),2.56-.46*sweep,.06,.96,e,true)
+  current(t,job,e,.2,true)
+  return
+ }
+ const x=[500+210*sweep,805-90*sweep,600+55*sweep,421+69*sweep,866-115*sweep,640][angle]
+ const size=[522+143*sweep,705-172*sweep,544+207*sweep,638+50*sweep,568+103*sweep,488+102*sweep][angle]*push
+ const az=[.33+.96*sweep,2.69-.91*sweep,1.25+.64*sweep,.14+.47*sweep,2.94-.35*sweep,.76+1.51*sweep][angle]
+ const el=[.16-.22*sweep,.02,-.14+.2*sweep,.1,.19-.25*sweep,.32-.49*sweep][angle]
+ const y=298+12*sin(t*1.7)+.12*(size-560)
+ if(angle===2||angle===5)aerial(t,x,y,238+32*voice,e,.46,angle===2,job)
+ if(angle%2===1)current(t,job,e,.18,false)
+ sing(t,job,x,y,size,az,el,1,e)
+}
+
 return (t,e,duration)=>{
- pixels.fill(0xff090504)
- const k=floor(t/span),u=t/span-k,m=k%4
- if(!shots[k]){
-  const start=k*span,stop=start+span
-  const active=id=>notes[id].some(([a,,d])=>a<stop&&a+d>start)
-  const choices=[0,2,9].filter(active)
-  if(active(2)&&active(6)&&notes[9].length)choices.push(3)
-  const voice=jobs.some(j=>j.t<stop-.25&&j.end>start+.25)
-  shots[k]=voice&&(k%5!==4||!choices.length)?'voice':choices[k%choices.length]??'wave'
+ const s=plan(t,e)
+ const {angle,u,kick,subject}=s
+ pixels.fill(0xff000000)
+ dust(t,.55,e*.2,s.beat*.032)
+ if(subject==='vocal'||subject==='choir'){
+  const live=jobs.filter(j=>j.t<=t&&j.end>t)
+  const loudness=j=>j.frames[j.track.indexAt(t-j.t)]?.[6]||0
+  live.sort((a,b)=>loudness(b)-loudness(a))
+  vocals(s,live[0],live[1])
+ }else if(subject==='abstract'){
+  eclipse(t,640,315,185+27*e,e,.58,.7)
+  current(t,null,e,.85,true)
+ }else if(subject==='piano')piano(t,u,angle%4)
+ else if(subject==='guitar')guitar(t,u,angle%4)
+ else if(subject==='duel')duel(t,u,s.index)
+ else drums(t,u,angle%3)
+
+ // Composite emissive instruments over the stage, then scatter the brightest
+ // strings and vocal tract highlights into a softer, low-resolution bloom.
+ ink.putImageData(image,0,0)
+ ctx.save()
+ drawConcert(ctx,s)
+ const j=lines.findLastIndex(([a,b])=>t>=a&&t<b)
+ if(j>=0&&motifs[j]!=='none'){
+  const cue={...s,motif:motifs[j],world:'concert'}
+  skyEffects(ctx,cue,angle%2?820:450)
+  atmosphere(ctx,cue)
  }
- dust(t,.75,e*.14)
- if(shots[k]==='voice'){
-  const j=jobs.findLast(j=>j.t<=t&&j.end>t)
-  const x=640+sin(k*1.7)*120*cos(u*PI)
-  current(t,j,e,.21,m===1)
-  aerial(t,x,310,252+12*e,e,.52,m===1,j)
-  sing(t,j,x,310,490+165*(m%2?1-u:u),[.45,2.55,1.45,1.94][m]+(u-.5)*.84,.1*cos(t*.65),1,e)
- }else{
-  eclipse(t,640,300,196+12*e,e,.6,.48)
-  if(shots[k]===0)piano(t,u,m)
-  else if(shots[k]===2)guitar(t,u,m)
-  else if(shots[k]===3)duel(t,u,k)
-  else if(shots[k]===9)drums(t,u,m%3)
-  else current(t,null,e,1)
- }
- ctx.putImageData(image,0,0)
- glow.drawImage(canvas,0,0,160,90)
  ctx.globalCompositeOperation='lighter'
- ctx.globalAlpha=.66;ctx.drawImage(small,0,0,W,H)
- ctx.globalCompositeOperation='source-over'
- ctx.globalAlpha=1
- const line=lines.findLast(([a,b])=>t>=a&&t<b)
- const grad=ctx.createLinearGradient(0,515,0,720)
- grad.addColorStop(0,'#02040900');grad.addColorStop(1,'#020409fc')
- ctx.fillStyle=grad;ctx.fillRect(0,515,1280,205)
- ctx.textAlign='center'
- if(line||t<4||duration-t<3){
-  ctx.fillStyle=ash;ctx.font='600 38px sans-serif'
-  ctx.fillText(line?.[2]||title,640,638,1160)
-  ctx.fillStyle=jade;ctx.font='500 17px sans-serif'
-  ctx.fillText(line?title:artist,640,679,1050)
+ if(s.set==='tunnel'&&subject==='vocal'&&!s.accompaniment){
+  ctx.globalAlpha=.18
+  for(const edge of [0,1280]){
+   ctx.save();ctx.translate(edge+254,126);ctx.scale(-.4,.51);ctx.drawImage(layer,0,0);ctx.restore()
+  }
  }
- ctx.fillStyle=jade;ctx.fillRect(0,717,1280*t/duration,3)
+ ctx.globalAlpha=.96
+ ctx.drawImage(layer,0,0)
+ glow.drawImage(layer,0,0,160,90)
+ ctx.globalAlpha=.48+e*.19
+ ctx.drawImage(small,0,0,W,H)
+ ctx.globalAlpha=.18+.07*kick
+ ctx.translate(0,720);ctx.scale(1,-.19)
+ ctx.drawImage(small,0,0,W,H)
+ ctx.restore()
+
+ ctx.save()
+ ctx.fillStyle=shade;ctx.fillRect(0,514,W,206)
+ ctx.textAlign='center';ctx.textBaseline='middle'
+ ctx.shadowColor='#05050d';ctx.shadowBlur=9
+ if(j>=0){
+  const a=lines[j][0],inset=smooth((t-a)*6)
+  const words=captions[j]
+  ctx.font='bold 40px Studio,sans-serif'
+  ctx.fillStyle=ash
+  ctx.globalAlpha=.55+inset*.45
+  words.forEach((line,n)=>ctx.fillText(line,640,644+(n-words.length+1)*45+(1-inset)*10,1130))
+  ctx.fillStyle='hsl('+s.hue+' 95% 79%)'
+  ctx.fillRect(597,682,86,2)
+ }else if(t<5||duration-t<3){
+  ctx.font='bold 47px Studio,sans-serif';ctx.fillStyle=ash
+  ctx.fillText(title,640,601,1120)
+  ctx.font='bold 22px Studio,sans-serif';ctx.fillStyle=jade
+  ctx.fillText(artist,640,655,1070)
+ }
+ ctx.restore()
  if(duration-t<.65){ctx.fillStyle='rgba(0,0,0,'+clamp(1-(duration-t)/.65)+')';ctx.fillRect(0,0,W,H)}
 }
 }

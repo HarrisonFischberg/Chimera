@@ -102,7 +102,7 @@ export function arrange(a,b,whole,speed){
  }
  const duration=whole?seconds(end)+.15:Math.min(30,seconds(end)+.15);
  if(!(duration>2&&duration<780))throw Error('Choose a shorter score or increase the tempo.');
- const takes=[],lyrics=[];
+ const takes=[],lines=[];
  for(const [onset,body,role,line,raw] of a.voices){
   if(onset<start-.12||onset>=end-(whole?0:.2))continue;
   let x=onset;
@@ -111,9 +111,8 @@ export function arrange(a,b,whole,speed){
    x+=d;return [p>0?p+shift:0,dur];
   });
   if(!whole&&seconds(onset)>=duration)continue;
-  const take=[seconds(onset)-raw.t0,body,role,{...raw,notes}];
-  takes.push(take);
-  if(['lead','reply','high'].includes(role))lyrics.push({take,line:[seconds(onset),Math.min(duration,seconds(x)),line]});
+  if(['lead','reply','high'].includes(role))lines.push([seconds(onset),Math.min(duration,seconds(x)),line]);
+  takes.push([seconds(onset)-raw.t0,body,role,{...raw,notes}]);
  }
  const starts=b.band.map(n=>n[0]),events=[];
  for(const [u,w,v] of bars){
@@ -131,8 +130,6 @@ export function arrange(a,b,whole,speed){
   }
  }
  if(!takes.length||!events.length)throw Error('This section lacks a voice or backing. Try a full render or another song.');
- // Sort the take and its displayed lyric together, including simultaneous replies.
- lyrics.sort((a,b)=>a.line[0]-b.line[0]);
  return {duration,shift,bpm:240/(seconds(a.anchor+4)-seconds(a.anchor)),
-  key:'C D♭ D E♭ E F G♭ G A♭ A B♭ B'.split(' ')[mod(a.key+shift,12)],takes,events,lines:lyrics.map(l=>l.line),lyricTakes:lyrics.map(l=>l.take)};
+  key:'C D♭ D E♭ E F G♭ G A♭ A B♭ B'.split(' ')[mod(a.key+shift,12)],takes,events,lines:lines.sort((a,b)=>a[0]-b[0])};
 }

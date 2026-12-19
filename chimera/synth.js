@@ -204,7 +204,7 @@ export async function vocals(id,takes,len,hz,update,scene){
    }
   }else if(frames)scene.voices.push({t:takes[j][0],body:takes[j][1],frames});
   const [time,,role]=takes[j],pos=Math.round(time*hz);
-  const [pan,level]=takes[j][3].duetMix||({lead:[0,1],harmony:[.21,.32],reply:[.38,.84],high:[.4,.78],double:[-.28,.2],left:[-.72,.49],right:[.72,.49],bass:[-.16,.32],air:[.53,.15]})[role]||[0,.6];
+  const [pan,level]=({lead:[0,1],harmony:[.21,.32],reply:[.38,.84],high:[.4,.78],double:[-.28,.2],left:[-.72,.49],right:[.72,.49],bass:[-.16,.32],air:[.53,.15]})[role]||[0,.6];
   const scale=gain*(id==='bird'&&role!=='lead'?.14:level),a=scale*Math.sqrt(1-pan),b=scale*Math.sqrt(1+pan);
   const step=48000/hz;
   for(let i=Math.max(0,-pos);i+pos<len && i*step<y.length;i++){

@@ -1,9 +1,8 @@
 // One dedicated worker per lookup or render. Terminating it cancels work and
 // releases the WebAssembly heaps. Rendering has no access to provider keys.
-import {arrange} from './arrange.js?v=10';
-import {band,master,unzip,vocals} from './synth.js?v=26';
+import {arrange} from './arrange.js?v=11';
+import {band,master,unzip,vocals} from './synth.js?v=27';
 import {cast} from './performers.js?v=21';
-import {castLines} from './ensemble.js?v=2';
 const update=(message,progress)=>postMessage({message,progress});
 async function score(ref){
  if(['queen','bird','chop-suey','stairway','time','aerials','always','mahna'].includes(ref.id))return JSON.parse(await unzip(ref.id+'.gzdata'));
@@ -20,7 +19,7 @@ self.onmessage=async e=>{
   const {a,b,whole,speed}=params;
   update('Mapping melody to the beat',.02);
   const A=await score(a),B=a.id===b.id?A:await score(b);
-  let {takes,events,lyricTakes,...meta}=arrange(A,B,whole,speed/100);
+  const {takes,events,...meta}=arrange(A,B,whole,speed/100);
   // Recheck the actual clock after a tempo change or mixer transformation.
   if(whole&&A.review){
    const clipped=takes.length!==A.voices.length||meta.lines.some(([start,end])=>start>=end);
@@ -31,11 +30,6 @@ self.onmessage=async e=>{
    });
    if(clipped||rushed)throw Object.assign(Error('This tempo or backing cuts off or rushes the vocals. Try a slower tempo or a different backing.'),{code:'tempo'});
   }
-  if(type==='ensemblePlan'){
-   postMessage({result:{lines:meta.lines,duration:meta.duration}});
-   return;
-  }
-  if(params.ensemble)takes=castLines(lyricTakes,params.ensemble,B.key);
   if(params.clipSeconds){
    meta.duration=Math.min(meta.duration,params.clipSeconds);
    for(let i=takes.length-1;i>=0;i--)if(takes[i][0]>=meta.duration)takes.splice(i,1);
@@ -46,13 +40,13 @@ self.onmessage=async e=>{
   update('Loading the instrument bank',.04);
   // A celebrity or custom voice can override the vocal take without a 3D rig.
  const profile=params.profile||(Object.hasOwn(cast,params.performer)?cast[params.performer]:null);
-  if(profile&&!params.ensemble)for(const take of takes){
+  if(profile)for(const take of takes){
    take[1]=profile[1];
    take[3]={...take[3],profile,vibrato:profile[2]};
   }
   // Story shots need jaw position without altering the default singer's timbre.
-  if(params.story&&!profile&&!params.ensemble)for(const take of takes)take[3].mouthOnly=true;
-  const scene=!whole?null:(profile||params.ensemble||params.story)?{voices:[],mouth:new Uint8Array(2*Math.ceil(meta.duration*24))}:{events,programs:B.programs,voices:[]};
+  if(params.story&&!profile)for(const take of takes)take[3].mouthOnly=true;
+  const scene=!whole?null:(profile||params.story)?{voices:[],mouth:new Uint8Array(2*Math.ceil(meta.duration*24))}:{events,programs:B.programs,voices:[]};
   // The band runs on this worker while the phrase pool sings on its own threads.
   const [backing,vocal]=await Promise.all([
    band(B,events,len,hz,()=>{}),

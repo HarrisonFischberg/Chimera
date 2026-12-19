@@ -430,7 +430,7 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 
 /* The default studio keeps the entire music video on one screen. */
 .guided :is(#advancedLink,#two,#recent,#key,.libhead,.visuals,#songOnly),
-.guided:not(.inDuet) :is(#console,.under),.guided.linkMode :is(#duetBar,#console,.under),
+.guided :is(#console,.under),
 .guided.linkMode :is(.searchbar,.caption,#options,#sources){display:none!important}
 #advancedLink{font-size:14px;color:#bec3c9}
 .guided main{margin-top:clamp(20px,4vh,44px)}
@@ -479,24 +479,10 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 #recording::file-selector-button{background:#213d39;color:var(--mint);border:0;border-radius:6px;padding:6px 10px;margin-right:10px;cursor:pointer}
 #arrangement{margin-top:8px;max-width:100%}
 
-#duetBar{display:flex;align-items:center;gap:12px;padding:15px 24px;border-top:1px solid var(--line);background:linear-gradient(110deg,#192527,#15191d)}
-#duetBar>div{flex:1;min-width:0}
-#duetBar h2{font-size:15px;font-weight:600}
-#duetCopy{font-size:13px;color:#aeb8bd;margin:4px 0 0}
-#directDuet{color:var(--mint);border-color:#39615a;gap:7px;white-space:nowrap}
-#directDuet svg{width:17px;height:17px}
-.inDuet .visuals{display:none}
-@media(max-width:650px){
- #duetBar{padding:14px;gap:9px;flex-wrap:wrap}
- #duetBar button{font-size:13px;padding-inline:11px;min-height:44px}
- .inDuet #duetBar>div{flex-basis:100%}
- .inDuet #duetBar button{flex:1}
-}
-
 /* Style swatches double as live previews of the film renderer. */
 #artStyles{border:0;padding:0;margin:18px 0 22px;min-width:0}
 #artStyles legend{padding:0;margin-bottom:10px;font-weight:600;color:#d8dbe1}
-#artStyles>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#artStyles>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 #artStyles label{cursor:pointer;min-width:0;position:relative;display:block;background:#181b20;border:1px solid #393c42;border-radius:15px;overflow:hidden;transition:border-color .15s}
 #artStyles label:hover{border-color:#898f98}
 #artStyles label:has(:checked){border-color:var(--mint);background:#16312d;box-shadow:0 0 0 1px var(--mint)}
@@ -507,20 +493,21 @@ footer{flex-wrap:wrap;gap:2px;padding:10px 10px 12px}
 #artStyles input:checked{border:5px solid var(--mint)}
 #artStyles input:checked~span{color:var(--mint)}
 .guided #options{height:clamp(158px,calc(100svh - 740px),318px)}
-@media(min-width:781px){
- .guided:not(.linkMode) .shelf{display:grid;grid-template-columns:1fr 1fr}
- .guided .shelf>:not(#duetBar,#movieCut){grid-column:1/-1}
- .guided #movieCut{border-left:1px solid var(--line);padding:13px 20px}
- .guided #movieCut h2{margin-bottom:6px}
- .guided #duetBar{background:none;padding-inline:20px}
- .guided.inDuet #duetBar{flex-wrap:wrap;gap:6px 10px}
- .guided.inDuet #duetBar>div{flex-basis:100%}
- .guided.inDuet #duetBar button{min-height:36px}
+@media(min-width:701px){
+ .guided #movieCut>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+ .guided #movieCut h2{margin:0}
+ #artStyles span{font-size:clamp(12px,1.5vw,15px);padding-right:26px}
+ #artStyles label{display:grid;grid-template-columns:1fr auto;align-items:center}
+ #artStyles canvas{grid-column:1/-1}
+ #artStyles input{grid-row:2;grid-column:2;position:static;margin-right:9px}
+ #artStyles span{grid-row:2;grid-column:1;padding:10px 0 10px 9px}
 }
 @media(max-width:700px){
  #artStyles{margin:12px 0 18px}
  #artStyles>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  #artStyles label{border-radius:11px}
+ #artStyles label:first-child{grid-column:1/-1}
+ #artStyles label:first-child canvas{aspect-ratio:3.3;object-position:50% 41%}
  #artStyles span{padding:8px 24px 8px 9px;font-size:13px}
  #artStyles input{width:14px;height:14px;bottom:9px;right:8px}
  #artStyles input:checked{border-width:4px}

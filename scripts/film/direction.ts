@@ -50,6 +50,8 @@ function cues(text:string){
  return {key,motif,world,mood,angle}
 }
 
+export const lyricMotif=(text:string)=>cues(text).motif??'none'
+
 const coverage:Angle[]=['wide','follow','profile','close','low','aerial','profile','follow','low','close','wide','aerial']
 const instrumental:World[]=['city','mountain','coast','cosmos']
 const grades:Mood[]=['cold','warm','bright','dark']

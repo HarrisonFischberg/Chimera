@@ -14,7 +14,10 @@ try{
  await page.route('**/mahna.gzdata',r=>r.fulfill({body:gzipSync(JSON.stringify(song))}))
  await page.goto(base+'/chimera/?song=mahna')
  await page.waitForFunction(()=>[...document.querySelectorAll('#artStyles canvas')].every(c=>c.getContext('2d').getImageData(100,70,1,1).data[3]))
- const styles=['Anime','Cartoons','Stick Figures','1960s Cartoons']
+ assert.equal(await page.locator('#directDuet').count(),0)
+ assert.ok(await page.getByRole('radio',{name:'Chimera',exact:true}).isChecked())
+ await page.waitForFunction(()=>document.querySelector('#artStyles canvas').toDataURL().length>16000)
+ const styles=['Chimera','Anime','Cartoons','Stick Figures','1960s Cartoons']
  assert.deepEqual(await page.locator('#artStyles span').allTextContents(),styles)
  for(const width of [1280,390,320]){
   await page.setViewportSize({width,height:920})
