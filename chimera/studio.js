@@ -596,7 +596,7 @@ function movieWorkshop(name){
   parts.replaceChildren();clearPreview();note.textContent='';
   if(!bundle.files.length)return;
   try{
-   const {inspect,mix}=await import('./stem-mixer.js?v=1');
+   const {inspect,mix}=await import('./stem-mixer.js?v=2');
    if(!form.isConnected)return;
    const files=inspect(bundle.files),vocals=files.get('vocals');
    if(files.has('soundtrack'))attach(files.get('soundtrack'),vocals);
