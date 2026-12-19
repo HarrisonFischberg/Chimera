@@ -39,7 +39,9 @@ class RecordingConnection(HTTPSConnection):
         addresses = socket.getaddrinfo(self.host, 443, socket.AF_UNSPEC, socket.SOCK_STREAM)
         if not addresses or any(not _is_public_ip(a[4][0]) for a in addresses):
             raise ValueError("Use a public HTTPS MP3 URL.")
-        raw = socket.create_connection(addresses[0][4], timeout=self.timeout)
+        # IPv6 socket addresses also include flowinfo and scope_id.
+        host, port = addresses[0][4][:2]
+        raw = socket.create_connection((host, port), timeout=self.timeout)
         try:
             self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=self.host)
         except Exception:

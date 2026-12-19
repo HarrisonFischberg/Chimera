@@ -56,6 +56,18 @@ class StudioBridgeTest(unittest.TestCase):
         self.assertFalse(bridge._is_public_ip("10.0.0.1"))
         self.assertTrue(bridge._is_public_ip("93.184.216.34"))
 
+    def test_recording_connect_ipv6_first(self):
+        ip = "2606:4700:4700::1111"
+        address = (bridge.socket.AF_INET6, bridge.socket.SOCK_STREAM, 6, "", (ip, 443, 0, 0))
+        connection = bridge.RecordingConnection("example.org", timeout=20)
+        with patch.object(bridge.socket, "getaddrinfo", return_value=[address]), \
+                patch.object(bridge.socket, "create_connection") as connect, \
+                patch.object(bridge.ssl, "create_default_context") as context:
+            connection.connect()
+            connect.assert_called_once_with((ip, 443), timeout=20)
+            context.return_value.wrap_socket.assert_called_once_with(
+                connect.return_value, server_hostname="example.org")
+
     def test_clean_field_strips_control_breaks(self):
         self.assertEqual(bridge._clean_field("Bad\r\n--boundary\x00Title"), "Bad --boundary Title")
 
