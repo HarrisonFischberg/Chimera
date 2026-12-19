@@ -1,6 +1,6 @@
 # Chimera Studio V3.1
 
-Select a song, choose 30 seconds, 2 minutes or Full song, then press **Generate video**. A shorter recording ends at its original length. Keep the tab open until Videos appears.
+Choose **Anime**, **Cartoons**, **Stick Figures** or **1960s Cartoons**. Hover or select a style to see a short sample. The style applies to solo and duet exports. Select a song, choose 30 seconds, 2 minutes or Full song, then press **Generate video**. A shorter recording ends at its original length. Keep the tab open until Videos appears.
 
 - **Chimera library** synthesizes both vocals and accompaniment. No separation or transcription models are needed.
 The default music video follows a walking character through scenes selected from the song title, timed lyrics and tempo. Duet Director lets you assign lines to two singers before rendering. The video follows those assignments.

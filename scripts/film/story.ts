@@ -1,7 +1,5 @@
 import {planShots} from './direction'
-import {drawStreet} from './street'
-import {drawLandscape} from './landscape'
-import {drawWalker} from './walker'
+import {artFor} from './art'
 import {skyEffects,atmosphere} from './atmosphere'
 
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
@@ -9,6 +7,11 @@ type Line=[number,number,string]
 type Duet={parts:string[],singers:string[]}
 
 export async function storyStage(canvas:OffscreenCanvas,lines:Line[],title:string,artist:string,bpm:number,params){
+ const art=artFor(params.artStyle)
+ const ink=params.artStyle==='stick'
+ const retro=params.artStyle==='retro'
+ const cartoon=params.artStyle==='cartoon'
+ const family=retro?'Georgia, serif':cartoon?'Trebuchet MS, sans-serif':'Studio, sans-serif'
  const duration=params.frames/params.hz
  const shots=planShots(lines,title,bpm,duration)
  const duet:Duet=params.ensemble
@@ -22,12 +25,18 @@ export async function storyStage(canvas:OffscreenCanvas,lines:Line[],title:strin
  shade.addColorStop(0,'#08081800');shade.addColorStop(1,'#030316e8')
  let cut=0
  function label(text:string,y:number,size:number,color:string,width=1130){
-  ctx.font='bold '+size+'px Studio, sans-serif'
-  ctx.fillStyle=color
+  ctx.font='bold '+size+'px '+family
+  if(cartoon||ink){
+   ctx.strokeStyle=ink?'#fffef6':'#241233'
+   ctx.lineWidth=ink?6:8
+   ctx.lineJoin='round'
+   ctx.strokeText(text,640,y,width)
+  }
+  ctx.fillStyle=ink?(color==='#ffab90'?'#a62e2a':color==='#9dfff0'?'#13516f':'#161b28'):color
   ctx.fillText(text,640,y,width)
  }
  function caption(text:string){
-  ctx.font='bold 37px Studio, sans-serif'
+  ctx.font='bold 37px '+family
   if(ctx.measureText(text).width<1120)return [text]
   let mid=-1
   for(let i=0;i<text.length;i++){
@@ -55,7 +64,7 @@ export async function storyStage(canvas:OffscreenCanvas,lines:Line[],title:strin
    mouth:mouth?clamp(mouth[2*Math.floor(t*24)]/175):undefined}
   ctx.save()
   ctx.save()
-  const place=shot.world==='city'?drawStreet(ctx,frame):drawLandscape(ctx,frame)
+  const place=art.scene(ctx,frame)
   ctx.restore()
   skyEffects(ctx,frame,place.x)
   // Keep each duet singer on their own side of the frame across reverse cuts.
@@ -66,15 +75,15 @@ export async function storyStage(canvas:OffscreenCanvas,lines:Line[],title:strin
    const singing=i>=0&&(second?part!=='a':part!=='b')
    const pos=pair?{...place,x:center+(second?spacing:-spacing)}:place
    ctx.save()
-   drawWalker(ctx,{...frame,singing},pos,second)
+   art.actor(ctx,{...frame,singing},pos,second)
    ctx.restore()
   }
   atmosphere(ctx,frame)
-  ctx.fillStyle=vignette;ctx.fillRect(0,0,1280,720)
+  if(!ink&&!cartoon){ctx.fillStyle=vignette;ctx.fillRect(0,0,1280,720)}
   if(i>=0||t<3.4){
-   ctx.fillStyle=shade;ctx.fillRect(0,503,1280,217)
+   if(!ink){ctx.fillStyle=shade;ctx.fillRect(0,503,1280,217)}
    ctx.textAlign='center';ctx.textBaseline='middle'
-   ctx.shadowColor='#040412';ctx.shadowBlur=8
+   ctx.shadowColor='#040412';ctx.shadowBlur=ink||cartoon?0:8
    if(i>=0){
     const text=captions[i]
     if(duet){

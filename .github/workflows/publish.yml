@@ -40,6 +40,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 6 --retry-connrefused -fsS http://127.0.0.1:8743/chimera/ >/dev/null
           node scene-test.mjs
+          node style-test.mjs
           node voices-test.mjs
           node cast-test.mjs
           node duet-test.mjs

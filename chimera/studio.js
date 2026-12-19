@@ -71,7 +71,7 @@ async function job(type,params,title,status,standalone=false,mix=null){
  const levels=type==='film'?(mix?.levels||volumes()):null;
  const step=busy&&!standalone?(type==='film'?[.4,.6]:type==='render'?[.1,.3]:params.backing?[.05,.05]:[0,.05]):[0,1];
  if(!status)$('progress').value=step[0];
- const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=23'):'render.js?v=28',{type:'module'});
+ const worker=new Worker(type==='film'?(params.performer?(params.quality==='full'?'cast-film.js?v=23':'fast-film.js?v=23'):'film.js?v=24'):'render.js?v=28',{type:'module'});
  return new Promise((resolve,reject)=>{
   const finish=(cb,value)=>{worker.terminate();pending=null;cb(value)};
   pending={cancel:()=>finish(resolve,null)};
@@ -1414,11 +1414,24 @@ if(guided){
  for(const source of ['#useLink','#useFile'])$(source).addEventListener('click',pause);
  $('#useLibrarySong').addEventListener('click',()=>requestAnimationFrame(draw));
  $('#one').textContent='Studio';
+ const styles=$('#artStyles');
+ const requestedStyle=new URLSearchParams(location.search).get('style');
+ const initialStyle=all('#artStyles input').find(input=>input.value===requestedStyle);
+ if(initialStyle)initialStyle.checked=true;
+ styles.onchange=()=>{
+  const url=new URL(location.href);
+  url.searchParams.set('style',$('#artStyles input:checked').value);
+  history.replaceState(history.state,'',url);
+ };
+ import('./style-preview.js?v=1').then(({installPreviews})=>installPreviews(styles))
+  .catch(()=>{for(const canvas of styles.querySelectorAll('canvas'))canvas.hidden=true});
  const {setup}=await import('./music-video.js?v=6');
  refreshMovie=setup({$,all,pressed,on,getSong:()=>chosen?selection?.a:null,
   library:async()=>combine(examples,await catalog('A').catch(()=>[])),
   generate:async(url,seconds,prepareLink,matchedSong)=>{
    if(busy)return;
+   const selectedStyle=$('#artStyles input:checked');
+   const artStyle=selectedStyle.value,styleName=selectedStyle.closest('label').querySelector('span').textContent;
    busy=true;pause();stopSample();refreshMovie();
    try{
     let mix,frames,hz,scene,lines=[],bpm=120,title,artist,ensemble;
@@ -1447,9 +1460,9 @@ if(guided){
      frames=audio.audio[0][0].length;
      mix={levels:[90,86],stems:audio.audio.map(channels=>({getChannelData:i=>channels[i]}))};
     }
-    const video=await job('film',{frames,hz,scene,lines,bpm,title,artist,ensemble,story:true},'Animating Chimera',null,false,mix);
+    const video=await job('film',{frames,hz,scene,lines,bpm,title,artist,ensemble,story:true,artStyle},'Animating '+styleName,null,false,mix);
     if(!video)return;
-    publish(video,title,artist,frames/hz);
+    publish(video,title+' · '+styleName,artist,frames/hz);
     dismiss();
     history.pushState(null,'','#videos/generated');
     route(true);

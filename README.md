@@ -4,7 +4,7 @@
 
 [Open the studio](https://harrisonfischberg.com/chimera/) · [Publishing runs](https://github.com/HarrisonFischberg/Chimera/actions/workflows/publish.yml) · [Live revision](https://harrisonfischberg.com/chimera/build.json)
 
-Choose a library song and generate a 30-second clip, two minutes or the full music video. Chimera synthesizes the vocals, plays the arrangement and renders the film locally in the browser. The public studio currently shows library songs only. URL and recording imports remain available in the code for development and regression tests.
+Choose Anime, Cartoons, Stick Figures or 1960s Cartoons. Pick a library song and generate a 30-second clip, two minutes or the full music video. Chimera synthesizes the vocals, plays the arrangement and renders the film locally in the browser. The public studio currently shows library songs only. URL and recording imports remain available in the code for development and regression tests.
 
 ## Music video direction
 

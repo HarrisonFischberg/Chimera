@@ -45,3 +45,5 @@ const {writeFile}=await import('node:fs/promises')
 for(let i=0;i<2;i++)await writeFile(out+'wan-runtime-'+i+'.bin',wasm.subarray(i*16000000,i?undefined:16000000))
 await build({entryPoints:['wan-browser.ts'],bundle:true,minify:true,format:'esm',target:'es2022',
  outfile:out+'wan-browser.js',external:['./ort.webgpu.min.mjs']})
+await build({entryPoints:['style-preview.ts'],bundle:true,minify:true,format:'esm',target:'es2022',
+ outfile:out+'style-preview.js'})
